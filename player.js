@@ -22,22 +22,31 @@ const askFrame=id=>new Promise(ok=>{const f=frame(id,false),end=v=>{clearTimeout
 
 /** on: {end(), title(tên), fail(lý do, chặn hẳn?)} */
 export function createPlayer(on){
- let f=null,ready=false,t0=0,au=null,url='',cur=null,vol=.6,sent=-1,tap=false,state='off',want=false;
- const set=s=>{if(state!==s){state=s;on.state?.(s)}};
+ let f=null,ready=false,t0=0,au=null,url='',cur=null,had='',ps=null,rt=0,tw=0,asked=false,vol=.6,sent=-1,tap=false,state='off',want=false;
+ const set=s=>{if(s==='wait')tw=performance.now();if(state!==s){state=s;on.state?.(s)}};
  addEventListener('message',e=>{if(!f||e.source!==f.contentWindow)return;const d=read(e);if(!d)return;
-  if(['onReady','initialDelivery','infoDelivery'].includes(d.event)&&!ready){ready=true;clearInterval(f.hi);sent=-1}
-  const s=d.event==='onStateChange'?d.info:d.info?.playerState;
-  if(d.info?.videoData?.title)on.title(String(d.info.videoData.title).slice(0,60));
-  if(s===1)set('play');else if(s===2&&want&&state==='play')cmd(f,'playVideo');else if(s===0&&cur){cur=null;set('off');on.end()}
-  if(d.event==='onError'&&cur){cur=null;want=false;kill(f);f=null;set('off');on.fail(WHY[d.info]||'YouTube báo lỗi '+d.info,false)}});
+  if(['onReady','initialDelivery','infoDelivery'].includes(d.event)&&!ready){ready=true;rt=performance.now();clearInterval(f.hi);sent=-1;for(const n of['onStateChange','onError'])cmd(f,'addEventListener',[n])}
+  const s=d.event==='onStateChange'?d.info:d.info?.playerState;if(typeof s==='number')ps=s;
+  // YouTube chèn quảng cáo: video chưa bắt đầu (-1) mà đồng hồ vẫn chạy
+  if(cur&&ps===-1&&d.info?.currentTime>.6)set('ad');
+  if(d.info?.videoData?.title&&cur?.yt&&d.info.videoData.video_id===cur.yt)on.title(String(d.info.videoData.title).slice(0,60));
+  if(s===1)set('play');else if(s===2&&want&&state==='play')cmd(f,'playVideo');else if(s===0&&cur&&state!=='wait'){cur=null;set('off');on.end()}
+  if(d.event==='onError'&&cur){cur=null;want=false;had='';set('off');on.fail(WHY[d.info]||'YouTube báo lỗi '+d.info,false)}});
  const touch=()=>{tap=true;if(want&&state==='wait'){if(f)cmd(f,'playVideo');au?.play().catch(()=>{})}};for(const n of['pointerdown','keydown'])addEventListener(n,touch,true);
- function stop(){want=false;cur=null;kill(f);f=null;ready=false;if(au){au.pause();au.src='';au=null}if(url){URL.revokeObjectURL(url);url=''}set('off')}
+ function stop(){want=false;cur=null;had='';ps=null;kill(f);f=null;ready=false;if(au){au.pause();au.src='';au=null}if(url){URL.revokeObjectURL(url);url=''}set('off')}
  /** src: {yt} hoặc {file}. Trả về false nếu bài không có nguồn phát. */
- function play(src){stop();if(!src?.yt&&!src?.file)return false;cur=src;want=true;sent=-1;set('wait');
-  if(src.yt){f=frame(src.yt,true);t0=performance.now();return true}
+ function play(src){
+  // Giữ một trình phát cho mọi bài: lặp thì tua về đầu, bài khác thì nạp vào chính nó
+  if(src?.yt&&f&&ready){const same=had===src.yt;cur=src;had=src.yt;want=asked=true;ps=null;t0=performance.now();set('wait');if(same){cmd(f,'seekTo',[0,true]);cmd(f,'playVideo')}else cmd(f,'loadVideoById',[src.yt]);return true}
+  stop();if(!src?.yt&&!src?.file)return false;cur=src;want=true;sent=-1;set('wait');
+  if(src.yt){had=src.yt;asked=false;f=frame(src.yt,false); // nạp ở trạng thái chờ rồi mới ra lệnh phát trong tick, như game Đấu Trường Tinh Vân
+   t0=performance.now();return true}
   readFile(src.file).then(b=>{if(cur!==src)return;if(!b)throw 0;url=URL.createObjectURL(b);au=new Audio(url);au.volume=vol;au.onended=()=>{if(cur===src){cur=null;set('off');on.end()}};au.onplaying=()=>set('play');au.onerror=()=>{if(cur===src){cur=null;set('off');on.fail('File nhạc này không phát được.',false)}};return au.play().catch(()=>{})}).catch(()=>{if(cur===src){cur=null;set('off');on.fail('Không tìm thấy file nhạc trên máy này.',false)}});return true}
  /** level: 0..1, đã tính tắt tiếng và nhường giọng các bé. */
  function tick(level){vol=level;if(au)au.volume=Math.min(1,level);if(!f)return;
   if(!ready){if(performance.now()-t0>9000&&cur){const w=cur;stop();on.fail('Trang này chặn trình phát YouTube. Bài có file nhạc thì vẫn nghe được.',true,w)}return}
+  if(want&&!asked&&performance.now()-rt>250){asked=true;t0=performance.now();cmd(f,'playVideo')}
+  // Bài kẹt mãi không phát, YouTube cũng không báo lỗi: bỏ qua (chưa bấm vào trang lần nào thì là do trình duyệt, cứ chờ)
+  if(cur?.yt&&want&&tap&&state==='wait'&&performance.now()-tw>15000){cur=null;want=false;had='';set('off');on.fail('Bài này không phát được ở đây, thử link khác nhé.',false);return}
   const v=Math.round(level*100);if(v!==sent){sent=v;cmd(f,'setVolume',[v]);v?cmd(f,'unMute'):cmd(f,'mute')}if(want&&state==='wait'&&tap&&performance.now()-t0>1500){t0=performance.now();cmd(f,'playVideo')}}
  return{play,stop,tick,get state(){return state},get playing(){return state==='play'}}}
