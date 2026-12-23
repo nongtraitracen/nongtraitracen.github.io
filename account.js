@@ -77,8 +77,9 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
   await new Promise(ok=>{off=c.watch(q=>{if(col===c)merge(q);ok()},()=>{if(col===c)again();ok()})})}
  async function resume(){let u;try{u=await current()}catch{setMode('late');return setTimeout(()=>{if(me&&!col)resume()},30000)}
   if(!me)return;if(u?.id!==me.id)return again();try{await link()}catch{setMode('late');setTimeout(()=>{if(me&&!col)resume()},30000)}}
- async function google(){if(busyG)return;busyG=true;try{
-  let u;try{u=await signIn()}catch(e){note=e.message;if(dlg.open)draw();return}
+ async function google(){if(busyG)return; // bấm lại trong lúc cửa sổ Google còn treo thì mở cửa sổ mới
+  let u;try{u=await signIn()}catch(e){if(e.message&&!busyG){note=e.message;if(dlg.open)draw()}return}
+  if(busyG)return;busyG=true;try{
   if(me&&me.id!==u.id)hide();me=u;wr(GU,JSON.stringify(u));note='Đang lấy nông trại của bạn…';if(dlg.open)draw();
   try{await link();note=''}catch{note='Đã đăng nhập nhưng chưa nối được mạng, game sẽ tự thử lại.';setMode('late');setTimeout(()=>{if(me&&!col)resume()},15000)}
   if(dlg.open)show('list',note)}finally{busyG=false}}
