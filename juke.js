@@ -1,6 +1,6 @@
 import {createPlayer,askTitle,ytId,thumb,saveFile,dropFile} from './player.js';
 // UMA JUKEBOX: màn hình yêu cầu bài hát, danh sách bài, hàng chờ, lịch sử. Chỉ phát tiếng, hiện ảnh bìa của video.
-// Lưu trong S.juke: vol, songs [{n,url,file,k,auto}] (k: số lần được khen, file: mã file nhạc trong trình duyệt, auto: chờ lấy tên thật), now {n,by,at,t,like}, q [{n,by}], h [{n,by,at}], lk [{n,by,at}], on (nghe yêu cầu của các bé).
+// Lưu trong S.juke: vol, loop (0 không lặp, 1 lặp một bài, 2 lặp cả danh sách), songs [{n,url,file,k,auto}] (k: số lần được khen, file: mã file nhạc trong trình duyệt, auto: chờ lấy tên thật), now {n,by,at,t,like}, q [{n,by}], h [{n,by,at}], lk [{n,by,at}], on (nghe yêu cầu của các bé).
 // by: id của bé, hoặc null là bạn.
 const LEN=40,QMAX=6,HMAX=40; // bài không có nguồn phát thì giữ bao nhiêu giây; số bài chờ; số dòng lịch sử
 const FIRST=['Umapyoi Legend','Make debut!','GIRLS\' LEGEND U','Never Looking Back','Bakushin Bakushin Bakushinshin','Special Record!'];
@@ -36,9 +36,10 @@ function top(){
   else for(let j=0;j<4;j++){const t=(j+.12)/4,q=(j+.88)/4,e=(v,t)=>v+(k(v)-v)*t;s+=`<path class="jk-bulb" style="animation-delay:${(j*.25+i*.15).toFixed(2)}s" d="M${u(e(a+4,t))} ${8+66*t}L${u(e(b-4,t))} ${8+66*t}L${u(e(b-4,q))} ${8+66*q}L${u(e(a+4,q))} ${8+66*q}z" fill="#ffe6a3"/>`}}
  return`<svg class="jk-top" viewBox="0 0 400 104" aria-hidden="true"><path d="M0 0h400v104H0z" fill="#3a1d14"/>${s}<path d="M168 8h64l-9 66h-46z" fill="#8e1f2c" stroke="#c3cad2" stroke-width="2.500"/><rect x="178" y="12" width="44" height="15" rx="4" fill="#c3cad2"/><rect x="182" y="15" width="36" height="9" rx="2" fill="#57d46d"/><path d="M182 36h36l6 38h-48z" fill="#d5dbe1" stroke="#8b949e" stroke-width="2"/><path d="M200 41l4.700 10 11 1.300-8.100 7.500 2.200 10.900-9.800-5.500-9.800 5.500 2.200-10.900-8.100-7.500 11-1.300z" fill="#2a2024"/>
  <g fill="none" stroke="#aab3bd" stroke-width="5" stroke-linecap="round"><path d="M172 100q-38 2-58-8-14-7-4-13 9-3 10 5M228 100q38 2 58-8 14-7 4-13-9-3-10 5"/></g><g fill="#c3cad2">${[-60,-30,0,30,60].map(a=>`<path d="M200 102q-9-14 0-25 9 11 0 25z" transform="rotate(${a} 200 102)"/>`).join('')}</g></svg>`}
+const LOOPS=['Không lặp','Lặp 1 bài','Lặp tất cả'],LOOPI=n=>`<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15v-2q0-5 5-5h14M26 17v2q0 5-5 5H7"/><path d="M21 3l5 5-5 5M11 29l-5-5 5-5"/></g>${n===1?'<circle cx="16" cy="16" r="6.500" fill="currentColor"/><path d="M14.500 14l2-1.500v7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':n?'':'<path d="M5 28L27 4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'}</svg>`;
 const THUMB='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14h6v14H4z" fill="#3f7be0"/><path d="M11 14l6-11q5 1 3 8h7q3 0 2 4l-3 10q-1 3-4 3H11z" fill="#ffd36b" stroke="#c98a1c" stroke-width="1.500" stroke-linejoin="round"/></svg>';
 
-export function fixJuke(S){const j=S.juke??={};j.vol??=.6;j.songs??=FIRST.map(n=>({n,url:'',k:0}));j.q??=[];j.h??=[];j.lk??=[];j.on??=true;j.now??=null}
+export function fixJuke(S){const j=S.juke??={};j.vol??=.6;if(![0,1,2].includes(j.loop))j.loop=0;j.songs??=FIRST.map(n=>({n,url:'',k:0}));j.q??=[];j.h??=[];j.lk??=[];j.on??=true;j.now??=null}
 
 /** Máy nhạc thu nhỏ cho nút ở góc màn hình. */
 const MINI='<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M13 14Q9 5 14 1q7 4 6 12zM35 14q4-9-1-13-7 4-6 12z" fill="#dfe7ee" stroke="#8b98a6" stroke-width="1.500"/><path d="M14.500 11q-1-5 .5-7 3 3 2.500 7zM33.500 11q1-5-.5-7-3 3-2.500 7z" fill="#f29aa8"/><path d="M4 54V28a20 20 0 0 1 40 0v26z" fill="#7a2f24" stroke="#3d1712" stroke-width="2"/><path class="jm-tube" d="M8.500 52V28a15.500 15.500 0 0 1 31 0v24" fill="none" stroke="#43c8f2" stroke-width="4"/><path d="M13 30a11 11 0 0 1 22 0z" fill="#f4c9ad"/><path d="M17 22l7 8 7-8M24 18v12" stroke="#a63d2f" stroke-width="2.500" fill="none"/><rect x="13" y="30" width="22" height="16" rx="2" fill="#ffe3ee" stroke="#c9d2da" stroke-width="2"/><g class="jm-disc"><circle cx="24" cy="38" r="6.300" fill="#26202c"/><circle cx="24" cy="38" r="2.200" fill="#f0487a"/><path d="M24 33.500v2M24 40.500v2" stroke="#fff8" stroke-width="1"/></g><path d="M14 50h20" stroke="#e8b06a" stroke-width="3" stroke-dasharray="2 2"/></svg>';
@@ -52,35 +53,41 @@ export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,s
  /** Bìa: ảnh nền của video nếu lấy được, không thì bìa vẽ. */
  const art=n=>{const s=song(n),id=s?.url&&ytId(s.url);return`<span class="jk-art2">${cover(n)}${id?`<img src="${thumb(id)}" alt="" referrerpolicy="no-referrer">`:''}</span>`};
  const bad=new Set;let why='',cutoff=false,cur=null;
- const player=createPlayer({end(){cur=null;next()},title(n){const s=J().now&&song(J().now.n);if(s?.auto&&s.url)rename(s,n)},fail(m,block){const w=J().now;why=m;cur=null;if(block)cutoff=true;else if(w)bad.add(w.n);if(w)w.t=0;last=null;change();if(!block)tip(`${w?w.n+': ':''}${m}`)},state(){last=null;if(dlg.open&&view==='main'&&!press)draw()}});
+ const player=createPlayer({end(){cur=null;next(true)},title(n){const s=J().now&&song(J().now.n);if(s?.auto&&s.url)rename(s,n)},fail(m,block){const w=J().now;why=m;cur=null;if(block)cutoff=true;else if(w)bad.add(w.n);if(w)w.t=0;last=null;change();if(!block)tip(`${w?w.n+': ':''}${m}`)},state(){last=null;if(dlg.open&&view==='main'&&!press)draw()}});
  function rename(s,n){n=n.replace(/\s+/g,' ').trim();if(!n||n===s.n){delete s.auto;return}let m=n,i=2;while(song(m)&&song(m)!==s)m=n+' '+i++;const old=s.n,j=J();s.n=m;delete s.auto;for(const o of[j.now,...j.q,...j.h,...j.lk])if(o?.n===old)o.n=m;save();last=null;if(dlg.open)draw()}
  const playing=w=>real(song(w.n))&&!bad.has(w.n)&&!(cutoff&&!song(w.n).file);
 
  /* ---------- Máy nhỏ ở góc, để xem và điều khiển khi đang ở khu khác ---------- */
  const mini=document.createElement('section');mini.id='jmini';mini.setAttribute('aria-label','Jukebox thu nhỏ');
- mini.innerHTML=`<div class="jm-box" id="jmbox" hidden><div class="jm-now"><span class="jm-art"></span><div><strong></strong><p class="jm-by"></p><p class="jm-q"></p></div></div><label class="jm-vol"><span>Âm lượng</span><input type="range" min="0" max="100"></label><div class="jm-act"><button class="jm-like">${THUMB}<span>Umazed!</span></button><button class="jm-next">Bài kế</button><button class="jm-open">Mở máy</button></div></div><span class="jm-peek" aria-hidden="true"></span><button class="jm-btn" aria-expanded="false" aria-controls="jmbox" aria-label="Jukebox">${MINI}<b hidden></b></button>`;
+ mini.innerHTML=`<div class="jm-box" id="jmbox" hidden><div class="jm-now"><span class="jm-art"></span><div><strong></strong><p class="jm-by"></p><p class="jm-q"></p></div></div><label class="jm-vol"><span>Âm lượng</span><input type="range" min="0" max="100"></label><button class="jm-loop"></button><div class="jm-act"><button class="jm-like">${THUMB}<span>Umazed!</span></button><button class="jm-next">Bài kế</button><button class="jm-open">Mở máy</button></div></div><span class="jm-peek" aria-hidden="true"></span><button class="jm-btn" aria-expanded="false" aria-controls="jmbox" aria-label="Jukebox">${MINI}<b hidden></b></button>`;
  root.append(mini);const $m=c=>mini.querySelector('.'+c);let seen='',last=null,peekT=0;
  const fold=v=>{$m('jm-box').hidden=!v;$m('jm-btn').setAttribute('aria-expanded',v);if(v)mini.classList.remove('peek')};
- function miniUi(){const j=J(),w=j.now,k=[w?.at,w?.like,j.q.length,j.q[0]?.n,j.on].join('|');if(k===seen&&last===j)return;{const i=mini.querySelector('input'),v=Math.round(j.vol*100);if(document.activeElement!==i&&+i.value!==v)i.value=v}
+ function miniUi(){const j=J(),w=j.now,k=[w?.at,w?.like,j.loop,j.q.length,j.q[0]?.n,j.on].join('|');if(k===seen&&last===j)return;{const i=mini.querySelector('input'),v=Math.round(j.vol*100);if(document.activeElement!==i&&+i.value!==v)i.value=v}
   if(last===j&&w&&!seen.startsWith(w.at+'|')&&$m('jm-box').hidden){$m('jm-peek').textContent=w.n;mini.classList.add('peek');peekT=4.5}
   seen=k;last=j;mini.classList.toggle('on',!!w);$m('jm-art').innerHTML=w?art(w.n):'';mini.querySelector('strong').textContent=w?w.n:'Chưa có bài nào';
   $m('jm-by').textContent=w?(w.by?name(w.by)+' chọn':'Bạn chọn'):'Mở máy để chọn một bài';$m('jm-q').textContent=j.q.length?`Kế tiếp: ${j.q[0].n}`:'Hàng chờ trống';
-  $m('jm-like').disabled=!w;$m('jm-like').setAttribute('aria-pressed',!!w?.like);$m('jm-next').disabled=!w;const b=mini.querySelector('b');b.hidden=!j.q.length;b.textContent=j.q.length;
+  $m('jm-like').disabled=!w;$m('jm-like').setAttribute('aria-pressed',!!w?.like);$m('jm-next').disabled=!w;{const l=$m('jm-loop');l.innerHTML=LOOPI(j.loop)+LOOPS[j.loop];l.setAttribute('aria-pressed',j.loop>0)}const b=mini.querySelector('.jm-btn b');b.hidden=!j.q.length;b.textContent=j.q.length;
   $m('jm-btn').setAttribute('aria-label',`Jukebox${w?', đang phát '+w.n:''}${j.q.length?`, ${j.q.length} bài chờ`:''}`)}
- $m('jm-btn').onclick=()=>fold($m('jm-box').hidden);$m('jm-like').onclick=()=>{like();miniUi()};$m('jm-next').onclick=()=>{next();miniUi()};$m('jm-open').onclick=()=>{fold(false);api.open()};
+ $m('jm-btn').onclick=()=>fold($m('jm-box').hidden);$m('jm-like').onclick=()=>{like();miniUi()};$m('jm-next').onclick=()=>{next();miniUi()};$m('jm-loop').onclick=()=>{turnLoop();miniUi()};$m('jm-open').onclick=()=>{fold(false);api.open()};
  mini.querySelector('input').oninput=e=>{J().vol=e.target.value/100;save()};
  mini.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$m('jm-box').hidden){fold(false);$m('jm-btn').focus()}});
 
  /* ---------- Luật ---------- */
- function play(n,by){const j=J();j.now={n,by,at:Date.now(),t:0,like:false};j.h.unshift({n,by,at:Date.now()});j.h.length=Math.min(j.h.length,HMAX);change()}
- function next(){const j=J(),q=j.q.shift();if(q)play(q.n,q.by);else{j.now=null;change()}}
+ function play(n,by,again){const j=J();j.now={n,by,at:Math.max(Date.now(),(j.now?.at||0)+1),t:0,like:!!again&&j.now?.n===n&&j.now.like};if(again)return change();j.h.unshift({n,by,at:Date.now()});j.h.length=Math.min(j.h.length,HMAX);change()}
+ /** Sang bài kế. auto: hết bài tự chuyển (khi đó mới áp dụng lặp 1 bài); bấm nút thì luôn đi tiếp. */
+ function next(auto){const j=J(),w=j.now,ok=s=>s&&real(s)&&!bad.has(s.n)&&!(cutoff&&!s.file);
+  if(auto&&j.loop===1&&w&&(ok(song(w.n))||!real(song(w.n))))return play(w.n,w.by,true);
+  const q=j.q.shift();if(q)return play(q.n,q.by);
+  if(j.loop===2&&j.songs.length){const i=j.songs.findIndex(s=>s.n===w?.n),L=j.songs.map((_,k)=>j.songs[(i+1+k)%j.songs.length]),s=L.find(ok)||L[0];return play(s.n,null,true)}
+  j.now=null;change()}
+ const turnLoop=()=>{const j=J();j.loop=(j.loop+1)%3;tip(['Tắt lặp nhạc','Lặp lại bài đang phát','Lặp cả danh sách, bài trong hàng chờ vẫn được phát trước'][j.loop]);last=null;change()};
  /** Bạn chọn thì xếp ngay sau những bài bạn đã chọn, trước bài của các bé. */
  function request(n,by){const j=J();if(!j.now)return play(n,by),'now';
   if(by){if(j.q.length>=QMAX||j.q.some(q=>q.by===by))return null;j.q.push({n,by})}
   else{if(j.q.filter(q=>!q.by).length>=QMAX)return null;let i=0;while(i<j.q.length&&!j.q[i].by)i++;j.q.splice(i,0,{n,by:null})}
   change();return'queue'}
  function tick(dt){const j=J();if(!j)return;miniUi();
-  {const w=j.now;if(cur&&(!w||cur!==w.at)){player.stop();cur=null}if(w&&cur!==w.at&&playing(w)){const s=song(w.n);cur=w.at;why='';player.play(s.file?{file:s.file}:{yt:ytId(s.url)})}player.tick(muted()?0:j.vol*(talking()?.3:1))}if(peekT>0&&(peekT-=dt)<=0)mini.classList.remove('peek');if(j.now&&!playing(j.now)&&(j.now.t+=dt)>LEN)next();else if(j.now&&playing(j.now)&&player.state==='off'&&(j.now.t+=dt)>12)next();
+  {const w=j.now;if(cur&&(!w||cur!==w.at)){player.stop();cur=null}if(w&&cur!==w.at&&playing(w)){const s=song(w.n);cur=w.at;why='';player.play(s.file?{file:s.file}:{yt:ytId(s.url)})}player.tick(muted()?0:j.vol*(talking()?.3:1))}if(peekT>0&&(peekT-=dt)<=0)mini.classList.remove('peek');if(j.now&&!playing(j.now)&&(j.now.t+=dt)>LEN)next(true);else if(j.now&&playing(j.now)&&player.state==='off'&&(j.now.t+=dt)>12)next(true);
   if(!j.on||going||(ask-=dt)>0)return;ask=j.now?18+Math.random()*26:4+Math.random()*5;
   const can=inside().filter(id=>j.now?.by!==id&&!j.q.some(q=>q.by===id));if(!can.length||!j.songs.length||j.q.length>=QMAX)return;
   const id=can[Math.random()*can.length|0],own=j;going=id;
@@ -97,7 +104,7 @@ export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,s
    <div class="jk-art">${w?art(w.n):'<div class="jk-empty">Chọn một bài, hoặc chờ các bé trong nhà ra chọn</div>'}</div>
    <div class="jk-talk">${by&&pets[by]?`<img src="pets/${by}-card.webp" alt="">`:''}${w?`<p>${esc(by?d||'Mình thích bài này lắm!':'Bạn đã chọn bài này cho cả nhà cùng nghe.')}</p>`:''}</div></div>
    <div class="jk-bar"><button class="jk-like" data-like data-k="like" aria-pressed="${!!w?.like}" ${w?'':'disabled'}>${THUMB}<span>Umazed!</span></button><strong>${w?song(w.n)?.k??0:0} <small>lần</small></strong><button class="jk-white" data-v="history" data-k="history">Lịch sử</button></div></div>
-   <label class="jk-vol"><span>Âm lượng</span><input type="range" min="0" max="100" value="${Math.round(j.vol*100)}" data-vol data-k="vol"><output>${Math.round(j.vol*100)}%</output></label>${w?`<p class="jk-say">${note(w)}</p>`:''}<div class="jk-ctl"><button data-v="songs" data-k="songs">Chọn bài</button><button data-v="queue" data-k="queue">Hàng chờ (${j.q.length})</button><button data-next data-k="next" ${w?'':'disabled'}>Bài kế</button></div>
+   <div class="jk-vol"><label><span>Âm lượng</span><input type="range" min="0" max="100" value="${Math.round(j.vol*100)}" data-vol data-k="vol"><output>${Math.round(j.vol*100)}%</output></label><button type="button" class="jk-loop" data-loop data-k="loop" aria-pressed="${j.loop>0}">${LOOPI(j.loop)}${LOOPS[j.loop]}</button></div>${w?`<p class="jk-say">${note(w)}</p>`:''}<div class="jk-ctl"><button data-v="songs" data-k="songs">Chọn bài</button><button data-v="queue" data-k="queue">Hàng chờ (${j.q.length})</button><button data-next data-k="next" ${w?'':'disabled'}>Bài kế</button></div>
    <button class="jk-switch" role="switch" aria-checked="${j.on}" data-on data-k="on"><span>Nghe yêu cầu của các bé</span><i>${j.on?'Bật':'Tắt'}</i></button></div>`}
  /** Một câu cho biết bài này đang phát hay vì sao im lặng. */
  const note=w=>{const s=song(w.n);return!real(s)?'Bài này chưa có link hoặc file nhạc nên không có tiếng.':bad.has(w.n)?why||'Bài này không phát được.':cutoff&&!s.file?'Trang này chặn YouTube. Bài có file nhạc thì vẫn nghe được.':muted()?'Đang tắt tiếng ở góc trên.':player.playing?'Đang phát':'Đang tải nhạc. Nếu chưa nghe thấy, bấm vào trang một lần.'};
@@ -114,7 +121,7 @@ export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,s
  dlg.addEventListener('pointerdown',()=>press=true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>{press=false;if(stale&&dlg.open)draw()}),true);
  dlg.addEventListener('click',e=>{if(e.target===dlg)return dlg.close();const b=e.target.closest('button');if(!b)return;const D=b.dataset,j=J();
   if('x'in D)return dlg.close();if(D.v){view=D.v;err='';return draw()}if(D.tab){tab=D.tab;return draw()}
-  if('like'in D)return like();if('next'in D)return next();if('on'in D){j.on=!j.on;return change()}
+  if('like'in D)return like();if('loop'in D){e.preventDefault();return turnLoop()}if('next'in D)return next();if('on'in D){j.on=!j.on;return change()}
   if(D.up){const i=+D.up;[j.q[i-1],j.q[i]]=[j.q[i],j.q[i-1]];return change()}if(D.del){j.q.splice(+D.del,1);return change()}
   if(D.pick){const s=j.songs[+D.pick],r=request(s.n,null);sfx(r?'coin':'no');if(r==='now'){view='main';return draw()}err='';b.textContent=r?'Đã xếp':'Đầy rồi';return}
   if(D.rm){const[s]=j.songs.splice(+D.rm,1);if(s.file)dropFile(s.file);j.q=j.q.filter(q=>q.n!==s.n);save();return draw()}});
