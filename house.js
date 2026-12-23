@@ -142,7 +142,7 @@ export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom
   for(const a of actors){const q=a.act||a.st,bed=a.act==='sleep'&&a.bed,b=e.song&&!calm&&(q==='idle'||q==='happy')?Math.abs(Math.sin(e.t*4.4+a.x*3)):0;L.push([a.z-(bed?1.2:.35),()=>unit(tx(a.x),ty(a.z)+(bed?u*.5:0),1.22,g=>{if(!bed)el(g,0,0,34,11,'#5a2f1555');if(b)g.translate(0,-b*7);sprite(g,a.id,q==='walk'?'walk'+a.dir:q==='eat'||q==='pat'||q==='work'?'smile':b&&q==='idle'?'happy':q,a.at,PETH*100)})])}
   L.sort((p,q)=>q[0]-p[0]).forEach(o=>o[1]());
   if(editing&&picked&&R.items.includes(picked)){const[x,y,a,b2]=rect(picked);g.strokeStyle='#ffd45e';g.lineWidth=4;g.setLineDash([10,7]);g.beginPath();g.roundRect(x-4,y-4,a+8,b2+8,10);g.stroke();g.setLineDash([])}
-  if(n>0){g.fillStyle=`rgba(26,22,74,${.4*n})`;g.fillRect(-80,-80,W+160,H+160);g.globalCompositeOperation='lighter';for(const[x,y,R]of[[W/2,cy,3.6*u],...(R.juke?[[W/2,ty(10.2)-u,1.9*u]]:[])]){const q=g.createRadialGradient(x,y,4,x,y,R);q.addColorStop(0,`rgba(255,190,96,${.42*n})`);q.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=q;g.fillRect(l,bt,w,b-bt)}g.globalCompositeOperation='source-over'}
+  if(n>0){g.fillStyle=`rgba(26,22,74,${.4*n})`;g.fillRect(-80,-80,W+160,H+160);g.globalCompositeOperation='lighter';for(const[x,y,rad]of[[W/2,cy,3.6*u],...(R.juke?[[W/2,ty(10.2)-u,1.9*u]]:[])]){const q=g.createRadialGradient(x,y,4,x,y,rad);q.addColorStop(0,`rgba(255,190,96,${.42*n})`);q.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=q;g.fillRect(l,bt,w,b-bt)}g.globalCompositeOperation='source-over'}
   g.restore();
   hot=[];const ox=-look[0]*13,oy=-look[1]*9,box=(x,y,w,h,z,fn,k)=>hot.push([x-w/2+ox,y-h+oy,w,h,z,fn,k]);if(editing)return;
   for(const d of R.doors)box(tx(d.s*dx),t,u,u*1.6,11,()=>goRoom(d.to));if(R.juke)box(tx(0),ty(10.25),u*1.6,u*2,10.2,onJuke,'juke');if(front)box(W/2,b+wall,u*1.44,u*.9,Z1,leave);
@@ -204,6 +204,7 @@ export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom
  function veil(g){if(light<=.004)return;g.save();g.globalAlpha=light;const q=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.7);q.addColorStop(0,'#fffbe6');q.addColorStop(1,'#ffd67e');g.fillStyle=q;g.fillRect(0,0,W,H);g.restore()}
  /** v: 0 là góc nhìn gốc, 1 là từ trên xuống; ở giữa thì hai cảnh mờ chồng lên nhau. */
  function draw(g){
+  g.globalCompositeOperation='source-over';g.globalAlpha=1; // khung trước có hỏng giữa chừng thì khung này vẫn sạch
   const e=measure();if(v<1)drawFront(g,e);
   if(v>=1)drawTop(g,e);
   else if(v>0){const q=off??=document.createElement('canvas'),o=q.getContext('2d');if(q.width!==g.canvas.width||q.height!==g.canvas.height){q.width=g.canvas.width;q.height=g.canvas.height}
