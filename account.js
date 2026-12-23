@@ -1,7 +1,9 @@
+import {canGoogle,preload,current,signIn,signOut,box} from './cloud.js';
 // TÀI KHOẢN: mỗi tài khoản một nông trại riêng.
-// Lưu hai nơi: localStorage (ngay lập tức) và db của artifact (data/users/<người xem>/, riêng tư, theo sang máy khác).
+// Luôn lưu localStorage trước. Thêm một bản trên mạng để theo sang máy khác: artifact dùng db của Claude, trang web dùng đăng nhập Google (cloud.js).
+// Mỗi tài khoản trong danh sách: {id,name,face,pin,at,sum, own: người Google sở hữu, up: dấu giờ của bản trên mạng mà máy này đã biết, un: số giây chơi chưa gửi lên}
 // Mã 4 số chỉ để anh em dùng chung máy khỏi vào nhầm, không phải bảo mật thật.
-const KEY='nong-trai-tracen-1',LIST='nong-trai-tracen-acc',CUR=LIST+'-cur',slot=id=>KEY+':'+id,MAX=8,PUSH=10000;
+const KEY='nong-trai-tracen-1',LIST='nong-trai-tracen-acc',CUR=LIST+'-cur',slot=id=>KEY+':'+id,MAX=8,PUSH=canGoogle?30000:10000,GU=LIST+'-google';
 const mem={},rd=k=>{try{const v=localStorage.getItem(k);if(v!=null)return v}catch{}return mem[k]??null};
 const wr=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}},rm=k=>{delete mem[k];try{localStorage.removeItem(k)}catch{}};
 const parse=s=>{try{return JSON.parse(s)}catch{return null}};
@@ -10,13 +12,19 @@ const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 async function hash(id,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+':'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 /** host: {faces:[{id,n,rare}] (rare: cấp Bí ẩn trở lên, chỉ chọn được khi đã có bé đó), valid(save), fresh(), sum(save), play(save), close(), help()} */
+const GI='<svg viewBox="0 0 48 48" aria-hidden="true" style="background:#fff;border-radius:50%;padding:3px;width:24px;height:24px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 export function createAccounts(host){
- const SID=rid(),hasCloud=!!window.claude?.use;
- let acc=null,base=0,col=null,synced=false,dirty=false,last=0,chain=Promise.resolve(),mode=hasCloud?'wait':'local',view='list',pickId=null,note='',faceSel=host.faces[0].id;
- const list=()=>{const l=parse(rd(LIST));return Array.isArray(l)?l.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string'):[]};
+ const hasCloud=!!window.claude?.use,DEV=rd(LIST+'-may')||rid(),SID=canGoogle?DEV+':'+rid():rid();if(canGoogle)wr(LIST+'-may',DEV);
+ const sameDev=by=>by===SID||(canGoogle&&String(by).startsWith(DEV+':'));
+ let me=canGoogle?parse(rd(GU)):null,off=null,busyG=false; // me: {id,mail} người Google đang đăng nhập
+ let acc=null,base=0,col=null,synced=false,dirty=false,last=0,chain=Promise.resolve(),mode=hasCloud||me?'wait':'local',view='list',pickId=null,note='',faceSel=host.faces[0].id;
+ const all=()=>{const l=parse(rd(LIST));return Array.isArray(l)?l.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string'):[]};
+ /** Chỉ thấy tài khoản chung của máy và tài khoản của người Google đang đăng nhập. */
+ const list=()=>all().filter(a=>!a.own||a.own===me?.id);
  const find=id=>list().find(a=>a.id===id);
- const store=a=>{const l=list(),i=l.findIndex(b=>b.id===a.id);i<0?l.push(a):l[i]=a;wr(LIST,JSON.stringify(l))};
- const drop=id=>{wr(LIST,JSON.stringify(list().filter(a=>a.id!==id)));rm(slot(id));if(rd(CUR)===id)rm(CUR)};
+ const patch=(id,o)=>{const a=all().find(a=>a.id===id);if(!a)return;store(Object.assign(a,o));if(acc?.id===id)Object.assign(acc,o)};
+ const store=a=>{const l=all(),i=l.findIndex(b=>b.id===a.id);i<0?l.push(a):l[i]=a;wr(LIST,JSON.stringify(l))};
+ const drop=id=>{wr(LIST,JSON.stringify(all().filter(a=>a.id!==id)));rm(slot(id));if(rd(CUR)===id)rm(CUR)};
  const legacy=()=>{const d=parse(rd(KEY));return host.valid(d)?d:null};
  const faceOf=id=>`style="background-image:url(pets/${host.faces.some(f=>f.id===id)?id:host.faces[0].id}-face.webp)"`;
 
@@ -27,31 +35,55 @@ export function createAccounts(host){
  /* ---- Lưu ---- */
  function save(S,force){if(!acc||!S)return;
   if(!find(acc.id))return kick('Tài khoản này đã bị xoá ở nơi khác.');
-  acc.at=Date.now();acc.sum=host.sum(S);wr(slot(acc.id),JSON.stringify(S));store(acc);dirty=true;
+  const t=Date.now();acc.un=(acc.un||0)+Math.min(10,Math.max(0,t-acc.at)/1000);acc.at=t;acc.sum=host.sum(S);wr(slot(acc.id),JSON.stringify(S));store(acc);dirty=true;
   if(synced&&(force||Date.now()-last>PUSH))push(acc.id)}
- function push(id){if(!col||!synced)return;if(acc?.id===id){dirty=false;last=Date.now()}
-  chain=chain.then(async()=>{const a=find(id),data=rd(slot(id));if(!a||!data||!col)return;
-   await col.doc(id).set({name:a.name,face:a.face,pin:a.pin||'',at:a.at,sum:a.sum||'',by:SID,data});
-   if(acc?.id===id)base=Math.max(base,a.at);setMode('cloud')}).catch(e=>{if(acc?.id===id)dirty=true;
+ function push(id){if(!col||!synced||(canGoogle&&id==='admin'))return;if(acc?.id===id){dirty=false;last=Date.now()}
+  const c=col;chain=chain.then(async()=>{const a=find(id),data=rd(slot(id));if(!a||!data||col!==c)return;
+   const newer=await c.put(id,{name:a.name,face:a.face,pin:a.pin||'',at:a.at,sum:a.sum||'',by:SID,data},d=>sameDev(d.by)||(a.up!=null?d.at===a.up:(+d.at||0)<=a.at));
+   if(col!==c)return;if(newer)return merge([{id,data:()=>newer}]);
+   if(canGoogle)patch(id,{up:a.at,un:0});if(acc?.id===id)base=Math.max(base,a.at);setMode('cloud')}).catch(e=>{if(col!==c)return;if(acc?.id===id)dirty=true;
    if(['invalid_argument','revoked','not_granted','capability_disabled','capability_removed'].includes(e?.code)){col=null;setMode('local')}else setMode('late')})}
- const setMode=m=>{if(mode===m)return;mode=m;const e=dlg.querySelector('.ac-where');if(e)e.textContent=WHERE[m]};
- const WHERE={wait:'Đang tìm tiến độ đã lưu của bạn…',cloud:'Tiến độ được lưu theo tài khoản Claude của bạn, mở ở máy khác vẫn còn.',late:'Chưa gửi được tiến độ lên mạng. Game vẫn lưu trên máy này và sẽ tự thử lại.',local:'Tiến độ chỉ lưu trên trình duyệt này.'};
+ const setMode=m=>{if(mode===m)return;mode=m;const e=dlg.querySelector('.ac-where');if(e)e.textContent=where()};
+ const WHERE={wait:'Đang tìm tiến độ đã lưu của bạn…',cloud:'Tiến độ được lưu theo tài khoản Claude của bạn, mở ở máy khác vẫn còn.',late:'Chưa gửi được tiến độ lên mạng. Game vẫn lưu trên máy này và sẽ tự thử lại.',local:'Tiến độ chỉ lưu trên trình duyệt này.',again:'Google cần bạn đăng nhập lại. Trong lúc đó tiến độ vẫn lưu trên máy này.'};
+ const where=()=>mode==='cloud'&&me?'Tiến độ được lưu theo Google của bạn, mở ở máy khác vẫn còn.':WHERE[mode];
+
+ /** Chép nông trại a trên máy này thành tài khoản mới, để không mất phần chơi lúc mất mạng. */
+ function keep(a){const id='a'+rid(),d=rd(slot(a.id));if(!d)return;const n=(a.name.slice(0,9)+' (2)');wr(slot(id),d);store({id,name:n,face:a.face,pin:'',at:Date.now(),sum:a.sum,own:me?.id});queueMicrotask(()=>push(id));return n}
 
  /* ---- Nhận bản trên mạng ---- */
- function merge(docs){let kicked='';
+ function merge(docs){let kicked='',kept='';
   for(const s of docs){const id=s.id,d=s.data();if(!d)continue;const a=find(id);
    if(d.del){if(a){if(acc?.id===id)kicked='Tài khoản này đã bị xoá ở nơi khác.';drop(id)}continue}
    if(typeof d.data!=='string'||typeof d.name!=='string'||!host.valid(parse(d.data)))continue;
-   const mine=d.by===SID,cur=acc?.id===id,at=+d.at||0;
-   if(!a||(!mine&&at>(cur?base:a.at))){if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Chơi để chơi tiếp ở đây.';
-    wr(slot(id),d.data);store({id,name:d.name.slice(0,16),face:String(d.face),pin:String(d.pin||''),at,sum:String(d.sum||'')})}}
+   const mine=sameDev(d.by),cur=acc?.id===id,at=+d.at||0,known=canGoogle&&a?.up!=null;
+   if(a&&canGoogle&&mine&&at<=a.at&&a.up!==at&&at>(a.up||0))patch(id,{up:at});
+   if(!a||(!mine&&(known?at!==a.up:at>(cur?base:a.at)))){
+    if(canGoogle&&a&&(a.un||0)>300)kept=keep(a); // máy này còn hơn 5 phút chơi chưa gửi lên: giữ lại thành một bản riêng
+if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Chơi để chơi tiếp ở đây.';
+    wr(slot(id),d.data);store({id,name:d.name.slice(0,16),face:String(d.face),pin:String(d.pin||''),at,sum:String(d.sum||''),...(canGoogle?{own:me.id,up:at,un:0}:{})})}}
   const have=new Map(docs.map(s=>[s.id,s.data()])),first=!synced;synced=true;setMode('cloud');
-  if(first)for(const a of list()){const d=have.get(a.id);if(!d||(!d.del&&(+d.at||0)<a.at))push(a.id)}
-  if(kicked)kick(kicked);else if(dlg.open&&view==='list')draw()}
+  if(first)for(const a of list()){const d=have.get(a.id);if(canGoogle&&a.id!=='admin'&&!a.own)patch(a.id,{own:me.id});if(!d||(!d.del&&(+d.at||0)<a.at))push(a.id)}
+  if(kept)kicked+=` Phần chơi lúc mất mạng trên máy này được giữ ở tài khoản ${kept}.`;
+  if(kicked)kick(kicked.trim());else if(dlg.open&&view==='list')draw()}
  const connect=async()=>{const cl=window.claude;const[db,user]=await Promise.all([cl.use('db'),cl.use('user')]),uid=await user?.id();
   if(!db||!uid){setMode('local');return}
-  col=db.collection('data/users/'+uid);
-  await new Promise(ok=>col.onSnapshot(q=>{if(q.metadata.fromCache)return;merge(q.docs);ok()},()=>{col=null;setMode('local');ok()}))};
+  const k=db.collection('data/users/'+uid);col={put:async(id,o)=>{await k.doc(id).set(o);return null}};
+  await new Promise(ok=>k.onSnapshot(q=>{if(q.metadata.fromCache)return;merge(q.docs);ok()},()=>{col=null;setMode('local');ok()}))};
+
+ /* ---- Google (chỉ trên trang web) ---- */
+ const again=()=>{off?.();off=null;col=null;synced=false;setMode('again');if(dlg.open&&view==='list')draw()};
+ /** Nối với ngăn dữ liệu của người đang đăng nhập; xong khi đã nhận bản đầu tiên. */
+ async function link(){const u=me;if(!u)return;setMode('wait');const c=await box(u.id);if(me!==u)return;off?.();synced=false;col=c;
+  await new Promise(ok=>{off=c.watch(q=>{if(col===c)merge(q);ok()},()=>{if(col===c)again();ok()})})}
+ async function resume(){let u;try{u=await current()}catch{setMode('late');return setTimeout(()=>{if(me&&!col)resume()},30000)}
+  if(!me)return;if(u?.id!==me.id)return again();try{await link()}catch{setMode('late');setTimeout(()=>{if(me&&!col)resume()},30000)}}
+ async function google(){if(busyG)return;busyG=true;try{
+  let u;try{u=await signIn()}catch(e){note=e.message;if(dlg.open)draw();return}
+  if(me&&me.id!==u.id)hide();me=u;wr(GU,JSON.stringify(u));note='Đang lấy nông trại của bạn…';if(dlg.open)draw();
+  try{await link();note=''}catch{note='Đã đăng nhập nhưng chưa nối được mạng, game sẽ tự thử lại.';setMode('late');setTimeout(()=>{if(me&&!col)resume()},15000)}
+  if(dlg.open)show('list',note)}finally{busyG=false}}
+ const hide=()=>{off?.();off=null;col=null;synced=false;if(acc?.own){acc=null;host.close()}me=null;rm(GU)};
+ async function logout(){if(busyG)return;busyG=true;try{if(acc){host.flush();push(acc.id)}await Promise.race([chain,new Promise(r=>setTimeout(r,6000))]);hide();setMode('local');signOut().catch(()=>{});show('list','Đã đăng xuất. Đăng nhập lại Google là thấy nông trại của bạn.')}finally{busyG=false}}
  addEventListener('storage',e=>{if(acc&&e.key===slot(acc.id)&&e.newValue)kick('Tài khoản này vừa được mở ở thẻ khác. Bấm Chơi để chơi tiếp ở đây.')});
 
  /** Ngừng chơi ở đây mà không ghi đè bản mới hơn. */
@@ -62,6 +94,7 @@ export function createAccounts(host){
   dlg.close();host.play(d);badge();push(id)}
  const enter=id=>{const a=find(id);if(!a)return show('list');if(acc?.id===id)return dlg.close();if(a.pin){pickId=id;return show('pin')}leave();play(id)};
  const leave=()=>{if(acc){host.flush();push(acc.id)}acc=null};
+ const gBox=()=>!canGoogle?'':me&&mode!=='again'?`<div class="ac-admin"><p><strong>Đã đăng nhập Google</strong><br>${esc(me.mail)}</p><button type="button" class="buy alt" data-out>Đăng xuất</button></div>`:`<div class="ac-admin"><p><strong>Chơi trên nhiều máy</strong><br>Đăng nhập Google thì máy nào cũng mở đúng nông trại của bạn. Miễn phí, không bắt buộc.</p><button type="button" class="buy" data-google>${GI}Đăng nhập bằng Google</button></div>`;
 
  /* ---- Giao diện ---- */
  const dlg=document.createElement('dialog');dlg.id='who';dlg.setAttribute('aria-labelledby','whoT');document.body.append(dlg);
@@ -81,12 +114,13 @@ export function createAccounts(host){
   if(view==='face'&&acc){t='Đổi ảnh đại diện';const L=facesOf(parse(rd(slot(acc.id)))),more=host.faces.length-L.length;h=`<form novalidate>${pickFace(L,acc.face)}${more?`<p class="ac-small">Còn ${more} ảnh ẩn. Có được bé cấp Bí ẩn hoặc Độc nhất thì ảnh của bé sẽ mở ra ở đây.</p>`:''}${err}<div class="acts"><button class="buy big">Lưu ảnh</button><button type="button" class="buy alt" data-back>Quay lại</button></div></form>`}
   if(view==='pin'&&a){t=`Chào ${a.name}`;h=`<form novalidate>${pinBox('Nhập mã 4 số')}${err}<div class="acts"><button class="buy big">Vào chơi</button><button type="button" class="buy alt" data-back>Quay lại</button></div></form>`}
   if(view==='del'&&a){t=`Xoá ${a.name}?`;h=`<form novalidate><p>Toàn bộ xu, chibi, map và cây của ${esc(a.name)} sẽ mất, không lấy lại được.</p>${a.pin?pinBox('Nhập mã 4 số để xoá'):''}${err}<div class="acts"><button class="buy big">Xoá hẳn</button><button type="button" class="buy alt" data-back>Giữ lại</button></div></form>`}
+  if(view==='list'||view==='new')h+=gBox();
   if(host.admin&&(view==='list'||view==='new'))h+=`<div class="ac-admin"><p><strong>Tài khoản admin</strong><br>Để thử tính năng: đủ 12 bé, mở hết map và phòng, nhiều xu. Tách riêng với các tài khoản khác.</p><button type="button" class="buy alt" data-admin>${find('admin')?'Vào admin':'Tạo admin'}</button>${find('admin')?'<button type="button" class="buy alt" data-admin="new">Làm mới</button>':''}</div>`;
-  dlg.innerHTML=`<header><h2 id="whoT">${esc(t)}</h2>${acc?'<button class="x" data-x aria-label="Đóng">×</button>':''}</header><div class="body">${h}<p class="ac-where">${WHERE[mode]}</p></div>`}
+  dlg.innerHTML=`<header><h2 id="whoT">${esc(t)}</h2>${acc?'<button class="x" data-x aria-label="Đóng">×</button>':''}</header><div class="body">${h}<p class="ac-where">${where()}</p></div>`}
  const fail=m=>{note=m;const e=dlg.querySelector('.ac-err');if(e)e.textContent=m};
  dlg.addEventListener('change',e=>{if(e.target.name==='face')faceSel=e.target.value});
  dlg.addEventListener('click',e=>{if(e.target===dlg&&acc)return dlg.close();const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if('x'in D)dlg.close();else if('admin'in D){if(acc?.id==='admin'&&D.admin!=='new')return dlg.close();if(acc?.id==='admin')acc=null;else leave();if(!find('admin')||D.admin==='new'||!host.valid(parse(rd(slot('admin'))))){const d=host.admin();wr(slot('admin'),JSON.stringify(d));store({id:'admin',name:'Admin',face:host.faces[0].id,pin:'',at:Date.now(),sum:host.sum(d)})}play('admin')}else if(D.go)enter(D.go);else if('new'in D)show('new');else if('face'in D){host.flush();show('face')}else if('back'in D)show('list');else if('help'in D){dlg.close();host.help()}else if(D.del){pickId=D.del;show('del')}});
+  if('x'in D)dlg.close();else if('admin'in D){if(acc?.id==='admin'&&D.admin!=='new')return dlg.close();if(acc?.id==='admin')acc=null;else leave();if(!find('admin')||D.admin==='new'||!host.valid(parse(rd(slot('admin'))))){const d=host.admin();wr(slot('admin'),JSON.stringify(d));store({id:'admin',name:'Admin',face:host.faces[0].id,pin:'',at:Date.now(),sum:host.sum(d)})}play('admin')}else if(D.go)enter(D.go);else if('google'in D)google();else if('out'in D)logout();else if('new'in D)show('new');else if('face'in D){host.flush();show('face')}else if('back'in D)show('list');else if('help'in D){dlg.close();host.help()}else if(D.del){pickId=D.del;show('del')}});
  let busy=false;
  dlg.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;try{const F=e.target.elements,pin=F.pin?.value.trim()||'';
   if(view==='new'){const name=F.name.value.trim().replace(/\s+/g,' ');
@@ -94,13 +128,13 @@ export function createAccounts(host){
    if(list().some(a=>a.name.toLowerCase()===name.toLowerCase())){fail('Tên này đã có. Hãy chọn tên khác.');return F.name.focus()}
    if(pin&&!/^\d{4}$/.test(pin)){fail('Mã phải đủ 4 chữ số.');return F.pin.focus()}
    const id='a'+rid(),p=pin?await hash(id,pin):'',old=legacy(),d=old||host.fresh();leave();
-   wr(slot(id),JSON.stringify(d));store({id,name,face:faceSel,pin:p,at:Date.now(),sum:host.sum(d)});if(old&&rd(slot(id)))rm(KEY);
+   wr(slot(id),JSON.stringify(d));store({id,name,face:faceSel,pin:p,at:Date.now(),sum:host.sum(d),...(me?{own:me.id}:{})});if(old&&rd(slot(id)))rm(KEY);
    play(id)}
   else if(view==='face'){if(!acc)return show('list');const f=facesOf(parse(rd(slot(acc.id)))).find(f=>f.id===F.face.value);if(f){acc.face=f.id;acc.at=Date.now();store(acc);push(acc.id);badge()}dlg.close()}
   else{const a=find(pickId);if(!a)return show('list');
    if(a.pin&&await hash(a.id,pin)!==a.pin){fail('Mã chưa đúng.');F.pin.value='';return F.pin.focus()}
    if(view==='pin'){leave();play(a.id)}
-   else{const was=acc?.id===a.id;if(was)acc=null;drop(a.id);if(col)chain=chain.then(()=>col.doc(a.id).set({del:true,at:Date.now(),by:SID})).catch(()=>setMode('late'));if(was)host.close();show('list',`Đã xoá ${a.name}.`)}}
+   else{const was=acc?.id===a.id;if(was)acc=null;drop(a.id);if(col)chain=chain.then(()=>col.put(a.id,{del:true,at:Date.now(),by:SID},()=>true)).catch(()=>setMode('late'));if(was)host.close();show('list',`Đã xoá ${a.name}.`)}}
  }finally{busy=false}});
  const btn=document.getElementById('accB');btn.onclick=()=>show('list');
  function badge(){btn.hidden=!acc;if(!acc)return;btn.querySelector('.ac-face').style.backgroundImage=`url(pets/${acc.face}-face.webp)`;btn.querySelector('.ac-name').textContent=acc.name;btn.setAttribute('aria-label',`Tài khoản ${acc.name}, bấm để đổi`)}
@@ -110,5 +144,7 @@ export function createAccounts(host){
   async start(h){if(host.valid(h))wr(KEY,JSON.stringify(h));
    else if(h?.id&&find(h.id)&&host.valid(h.s)){wr(slot(h.id),JSON.stringify(h.s));const a=find(h.id);a.at=Math.max(a.at,h.at||0);store(a)}
    if(hasCloud){const c=connect().catch(()=>setMode('local'));await Promise.race([c,new Promise(r=>setTimeout(r,5000))])}
+   else if(me){const c=resume();await Promise.race([c,new Promise(r=>setTimeout(r,4000))])}
+   else if(canGoogle)setTimeout(()=>preload().catch(()=>{}),1200);
    if(acc)return;const id=h?.id||rd(CUR),a=id&&find(id);
    if(a&&(!a.pin||h?.id===id))play(id);else if(a){pickId=id;show('pin')}else show('list')}}}
