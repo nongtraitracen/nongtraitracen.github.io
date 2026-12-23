@@ -28,3 +28,8 @@
 .jm-vol{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;margin-top:6px}.jk-file input{height:auto;padding:9px 12px;font-size:14px}
 @media(max-width:480px){.jk-list .jk-art2{width:52px}}@media(max-height:720px){.jk-art .jk-art2{width:min(140px,42%)}}
 @media(max-width:760px){#ask{flex-wrap:wrap}#ask p{flex:1 1 60%}#ask .buy{flex:1;justify-content:center}.dc-top strong{display:none}.dc-top{gap:5px;justify-content:space-between}.dc-top button{padding:0 9px;font-size:14px}.dc-list button{width:92px}}
+/* Hàng phòng trong nhà: ảnh các bé ở phòng ngủ, thanh kéo */
+#rooms button{display:flex;align-items:center;gap:8px}#rooms .who{display:flex}#rooms .who i{width:34px;height:34px;border-radius:50%;background:#cfe8b5 center/cover;border:2px solid #fff;display:block}#rooms .who i+i{margin-left:-9px}
+#rooms:has(.who) button:has(.who){padding-right:9px}
+@media(hover:hover){#rooms::-webkit-scrollbar{height:12px}}
+@media(max-width:760px){#inside #rooms{flex:1 0 100%}#dock #inside>button{font-size:13px}#inside>#viewB{flex-grow:1.35}}
