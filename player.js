@@ -37,7 +37,7 @@ export function createPlayer(on){
  /** src: {yt} hoặc {file}. Trả về false nếu bài không có nguồn phát. */
  function play(src){
   // Giữ một trình phát cho mọi bài: lặp thì tua về đầu, bài khác thì nạp vào chính nó
-  if(src?.yt&&f&&ready){const same=had===src.yt;cur=src;had=src.yt;want=asked=true;ps=null;t0=performance.now();set('wait');if(same){cmd(f,'seekTo',[0,true]);cmd(f,'playVideo')}else cmd(f,'loadVideoById',[src.yt]);return true}
+  if(src?.yt&&f&&ready){const same=had===src.yt;cur=src;had=src.yt;want=asked=true;ps=null;t0=performance.now();set('wait');if(same){cmd(f,'seekTo',[0,true]);cmd(f,'playVideo')}else{cmd(f,'cueVideoById',[src.yt]);asked=false;rt=performance.now()+400}return true} // nạp chờ rồi tick mới ra lệnh phát, như bài đầu
   stop();if(!src?.yt&&!src?.file)return false;cur=src;want=true;sent=-1;set('wait');
   if(src.yt){had=src.yt;asked=false;f=frame(src.yt,false); // nạp ở trạng thái chờ rồi mới ra lệnh phát trong tick, như game Đấu Trường Tinh Vân
    t0=performance.now();return true}
