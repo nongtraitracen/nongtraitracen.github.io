@@ -571,7 +571,7 @@ function adminSave(){const d=fresh();d.coins=99999;d.pen=LEVELS.length-1;d.solo=
  d.pets=Object.keys(PETS).map(id=>Object.assign(newPet(id,rnd(.2,.8),rnd(.2,.9),[80,85,80,90]),{xp:12*81}));d.g.ever=Object.keys(PETS);d.g.opened=1;
  for(const k in FOOD)d.food[k]=20;d.store={};for(const k of[...Object.keys(ALL),...Object.keys(INGR)])if(k!=='carrot')d.store[k]=30;d.seeds={};for(const k in ALL)if(k!=='carrot')d.seeds[k]=10;
  for(const k in UP)d.up[k]=1;d.furn={};for(const k in FURN)d.furn[k]=2;d.styles={w:WALLS.map((_,i)=>i),f:FLOORS.map((_,i)=>i)};return d}
-acts=createAccounts({admin:window.claude?.use||localStorage.getItem('nong-trai-admin')==='1'?adminSave:null,faces:Object.keys(PETS).filter(i=>RARITIES.indexOf(PETS[i].r)<5).map(id=>({id,n:PETS[id].n})),valid,fresh,play,flush:()=>save(),help:()=>open('help'),
+acts=createAccounts({admin:window.claude?.use||localStorage.getItem('nong-trai-admin')==='1'?adminSave:null,faces:Object.keys(PETS).map(id=>({id,n:PETS[id].n,rare:RARITIES.indexOf(PETS[id].r)>=RARITIES.indexOf('secret')})),valid,fresh,play,flush:()=>save(),help:()=>open('help'),
  sum:d=>`Ngày ${d.day}, ${d.coins} xu, ${d.pets.length+(d.g?.rest?.length||0)} bé`,close(){if($('dlg').open)$('dlg').close();mini?.close()}});
 hot?.snapshot?.(()=>acts.id&&S?{id:acts.id,s:S,at:Date.now()}:{});
 const start=h=>acts.start(h);

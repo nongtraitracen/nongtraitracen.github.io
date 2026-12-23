@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 async function hash(id,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+':'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
-/** host: {faces:[{id,n}], valid(save), fresh(), sum(save), play(save), close(), help()} */
+/** host: {faces:[{id,n,rare}] (rare: cấp Bí ẩn trở lên, chỉ chọn được khi đã có bé đó), valid(save), fresh(), sum(save), play(save), close(), help()} */
 export function createAccounts(host){
  const SID=rid(),hasCloud=!!window.claude?.use;
  let acc=null,base=0,col=null,synced=false,dirty=false,last=0,chain=Promise.resolve(),mode=hasCloud?'wait':'local',view='list',pickId=null,note='',faceSel=host.faces[0].id;
@@ -19,6 +19,10 @@ export function createAccounts(host){
  const drop=id=>{wr(LIST,JSON.stringify(list().filter(a=>a.id!==id)));rm(slot(id));if(rd(CUR)===id)rm(CUR)};
  const legacy=()=>{const d=parse(rd(KEY));return host.valid(d)?d:null};
  const faceOf=id=>`style="background-image:url(pets/${host.faces.some(f=>f.id===id)?id:host.faces[0].id}-face.webp)"`;
+
+ /** Ảnh đại diện được chọn: bé cấp Bí ẩn trở lên chỉ hiện khi bản lưu d đã sở hữu. */
+ const facesOf=d=>{const has=new Set([...(d?.pets||[]),...(d?.g?.rest||[])].map(p=>p?.id));return host.faces.filter(f=>!f.rare||has.has(f.id))};
+ const pickFace=(L,cur)=>`<fieldset><legend>Ảnh đại diện</legend>${L.map(f=>`<label class="ac-pick"><input type="radio" name="face" value="${f.id}" ${f.id===cur?'checked':''}><span class="ac-face" ${faceOf(f.id)}></span><b class="ac-sr">${esc(f.n)}</b></label>`).join('')}</fieldset>`;
 
  /* ---- Lưu ---- */
  function save(S,force){if(!acc||!S)return;
@@ -68,12 +72,13 @@ export function createAccounts(host){
  function draw(){const L=list().sort((a,b)=>b.at-a.at),a=pickId&&find(pickId),old=legacy();let t='Chọn tài khoản',h='';
   const err=`<p class="ac-err" role="alert">${esc(note)}</p>`;
   if(view==='list'&&!L.length)view='new';
-  if(view==='list')h=err+`<ul class="ac-list">${L.map(a=>`<li><span class="ac-face" ${faceOf(a.face)}></span><p><strong>${esc(a.name)}</strong><br>${acc?.id===a.id?'Đang chơi':esc(a.sum||'')}</p><button class="buy" data-go="${esc(a.id)}">${acc?.id===a.id?'Chơi tiếp':a.pin?'Nhập mã':'Chơi'}</button><button class="buy alt" data-del="${esc(a.id)}" aria-label="Xoá tài khoản ${esc(a.name)}">Xoá</button></li>`).join('')}</ul><div class="acts">${L.length<MAX?'<button class="buy alt" data-new>Tạo tài khoản mới</button>':`<p>Đã đủ ${MAX} tài khoản.</p>`}${acc?'<button class="buy alt" data-help>Hướng dẫn chơi</button>':''}</div>`;
+  if(view==='list')h=err+`<ul class="ac-list">${L.map(a=>`<li><span class="ac-face" ${faceOf(a.face)}></span><p><strong>${esc(a.name)}</strong><br>${acc?.id===a.id?'Đang chơi':esc(a.sum||'')}</p><button class="buy" data-go="${esc(a.id)}">${acc?.id===a.id?'Chơi tiếp':a.pin?'Nhập mã':'Chơi'}</button><button class="buy alt" data-del="${esc(a.id)}" aria-label="Xoá tài khoản ${esc(a.name)}">Xoá</button></li>`).join('')}</ul><div class="acts">${L.length<MAX?'<button class="buy alt" data-new>Tạo tài khoản mới</button>':`<p>Đã đủ ${MAX} tài khoản.</p>`}${acc?'<button class="buy alt" data-face>Đổi ảnh đại diện</button><button class="buy alt" data-help>Hướng dẫn chơi</button>':''}</div>`;
   if(view==='new'){t='Tạo tài khoản';h=`<form novalidate>${old?`<p class="ac-keep">Nông trại bạn đang chơi (${esc(host.sum(old))}) sẽ được giữ nguyên trong tài khoản này.</p>`:''}
    <label class="ac-f"><span>Tên người chơi</span><input name="name" maxlength="16" autocomplete="off"></label>
-   <fieldset><legend>Ảnh đại diện</legend>${host.faces.map(f=>`<label class="ac-pick"><input type="radio" name="face" value="${f.id}" ${f.id===faceSel?'checked':''}><span class="ac-face" ${faceOf(f.id)}></span><b class="ac-sr">${esc(f.n)}</b></label>`).join('')}</fieldset>
+   ${pickFace(facesOf(old),facesOf(old).some(f=>f.id===faceSel)?faceSel:faceSel=host.faces[0].id)}
    ${pinBox('Mã 4 số, bỏ trống nếu không cần')}<p class="ac-small">Mã giúp người dùng chung máy khỏi vào nhầm. Đừng dùng mã thẻ hay mật khẩu thật.</p>${err}
    <div class="acts"><button class="buy big">Tạo và chơi</button>${L.length?'<button type="button" class="buy alt" data-back>Quay lại</button>':''}</div></form>`}
+  if(view==='face'&&acc){t='Đổi ảnh đại diện';const L=facesOf(parse(rd(slot(acc.id)))),more=host.faces.length-L.length;h=`<form novalidate>${pickFace(L,acc.face)}${more?`<p class="ac-small">Còn ${more} ảnh ẩn. Có được bé cấp Bí ẩn hoặc Độc nhất thì ảnh của bé sẽ mở ra ở đây.</p>`:''}${err}<div class="acts"><button class="buy big">Lưu ảnh</button><button type="button" class="buy alt" data-back>Quay lại</button></div></form>`}
   if(view==='pin'&&a){t=`Chào ${a.name}`;h=`<form novalidate>${pinBox('Nhập mã 4 số')}${err}<div class="acts"><button class="buy big">Vào chơi</button><button type="button" class="buy alt" data-back>Quay lại</button></div></form>`}
   if(view==='del'&&a){t=`Xoá ${a.name}?`;h=`<form novalidate><p>Toàn bộ xu, chibi, map và cây của ${esc(a.name)} sẽ mất, không lấy lại được.</p>${a.pin?pinBox('Nhập mã 4 số để xoá'):''}${err}<div class="acts"><button class="buy big">Xoá hẳn</button><button type="button" class="buy alt" data-back>Giữ lại</button></div></form>`}
   if(host.admin&&(view==='list'||view==='new'))h+=`<div class="ac-admin"><p><strong>Tài khoản admin</strong><br>Để thử tính năng: đủ 12 bé, mở hết map và phòng, nhiều xu. Tách riêng với các tài khoản khác.</p><button type="button" class="buy alt" data-admin>${find('admin')?'Vào admin':'Tạo admin'}</button>${find('admin')?'<button type="button" class="buy alt" data-admin="new">Làm mới</button>':''}</div>`;
@@ -81,7 +86,7 @@ export function createAccounts(host){
  const fail=m=>{note=m;const e=dlg.querySelector('.ac-err');if(e)e.textContent=m};
  dlg.addEventListener('change',e=>{if(e.target.name==='face')faceSel=e.target.value});
  dlg.addEventListener('click',e=>{if(e.target===dlg&&acc)return dlg.close();const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if('x'in D)dlg.close();else if('admin'in D){if(acc?.id==='admin'&&D.admin!=='new')return dlg.close();if(acc?.id==='admin')acc=null;else leave();if(!find('admin')||D.admin==='new'||!host.valid(parse(rd(slot('admin'))))){const d=host.admin();wr(slot('admin'),JSON.stringify(d));store({id:'admin',name:'Admin',face:host.faces[0].id,pin:'',at:Date.now(),sum:host.sum(d)})}play('admin')}else if(D.go)enter(D.go);else if('new'in D)show('new');else if('back'in D)show('list');else if('help'in D){dlg.close();host.help()}else if(D.del){pickId=D.del;show('del')}});
+  if('x'in D)dlg.close();else if('admin'in D){if(acc?.id==='admin'&&D.admin!=='new')return dlg.close();if(acc?.id==='admin')acc=null;else leave();if(!find('admin')||D.admin==='new'||!host.valid(parse(rd(slot('admin'))))){const d=host.admin();wr(slot('admin'),JSON.stringify(d));store({id:'admin',name:'Admin',face:host.faces[0].id,pin:'',at:Date.now(),sum:host.sum(d)})}play('admin')}else if(D.go)enter(D.go);else if('new'in D)show('new');else if('face'in D){host.flush();show('face')}else if('back'in D)show('list');else if('help'in D){dlg.close();host.help()}else if(D.del){pickId=D.del;show('del')}});
  let busy=false;
  dlg.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;try{const F=e.target.elements,pin=F.pin?.value.trim()||'';
   if(view==='new'){const name=F.name.value.trim().replace(/\s+/g,' ');
@@ -91,6 +96,7 @@ export function createAccounts(host){
    const id='a'+rid(),p=pin?await hash(id,pin):'',old=legacy(),d=old||host.fresh();leave();
    wr(slot(id),JSON.stringify(d));store({id,name,face:faceSel,pin:p,at:Date.now(),sum:host.sum(d)});if(old&&rd(slot(id)))rm(KEY);
    play(id)}
+  else if(view==='face'){if(!acc)return show('list');const f=facesOf(parse(rd(slot(acc.id)))).find(f=>f.id===F.face.value);if(f){acc.face=f.id;acc.at=Date.now();store(acc);push(acc.id);badge()}dlg.close()}
   else{const a=find(pickId);if(!a)return show('list');
    if(a.pin&&await hash(a.id,pin)!==a.pin){fail('Mã chưa đúng.');F.pin.value='';return F.pin.focus()}
    if(view==='pin'){leave();play(a.id)}
