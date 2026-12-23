@@ -4,14 +4,24 @@ import {INGR,DISH,FOOD,DFAV} from './cook.js';
 import {FURN} from './furniture.js';
 export const OPEN=6,CLOSE=11,MAXGO=3;
 const HELLO=['Đông vui ghê!','Mùi gì thơm quá!','Mình xách giỏ cho!','Đi chợ thích thật!','Nhìn kìa, nhiều đồ quá!'];
-/** Hàng của một quầy trong ngày: [{key,n,price,old?,max,icon,say}]. key: 'loại:mã'. */
+const seeded=n=>{let s=(n*48271+11)%2147483647||7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<4;i++)r();return r};
+/** Lấy n món cho một ngày: đi lần lượt qua danh sách đã xáo, nên hôm sau khác hôm trước và món nào rồi cũng tới lượt. */
+function turn(pool,n,day,salt){const a=deal(pool,n,day,salt),b=deal(pool,n,day-1,salt);if(a.length<pool.length&&a.every(x=>b.includes(x)))a[n-1]=pool.find(x=>!b.includes(x));return a}
+function deal(pool,n,day,salt){const L=pool.length,k=Math.floor(day*n/L),deck=c=>{const r=seeded(c*97+salt),a=[...pool];for(let i=L-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const out=[],a=deck(k),b=deck(k+1);for(let i=day*n%L;i<L&&out.length<n;i++)out.push(a[i]);for(const x of b)if(out.length<n&&!out.includes(x))out.push(x);return out}
+const FRESH=['apple','orange','peach','cherry','corn','pumpkin','strawberry'];
+/** Món giảm giá trong ngày: mỗi ngày một quầy có một món rẻ hơn. */
+const dealOf=day=>{const r=seeded(day*131+5);return{stall:turn(['food','grocer','seed','decor'],1,day,71)[0],at:r()}};
+/** Hàng của một quầy trong ngày: [{key,n,price,old?,deal?,max,icon,say}]. key: 'loại:mã'. */
 export function goods(day,id){
- let s=(day*7919+id.length*131+id.charCodeAt(0)*17)%2147483647||7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<5;i++)r();
- const some=(a,n)=>{a=[...a];const o=[];while(o.length<n&&a.length)o.push(a.splice(r()*a.length|0,1)[0]);return o};
- if(id==='food')return[...some(['bread','rice','noodle','cake','coffee'],4).map(k=>({key:'f:'+k,n:FOOD[k][0],price:FOOD[k][1],max:4,icon:k,say:`No +${FOOD[k][2]}${FOOD[k][3]?`, vui +${FOOD[k][3]}`:''}${FOOD[k][4]?`, sức +${FOOD[k][4]}`:''}`})),...some(Object.keys(DISH),2).map(k=>({key:'f:'+k,n:FOOD[k][0],price:Math.round((FOOD[k][2]+FOOD[k][3]+FOOD[k][4])/3.4),max:1,icon:k,say:`Món nấu sẵn. No +${FOOD[k][2]}, vui +${FOOD[k][3]}`}))];
- if(id==='grocer')return[...Object.keys(INGR).map(k=>({key:'i:'+k,n:INGR[k].n,price:INGR[k].price,max:6,icon:k,say:'Dùng để nấu ăn'})),...some(['apple','orange','peach','cherry','corn','pumpkin'],2).map(k=>({key:'i:'+k,n:ALL[k].n,price:Math.ceil(ALL[k].sell*1.4),max:3,icon:k,say:'Hàng tươi trong ngày'}))];
- if(id==='seed')return[...some(['strawberry','corn','sunflower','pumpkin'],3).map(k=>[k,CROPS[k],5]),...some(Object.keys(TREES),2).map(k=>[k,TREES[k],2])].map(([k,d,m])=>({key:'s:'+k,n:'Giống '+d.n.toLowerCase(),price:Math.max(1,Math.round(d.seed*.7)),old:d.seed,max:m,icon:k,say:TREES[k]?'Trồng ở Vườn cây':'Trồng ở Khu vườn'}));
- return some(Object.keys(FURN),4).map(k=>({key:'d:'+k,n:FURN[k].n,price:Math.round(FURN[k].price*.7),old:FURN[k].price,max:1,icon:'home',say:'Rẻ hơn 30%, bày trong nhà'}))}
+ let L;
+ if(id==='food')L=[...turn(['bread','rice','noodle','cake','coffee'],2,day,1).map(k=>({key:'f:'+k,n:FOOD[k][0],price:FOOD[k][1],max:4,icon:k,say:`No +${FOOD[k][2]}${FOOD[k][3]?`, vui +${FOOD[k][3]}`:''}${FOOD[k][4]?`, sức +${FOOD[k][4]}`:''}`})),...turn(Object.keys(DISH),3,day,2).map(k=>({key:'f:'+k,n:FOOD[k][0],price:Math.round((FOOD[k][2]+FOOD[k][3]+FOOD[k][4])/3.4),max:1,icon:k,say:`Món nấu sẵn. No +${FOOD[k][2]}, vui +${FOOD[k][3]}`}))];
+ else if(id==='grocer')L=[...turn(Object.keys(INGR),3,day,3).map(k=>({key:'i:'+k,n:INGR[k].n,price:INGR[k].price,max:8,icon:k,say:'Dùng để nấu ăn'})),...turn(FRESH,3,day,4).map(k=>({key:'i:'+k,n:ALL[k].n,price:Math.ceil(ALL[k].sell*1.4),max:3,icon:k,say:'Hàng tươi trong ngày'}))];
+ else if(id==='seed')L=turn(['strawberry','corn','sunflower','pumpkin',...Object.keys(TREES)],3,day,5).map(k=>[k,CROPS[k]||TREES[k],TREES[k]?2:5]).map(([k,d,m])=>({key:'s:'+k,n:'Giống '+d.n.toLowerCase(),price:Math.max(1,Math.round(d.seed*.7)),old:d.seed,max:m,icon:k,say:TREES[k]?'Trồng ở Vườn cây':'Trồng ở Khu vườn'}));
+ else L=turn(Object.keys(FURN),6,day,6).map(k=>({key:'d:'+k,n:FURN[k].n,price:Math.round(FURN[k].price*.7),old:FURN[k].price,max:1,icon:'home',say:'Bày trong nhà'}));
+ const d=dealOf(day);if(d.stall===id){const g=L[d.at*L.length|0];g.old??=g.price;const k=g.key.split(':')[1];g.price=Math.max(1,g.key[0]==='i'&&ALL[k]?.sell||0,Math.round(g.price*.6)); // nông sản không rẻ hơn giá bán ở cửa hàng
+  g.deal=true;L=[g,...L.filter(x=>x!==g)]}
+ return L}
 
 export function createMarket(G){
  let trip=null; // {ids,wish:{id:key},at}

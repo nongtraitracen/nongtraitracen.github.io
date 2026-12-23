@@ -7,7 +7,7 @@
 .inhouse #ask{display:none}
 .need{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.need i{font-style:normal;display:inline-flex;align-items:center;gap:3px;background:#fbe3ea;color:#8d1740;border-radius:9px;padding:1px 8px 1px 4px;font-weight:700;font-size:14px}.need i.ok{background:var(--soft);color:var(--ink)}.need svg.i{width:20px;height:20px}
 .pot{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:18px;padding:10px 14px}.pot p{margin:0;flex:1}.pot svg.i{width:48px;height:48px}.pot .prog{display:block;background:#fff}
-.pickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}.pickers button{border-radius:16px;border:3px solid var(--soft);padding:8px 4px;display:grid;justify-items:center;gap:4px;font-weight:700;font-size:15px;line-height:1.15}.pickers [aria-pressed=true]{border-color:var(--pink);background:#fff0f5}
+.pickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr));gap:8px;margin:10px 0}.pickers button{border-radius:16px;border:3px solid var(--soft);padding:8px 4px;display:grid;justify-items:center;gap:4px;font-weight:700;font-size:15px;line-height:1.15}.pickers [aria-pressed=true]{border-color:var(--pink);background:#fff0f5}
 .want{color:#b3154a}
 .row select{font:inherit;font-weight:700;height:44px;border-radius:14px;border:2px solid #9dbb8c;background:#fff;color:inherit;padding:0 8px}
 .body textarea{width:100%;font:14px/1.4 ui-monospace,Consolas,monospace;border:2px solid #9dbb8c;border-radius:14px;padding:10px;resize:vertical;background:#fff;color:inherit}
@@ -34,3 +34,4 @@
 @media(hover:hover){#rooms::-webkit-scrollbar{height:12px}}
 @media(max-width:760px){#inside #rooms{flex:1 0 100%}#dock #inside>button{font-size:13px}#inside>#viewB{flex-grow:1.35}}
 .ac-admin .buy.alt{background:#fff}
+.mk-day{padding:7px 0;border-bottom:2px solid var(--soft)}.mk-day p{margin:0;font-size:15px;line-height:1.35}
