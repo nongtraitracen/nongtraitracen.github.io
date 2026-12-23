@@ -1,7 +1,7 @@
 // CÁC BẢNG MỚI trong cửa sổ chung: bàn ăn, tủ lạnh, nấu ăn, đi chợ, quầy hàng, ngôi nhà, phòng ngủ, sao lưu.
 // view(tên) trả về {t: tiêu đề, h: nội dung} hoặc null nếu không phải bảng của tệp này; click(data) trả về true nếu đã xử lý.
 import {INGR,DISH,FOOD,RAW,DFAV,canCook} from './cook.js';
-import {ALL} from './crops.js';
+import {ALL,CROPS,TREES} from './crops.js';
 import {goods,OPEN,CLOSE,MAXGO} from './market.js';
 import {LEVELS,SOLO,SAY,openRooms,nameOf,bedCount,mates,moveBed} from './rooms.js';
 const label=k=>FOOD[k]?.[0]||INGR[k]?.n||ALL[k]?.n||k;
@@ -10,6 +10,12 @@ export function createPanels(G){
  const eatable=()=>[...Object.keys(DISH),...Object.keys(FOOD).filter(k=>!DISH[k]),...Object.keys(RAW)].filter(k=>have(k)>0);
  const btn=(d,t,off,cls='buy')=>`<button class="${cls}" ${d} ${off?'disabled':''}>${t}</button>`;
  let going=[],lastTrip=0,msg='',armed=false;
+ /** Ngày gần nhất chợ có bán nguyên liệu k: 0 là hôm nay, 1 là mai; -1 nếu không bán. Nhớ lại theo ngày cho nhẹ. */
+ const soldOn=new Map,sells=(day,k)=>{let q=soldOn.get(day);if(!q){if(soldOn.size>40)soldOn.clear();soldOn.set(day,q=new Set(goods(day,'grocer').map(g=>g.key.slice(2))))}return q.has(k)};
+ const nextSale=k=>{const S=G.S;for(let i=S.t/60<CLOSE?0:1;i<20;i++)if(sells(S.day+i,k))return i;return-1};
+ /** Chỗ kiếm nguyên liệu k. */
+ function source(k){const S=G.S,d=nextSale(k),m=d<0?'':'chợ bán '+(d===0?'hôm nay':d===1?'ngày mai':`sau ${d} ngày nữa`);
+  const g=CROPS[k]?'trồng ở Khu vườn':TREES[k]?S.maps.includes('orchard')?'trồng ở Vườn cây':'trồng ở Vườn cây (mở map 150 xu)':'';return[g,m].filter(Boolean).join(', hoặc ')}
  const lovers=k=>G.S.pets.filter(p=>DFAV[p.id]===k||G.PETS[p.id].fav===k).map(p=>G.name(p.id));
  const V={
   table(){const S=G.S,n=S.table.length,c=G.cap(),cnt={};S.table.forEach(k=>cnt[k]=(cnt[k]||0)+1);const E=eatable();
@@ -17,7 +23,7 @@ export function createPanels(G){
   fridge(){const S=G.S,sec=(t,ks,e)=>`<h3>${t}</h3>`+(ks.map(k=>row(k,`${label(k)} × ${have(k)}`,FOOD[k]||RAW[k]?say(k):'Nguyên liệu nấu ăn','<span></span>')).join('')||`<p>${e}</p>`);
    return{t:'Tủ lạnh',h:`<div class="acts">${btn('data-v="cook"','Nấu ăn',false,'buy big')}${btn('data-v="table"','Bày lên bàn',false,'buy alt')}</div>${sec('Món đã nấu',Object.keys(DISH).filter(have),'Chưa có món nào.')}${sec('Nông sản',['carrot',...Object.keys(RAW).filter(k=>k!=='carrot')].filter(have),'Các bé hái được gì sẽ mang vào đây.')}${sec('Nguyên liệu mua ở chợ',Object.keys(INGR).filter(have),`Chợ mở từ ${OPEN} giờ tới ${CLOSE} giờ sáng.`)}${sec('Đồ ăn sẵn',Object.keys(FOOD).filter(k=>!DISH[k]&&k!=='carrot'&&have(k)),'Mua ở chợ.')}`}},
   cook(){const S=G.S,p=S.pot,d=p&&DISH[p.k];
-   return{t:'Nấu ăn',h:(p?`<div class="pot">${svg(p.k)}<p><strong>Đang nấu ${d.n.toLowerCase()}</strong><span class="prog"><b style="width:${Math.min(100,Math.floor(p.t/d.time*100))}%"></b></span></p></div>`:'<p>Chọn một món. Nấu xong món sẽ nằm trong tủ lạnh, bày lên bàn hoặc cho từng bé ăn.</p>')+`<div class="acts">${btn('data-v="fridge"','Xem tủ lạnh',false,'buy alt')}${btn('data-v="table"','Bày bàn ăn',false,'buy alt')}</div>`+Object.entries(DISH).map(([k,d])=>{const ok=canCook(k,have),L=lovers(k);return row(k,`${d.n}${have(k)?` (có ${have(k)})`:''}`,`<span class="need">${Object.entries(d.need).map(([i,n])=>`<i class="${have(i)>=n?'ok':''}">${svg(i)}${label(i)} ${have(i)}/${n}</i>`).join('')}</span>${say(k)}${L.length?'. '+L.join(', ')+' mê món này':''}`,btn(`data-cook="${k}"`,'Nấu',!!p||!ok))}).join('')}},
+   return{t:'Nấu ăn',h:(p?`<div class="pot">${svg(p.k)}<p><strong>Đang nấu ${d.n.toLowerCase()}</strong><span class="prog"><b style="width:${Math.min(100,Math.floor(p.t/d.time*100))}%"></b></span></p></div>`:'<p>Chọn một món. Nấu xong món sẽ nằm trong tủ lạnh, bày lên bàn hoặc cho từng bé ăn.</p>')+`<div class="acts">${btn('data-v="fridge"','Xem tủ lạnh',false,'buy alt')}${btn('data-v="table"','Bày bàn ăn',false,'buy alt')}</div>`+Object.entries(DISH).map(([k,d])=>{const ok=canCook(k,have),L=lovers(k),miss=Object.entries(d.need).filter(([i,n])=>have(i)<n).map(([i])=>`${label(i)}: ${source(i)}`);return row(k,`${d.n}${have(k)?` (có ${have(k)})`:''}`,`<span class="need">${Object.entries(d.need).map(([i,n])=>`<i class="${have(i)>=n?'ok':''}">${svg(i)}${label(i)} ${have(i)}/${n}</i>`).join('')}</span>${say(k)}${L.length?'. '+L.join(', ')+' mê món này':''}${miss.length?`<span class="src">${miss.join('.<br>')}.</span>`:''}`,btn(`data-cook="${k}"`,'Nấu',!!p||!ok))}).join('')}},
   trip(){const S=G.S,o=G.market.isOpen();going=going.filter(i=>S.pets.some(p=>p.id===i));
    return{t:'Đi chợ',h:o?`<p>Chọn tối đa ${MAXGO} bé đi cùng. Mỗi bé sẽ nhắm một món, mua đúng món đó thì bé rất vui.</p><div class="pickers">${S.pets.map(p=>`<button data-go="${p.id}" aria-pressed="${going.includes(p.id)}"><span class="ac-face" style="${G.face(p.id)}"></span>${G.name(p.id)}</button>`).join('')||'<p>Chưa có bé nào.</p>'}</div><div class="acts">${btn('data-start',going.length?`Đi chợ cùng ${going.length} bé`:'Đi một mình',false,'buy big')}</div><p>Bạn có ${S.coins} xu. Chợ đóng lúc ${CLOSE} giờ, trong chợ thời gian trôi chậm lại.</p>${today(S.day)}`:`<p><strong>Chợ đang đóng cửa.</strong> Chợ mở từ ${OPEN} giờ tới ${CLOSE} giờ sáng mỗi ngày trong game. Bây giờ là ${S.t/60|0} giờ.</p>${S.t/60<OPEN?today(S.day):today(S.day+1).replace('Hôm nay chợ bán','Ngày mai chợ bán')}`}},
   home(){const S=G.S,nx=LEVELS[S.pen+1],n=bedCount(S);

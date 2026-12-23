@@ -35,3 +35,4 @@
 @media(max-width:760px){#inside #rooms{flex:1 0 100%}#dock #inside>button{font-size:13px}#inside>#viewB{flex-grow:1.35}}
 .ac-admin .buy.alt{background:#fff}
 .mk-day{padding:7px 0;border-bottom:2px solid var(--soft)}.mk-day p{margin:0;font-size:15px;line-height:1.35}
+.src{display:block;margin-top:3px;color:#b3154a;font-size:14px;font-weight:700;line-height:1.35}
