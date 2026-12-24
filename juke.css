@@ -69,3 +69,9 @@
 .inhouse #jmini{display:none}
 @media(max-width:760px){#jmini{right:8px}.jm-act{grid-template-columns:1fr 1fr}.jm-act .jm-like{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){#jmini.on :is(.jm-disc,.jm-tube){animation:none}.jm-peek{transition:none}}
+/* Hỏi nghe tiếp bài lần trước */
+#jask{position:absolute;left:50%;top:64px;translate:-50% 0;z-index:3;width:min(430px,calc(100% - 24px));background:#fff;color:#5b3a22;border:4px solid #7a2f24;border-radius:18px;padding:9px 10px;box-shadow:0 5px 0 #14381f33;display:flex;gap:10px;align-items:center}
+#jask .jk-art2{width:72px;border-radius:8px}#jask>div{flex:1}#jask p{margin:0 0 7px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#jask small{font-size:13px}#jask span:last-child{display:flex;gap:7px}#jask .buy{height:40px}
+.decorating #jask{display:none}
+@media(max-width:760px),(max-height:500px) and (orientation:landscape){#jask{top:116px;width:min(380px,calc(100% - 16px))}#jask .jk-art2{width:58px}#jask p{font-size:14px}}
+@media(max-height:500px) and (orientation:landscape){#jask{top:58px;left:8px;translate:none;width:min(380px,calc(100% - 196px))}}

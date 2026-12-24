@@ -92,7 +92,7 @@ function play(d){
  if(!d.g){d.g=newG();d.g.ever=d.pets.map(p=>p.id)}if(!d.pets.length)d.g.free=Math.max(1,d.g.free);start0(d);if(!booted){booted=true;return boot()}
  swap();if(!S.pets.length)hello();else tip(`Ngày ${S.day}, các bé đang chờ bạn`)}
 /** Dọn sân cũ rồi dựng lại sân theo S hiện tại. */
-function swap(){house.reset();juke.close();decor.close();market.reset();chores.reset();social.reset();cur='hall';document.body.classList.remove('atmarket');veil=null;drops=[];fx=[];ball=null;sel=null;digging=false;digAt=-1;pets=S.pets.map(mk);pets.forEach(p=>load(p.id));view0();tool='hand';ui()}
+function swap(){house.reset();juke.close();decor.close();market.reset();chores.reset();social.reset();cur='hall';document.body.classList.remove('atmarket');veil=null;drops=[];fx=[];ball=null;sel=null;digging=false;digAt=-1;pets=S.pets.map(mk);pets.forEach(p=>load(p.id));view0();tool='hand';juke.recall();ui()}
 /** Bổ sung phần nhiều map và trồng cây cho bản lưu mới hoặc cũ. */
 function start0(d){S=d;
  const ids=MAPS.map(m=>m.id);S.maps=['farm','garden',...(S.maps||[]).filter(i=>i!=='farm'&&i!=='garden'&&ids.includes(i))];if(!S.maps.includes(S.map))S.map='farm';
@@ -613,7 +613,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)}
 function hello(){open('start');$('db').querySelector('[data-open]').focus()}
 async function boot(){
  layout();pets=S.pets.map(mk);let n=0;const b=document.querySelector('#load .prog b'),all=pets.map(p=>load(p.id).ok.then(()=>b.style.width=++n/pets.length*100+'%'));
- await Promise.all(all);layout();camHome();mini=createMinimap({root:$('stage'),maps:MAPS,pets:PETS,onGo:id=>{mini.close();goMap(id)},onBuy:buyMap});sel=null;ready=true;last=performance.now();$('load').hidden=true;ui();
+ await Promise.all(all);layout();camHome();juke.recall();mini=createMinimap({root:$('stage'),maps:MAPS,pets:PETS,onGo:id=>{mini.close();goMap(id)},onBuy:buyMap});sel=null;ready=true;last=performance.now();$('load').hidden=true;ui();
  if(!S.pets.length)hello();else if(!S.tip){S.tip=1;tip(HOWTO)}
  window.farm={chores,market,social,panels,decor,showMap,enterRoom,setRoom,bedtime,toTable,feed,takeFood,stash,catchUp,open,get cur(){return cur},house,juke,goHome,comeOut,goIn,goMap,buyMap,travel,act,get OM(){return OM},get drops(){return drops},get S(){return S},get pets(){return pets},tick,get O(){return O},get Z(){return Z},get cam(){return{CX,VW,W,H}},camX}}
 const hot=window.claude?.hot;
