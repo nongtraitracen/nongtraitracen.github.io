@@ -55,6 +55,10 @@ html.xoay :is(#pets,#rooms,#foods,.dc-list,.dc-top,dialog){touch-action:none}#tu
  #ask{flex-wrap:nowrap;gap:8px;bottom:8px;padding:7px 8px 10px;border-radius:18px;width:calc(100% - 16px)}#ask .ask-f{width:38px;height:38px}#ask svg{display:none}#ask p{flex:1 1 0;font-size:13px;line-height:1.2}#ask strong{font-size:14.5px}#ask .buy{flex:none;height:44px;min-height:0;padding:0 13px;font-size:15px}
  /* món ăn và hạt giống: một hàng vuốt ngang, chừa sân để chạm vào bé */
  #stage #foods{left:0;right:0;bottom:4px;max-width:none;display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:4px 10px 6px;overscroll-behavior-x:contain}#stage #foods::-webkit-scrollbar{display:none}#stage #foods button{flex:none;min-width:58px;padding:4px 8px}
+ /* bảng chỉ số: hai hàng thấp, 4 chỉ số nằm ngang */
+ #stage #card{left:8px;right:auto;bottom:8px;width:min(284px,calc(100% - 16px));max-width:none;padding:5px 6px 4px 11px;border-radius:16px}#stage #card header{gap:4px;margin:0}#stage #card header>div{flex:1;min-width:0}#stage #card h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#stage #card small{font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #stage #card .hear,#stage #card .x{width:36px;height:36px;margin:0}#stage #card .hear svg{width:20px;height:20px}#stage #card .x{font-size:21px}
+ #stage #card .bars{grid-template-columns:repeat(4,1fr);gap:2px;margin-left:-5px}#stage #card .bar{height:38px;padding:0 4px;gap:4px;grid-template-columns:18px 1fr}#stage #card .bar svg{width:18px;height:18px}#stage #card .bar i{height:10px}
  .atmarket #ask,#card:not([hidden])~#ask,#foods:not([hidden])~#ask,#stage:has(.jm-box:not([hidden])) #ask{display:none}
 }
 @media(max-width:374px){#stage #top{gap:3px;inset-inline:6px}#top .sp{margin-left:-3px}#top .pill{height:40px}#top #accB,#top #shopB,#top #questB,#top .sq{width:40px}#top #clock{width:50px;font-size:12px}#top #coins{font-size:15px}}
@@ -67,7 +71,6 @@ html.xoay :is(#pets,#rooms,#foods,.dc-list,.dc-top,dialog){touch-action:none}#tu
  #dock #pets{flex:none;width:58px;flex-direction:column;overflow:hidden auto;padding:5px 5px 5px 2px;gap:7px;order:1}#dock #pets button{width:46px;height:46px}#dock #pets .add b{right:-5px;font-size:11px;padding:0 4px}
  .inhouse #dock #inside{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:44px 44px minmax(0,1fr);gap:5px;align-items:stretch}#dock #inside>button{height:auto;padding:0 2px;font-size:12px;line-height:1.15;white-space:normal}
  #dock #inside #rooms{grid-column:1/3;width:auto;flex-direction:column;overflow:hidden auto;padding:3px;gap:5px;scrollbar-width:thin}#dock #rooms button{height:42px;padding:0 10px;font-size:14px;flex:none}#dock #rooms .who i{width:28px;height:28px}
- #stage #card{left:8px;right:auto;bottom:8px;width:330px}
  #ask{max-width:460px}#stage #tip{top:58px;left:8px;translate:none;max-width:calc(100% - 196px)}
  #top #clock{width:auto;white-space:nowrap;padding:0 10px}
  .jm-box{max-height:calc(100vh - 124px);overflow-y:auto}
