@@ -14,7 +14,7 @@ import {TABLES} from './goi-y.js';
 import {createKhach,fixKhach,BOOK,KD,SITU,EV3} from './quan-khach.js';
 import {till,GUESTS,guest,table,plant,pot,chair,sink,rug} from './quan-map.js';
 /** Thay ca: sức dưới TIRED là mệt, bé vào thay tự động cần sức từ REST. */
-export const TIRED=32,REST=55;
+export const TIRED=40,REST=45;
 /** Độ sạch cần có để vào ca, mức tự đi rửa trong ca, và mức cả đội phải giữ để khách cho thêm. */
 export const CLEAN=60,WASH=35,NEAT=80;
 export const LEN=720; // một ca (giây), số bé làm việc tối đa
@@ -106,7 +106,8 @@ export function createQuan(G){
  let watch=0;
  /** Tự thay ca: vài giây xem một lần, mỗi lượt đổi một bé mệt nhất. Tắt tự động thì chỉ nhắc. */
  function relay(dt){const r=run();if((watch-=dt)>0||r.closing||r.t>LEN-60)return;watch=5;if(G.pets.some(p=>p.off||p.out))return;const p=crew().filter(p=>p.s.s[3]<TIRED&&!p.show).sort((a,b)=>a.s.s[3]-b.s.s[3])[0];if(!p)return;const i=r.staff.indexOf(p.id);
-  if(Q().auto){const q=subs(i).find(q=>!busy(q)&&q.s.s[3]>=REST&&q.st!=='sleep'&&!q.s.c&&!q.outing);if(q)swap(p.id,q.id);return}
+  if(Q().auto){// bé bẩn thì tự tắm rồi vào, bé ngủ đủ sức thì dậy vào thay; chỉ cần khoẻ hơn bé đang mệt rõ rệt
+   const ready=q=>{const b=busy(q);return(!b||b==='Cần tắm')&&q.s.s[3]>=Math.max(REST,p.s.s[3]+15)&&!q.outing},L=subs(i).filter(ready),q=L.find(q=>q.st!=='sleep'&&!q.s.c)||L[0];if(q){if(busy(q)==='Cần tắm')G.bathe(q.id);p.nob=0;swap(p.id,q.id)}else if(p.nob!==r.day){p.nob=r.day;G.talk(p,'Mình hơi mệt rồi...');G.tip(`${G.name(p.id)} mệt rồi, nhưng chưa bé nào đủ khoẻ để vào thay`)}return}
   if(p.nag!==r.day){p.nag=r.day;G.talk(p,'Mình hơi mệt rồi...');G.tip(`${G.name(p.id)} mệt rồi. Bấm Thay ca để đổi bé khác`)}}
 
  /* ---------- Vào, mở, nghỉ, về ---------- */
@@ -314,7 +315,7 @@ export function createQuan(G){
   const c=R[0]?quanOf(R[0]):{},M=sellable();if(c.sweet&&M.some(k=>SWEET.includes(k)))o.push(`${G.name(R[0])} nấu bánh và kem rất nhanh.`);if(c.nood&&M.some(k=>NOOD.includes(k)))o.push(`${G.name(R[0])} nấu mì, cơm nhanh và bán được giá.`);if(c.night&&dark())o.push(`Trời tối rồi, ${G.name(R[0])} đang tỉnh nhất.`);
   R.forEach((id,i)=>{if(!FIT[RK[i]][jobOf(id)])o.push(`${G.name(id)} ${JOBS[jobOf(id)].toLowerCase()} hơn là ${ROLE[RK[i]].toLowerCase()}, nhưng vẫn làm được.`)});if(e.like.length&&M.some(k=>e.like.includes(k)))o.push('Thực đơn hợp với khách hôm nay.');return o.length?o.slice(0,4):['Đội cân bằng, ai cũng đúng việc.']}
  let who=null; // bé sắp được thay, null là chưa chọn
- const autoHtml=()=>`<div class="q-au"><p><strong>Tự thay ca: ${Q().auto?'bật':'tắt'}</strong><br>${Q().auto?`Bé nào sức dưới ${TIRED}% thì bé khoẻ, sạch tự vào thay.`:'Bé mệt sẽ nhắc, còn bạn chọn người thay.'}</p>${btn('data-qauto',Q().auto?'Tắt':'Bật',false,'buy alt')}</div>`,bars=p=>`Sức ${Math.round(p.s[3])}%, sạch ${Math.floor(p.s[1])}%`;
+ const autoHtml=()=>`<div class="q-au"><p><strong>Tự thay ca: ${Q().auto?'bật':'tắt'}</strong><br>${Q().auto?`Bé nào sức dưới ${TIRED}% thì bé khoẻ hơn tự tắm rồi vào thay.`:'Bé mệt sẽ nhắc, còn bạn chọn người thay.'}</p>${btn('data-qauto',Q().auto?'Tắt':'Bật',false,'buy alt')}</div>`,bars=p=>`Sức ${Math.round(p.s[3])}%, sạch ${Math.floor(p.s[1])}%`;
  function shift(){const S=G.S,r=run();if(!r)return{t:'Thay ca',h:'<p>Quán chưa mở. Mở quán rồi mới thay ca được.</p>'+autoHtml()};if(who&&!r.staff.includes(who))who=null;
   if(who){const i=r.staff.indexOf(who);return{t:`Ai thay ${G.name(who)}?`,h:`<p>Vị trí ${ROLE[RK[i]].toLowerCase()}. Bé hợp việc và khoẻ nhất đứng trên cùng.</p>${subs(i).map(p=>{const b=busy(p),f=FIT[RK[i]][jobOf(p.id)];return G.row('@'+p.id,G.name(p.id),`${JOBS[jobOf(p.id)]}${f>2?', <b class="want">đúng sở trường</b>':''}<br>${bars(p.s)}`,b==='Cần tắm'?btn(`data-qtam="${p.id}"`,`${G.svg('soap')}Tắm`,false,'buy alt'):b?`<small class="q-no">${b}</small>`:btn(`data-qin="${p.id}"`,'Vào thay'))}).join('')||'<p>Chưa có bé nào khác. Mở hòm để nhận thêm bé nhé.</p>'}<div class="acts">${btn('data-qout=""','Quay lại',false,'buy alt')}</div>`}}
   return{t:'Thay ca',h:`${autoHtml()}<h3>Đang trong ca</h3>${r.staff.map((id,i)=>{const p=G.pets.find(p=>p.id===id);if(!p)return'';const w=p.off?`<small class="q-no">${G.name(p.off)} sắp vào thay</small>`:p.sk?'<small class="q-no">Đang trốn</small>':btn(`data-qout="${id}"`,'Thay',r.closing);return G.row('@'+id,`${G.name(id)}: ${ROLE[RK[i]].toLowerCase()}`,`${p.s.s[3]<TIRED?'<b class="want">Mệt rồi.</b> ':''}${bars(p.s)}`,w)}).join('')}<p>Bé làm xong việc đang dở rồi mới giao ca. Bé mới vào hăng hái nên làm nhanh hơn lúc đầu, bé về nghỉ vẫn được cộng thân thiết.</p>`}}
