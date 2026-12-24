@@ -1,0 +1,81 @@
+/* Khu vườn, chợ, bếp, trang trí, bong bóng chat */
+#decorB{background:#fff;color:var(--ink)}#foodB{background:#bfe3ee;color:var(--ink)}#rooms .lock{opacity:.6}#rooms .lock::after{content:"";display:inline-block;width:11px;height:9px;margin-left:8px;border-radius:2px;background:currentColor;box-shadow:0 -4px 0 -1.5px var(--deep),0 -6px 0 -0.5px currentColor}
+.inhouse :is(#gardenB,#marketB){display:none!important}
+.atmarket :is(.mm-mini,#foods,#card,#houseB,#gardenB,#marketB){display:none!important}.atmarket #jmini{top:64px!important}
+#ask{position:absolute;left:50%;bottom:14px;translate:-50% 0;z-index:2;width:min(560px,calc(100% - 24px));background:#fff;border-radius:20px;box-shadow:0 5px 0 #14381f33;padding:10px 14px 14px;display:flex;align-items:center;gap:10px;overflow:hidden}
+#ask p{margin:0;flex:1;line-height:1.25}#ask .ask-f{width:50px;height:50px;border-radius:50%;background:#cfe8b5 center/cover;flex:none}#ask svg{width:34px;height:34px}.ask-t{position:absolute;inset:auto 0 0;height:5px;background:#dfe8d3}.ask-t b{display:block;height:100%;background:var(--gold)}
+.inhouse #ask{display:none}
+.need{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.need i{font-style:normal;display:inline-flex;align-items:center;gap:3px;background:#fbe3ea;color:#8d1740;border-radius:9px;padding:1px 8px 1px 4px;font-weight:700;font-size:14px}.need i.ok{background:var(--soft);color:var(--ink)}.need svg.i{width:20px;height:20px}
+.pot{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:18px;padding:10px 14px}.pot p{margin:0;flex:1}.pot svg.i{width:48px;height:48px}.pot .prog{display:block;background:#fff}
+.pickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr));gap:8px;margin:10px 0}.pickers button{border-radius:16px;border:3px solid var(--soft);padding:8px 4px;display:grid;justify-items:center;gap:4px;font-weight:700;font-size:15px;line-height:1.15}.pickers [aria-pressed=true]{border-color:var(--pink);background:#fff0f5}
+.want{color:#b3154a}
+.row select{font:inherit;font-weight:700;height:44px;border-radius:14px;border:2px solid #9dbb8c;background:#fff;color:inherit;padding:0 8px}
+.body textarea{width:100%;font:14px/1.4 ui-monospace,Consolas,monospace;border:2px solid #9dbb8c;border-radius:14px;padding:10px;resize:vertical;background:#fff;color:inherit}
+.ac-admin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 14px;border-radius:16px;background:var(--soft)}.ac-admin p{flex:1 1 220px;line-height:1.3}
+#foods [data-help]{background:#dff0c6}
+/* Trang trí */
+#decor{position:fixed;inset:auto 0 0;background:#fffdf6;box-shadow:0 -4px 0 #14381f22;padding:8px 12px 10px;z-index:2}
+.dc-top{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}.dc-top strong{font-size:19px;margin-right:auto;white-space:nowrap;padding-right:8px}.dc-top button,.dc-sel button{height:44px;padding:0 15px;border-radius:14px;font-weight:700;background:var(--soft);white-space:nowrap;flex:none}.dc-top [aria-pressed=true]{background:var(--gold)}.dc-top .dc-done{background:var(--pink);color:#fff}
+.dc-sel{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-weight:700}.dc-hint{margin:6px 0 0;min-height:44px;display:flex;align-items:center;font-size:15px}
+.dc-list{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 4px;align-items:stretch}.dc-list p{margin:14px 0}.dc-list button{flex:none;width:104px;border-radius:16px;border:3px solid var(--soft);background:#fff;padding:6px 4px;display:grid;justify-items:center;align-content:start;line-height:1.15;font-size:14px}.dc-list button:hover:not(:disabled){border-color:var(--gold)}.dc-list button:disabled{opacity:.5;cursor:default}.dc-list [aria-pressed=true]{border-color:var(--pink)}.dc-list img,.dc-sw{width:64px;height:58px;object-fit:contain}.dc-sw{border-radius:10px}.dc-list b{font-weight:700}
+.decorating #dock{visibility:hidden}.decorating :is(#tip){top:64px}
+/* Ảnh và GIF trên đầu bé */
+.chat-pic{position:absolute;left:0;top:0;pointer-events:none;width:0;height:0;z-index:1}.chat-pic img{position:absolute;left:-48px;bottom:4px;width:96px;height:96px;object-fit:contain;background:#fff;border-radius:18px;padding:6px;box-shadow:0 3px 0 #14381f33}.chat-pic::after{content:"";position:absolute;left:-7px;top:-6px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+/* Jukebox có tiếng */
+.jk-art2{position:relative;display:block;flex:none;overflow:hidden}.jk-art2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.jk-art .jk-art2{width:min(218px,58%);box-shadow:0 2px 8px #0003}.jk-art .jk-art2 .jk-cover,.jk-list .jk-art2 .jk-cover,.jm-art .jk-art2 .jk-cover{width:100%;box-shadow:none}.jk-list .jk-art2{width:62px;border-radius:4px}.jm-art .jk-art2{border-radius:8px}
+.jk-vol{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;margin-top:10px}.jk-vol label{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.jk-loop{height:44px;border-radius:14px;padding:0 10px;background:#5a2c20;color:#fff;border:2px solid #c3cad2;font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px;white-space:nowrap}.jk-loop svg,.jm-loop svg{width:22px;height:22px;flex:none}.jk-loop[aria-pressed=true]{background:#43c8f2;color:#0d2c3a}.jm-loop{width:100%;height:44px;margin-top:6px;border-radius:12px;background:#f0e9e1;font-weight:800;font-size:14.500px;display:flex;align-items:center;justify-content:center;gap:6px}.jm-loop[aria-pressed=true]{background:#bfe9f8;color:#0d3b50}
+.jk-vol input,.jm-vol input{flex:1;accent-color:#43c8f2;height:30px;min-width:0}.jk-vol output{width:42px;text-align:right}#juke .jk-say{color:#ffe9c9;font-size:14px;line-height:1.3;margin-top:4px;text-align:center}
+.jm-vol{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;margin-top:6px}.jk-file input{height:auto;padding:9px 12px;font-size:14px}
+@media(max-width:480px){.jk-list .jk-art2{width:52px}}@media(max-height:720px){.jk-art .jk-art2{width:min(140px,42%)}}
+@media(max-width:760px){#ask{flex-wrap:wrap}#ask p{flex:1 1 60%}#ask .buy{flex:1;justify-content:center}.dc-top strong{display:none}.dc-top{gap:5px;justify-content:space-between}.dc-top button{padding:0 9px;font-size:14px}.dc-list button{width:92px}}
+/* Hàng phòng trong nhà: ảnh các bé ở phòng ngủ, thanh kéo */
+#rooms button{display:flex;align-items:center;gap:8px}#rooms .who{display:flex}#rooms .who i{width:34px;height:34px;border-radius:50%;background:#cfe8b5 center/cover;border:2px solid #fff;display:block}#rooms .who i+i{margin-left:-9px}
+#rooms:has(.who) button:has(.who){padding-right:9px}
+@media(hover:hover){#rooms::-webkit-scrollbar{height:12px}}
+@media(max-width:760px){#inside #rooms{flex:1 0 100%}#dock #inside>button{font-size:13px}#inside>#viewB{flex-grow:1.35}}
+.ac-admin .buy.alt{background:#fff}
+.mk-day{padding:7px 0;border-bottom:2px solid var(--soft)}.mk-day p{margin:0;font-size:15px;line-height:1.35}
+.src{display:block;margin-top:3px;color:#b3154a;font-size:14px;font-weight:700;line-height:1.35}
+/* Điện thoại: nút gọn, không che map. Kiểu trong index.html đứng sau tệp này nên phải ghi rõ hơn (#top #clock) mới có hiệu lực */
+html.xoay :is(#pets,#rooms,#foods,.dc-list,.dc-top,dialog){touch-action:none}#turnB{display:none}
+.jm-peek{z-index:1}
+@media(max-width:760px),(max-height:500px) and (orientation:landscape){
+ /* thanh trên */
+ #stage #top{gap:5px}#top .sp{flex:1 1 0;margin-left:-5px}#top .pill{height:42px}#top #accB,#top #shopB,#top #questB,#top .sq{width:42px}
+ #top .pill:not(.sq,#accB,#shopB,#questB,#clock){padding:0 8px 0 5px;gap:3px}#top .pill:not(.sq,#shopB,#questB) svg.i{width:21px;height:21px}#top #coins{font-size:16px}#top #clock{width:54px;padding:0 4px;font-size:12.5px}
+ /* bản đồ và Jukebox: hai nút tròn cạnh nhau, nằm trên nền trời */
+ .mm-mini{top:60px;right:8px;width:50px;height:50px;padding:3px;border-radius:50%}.mm-view{height:100%;aspect-ratio:auto;border-radius:50%}.mm-pic,.mm-dots{border-radius:50%}.mm-nav,.mm-dots,.mm-name{display:none}.mm-view>.mm-bang{left:-5px;top:-5px;width:20px;height:20px;font-size:14px;line-height:20px}
+ #jmini,.atmarket #jmini{top:60px!important;right:64px;width:50px;height:50px}.atmarket #jmini{right:8px}.jm-btn{width:50px;height:50px;border-radius:50%}.jm-btn svg{width:30px;height:38px}
+ .jm-box{top:58px;right:-56px;width:min(288px,calc(100vw - 16px))}.jm-peek{top:56px;right:-56px;max-width:calc(100vw - 24px);padding:4px 12px;font-size:14px}.atmarket :is(.jm-box,.jm-peek){right:0}
+ #turnB{position:absolute;top:60px;right:120px;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #14381f33;display:grid;place-items:center}#turnB svg{width:36px;height:36px;transition:rotate .3s}#turnB.lie svg{rotate:90deg}.atmarket #turnB{right:64px}.inhouse #turnB{right:8px}
+ #stage #tip{top:116px;z-index:2;left:50%;translate:-50% 0;max-width:calc(100% - 24px);padding:7px 12px;font-size:15px;line-height:1.25;border-radius:14px}
+ /* mặt các bé vuốt bằng tay, bỏ thanh kéo */
+ #dock #pets{scrollbar-width:none;padding-block:4px 2px}#dock #pets::-webkit-scrollbar{display:none}body #dock{gap:6px;padding-block:6px 8px}#dock #tools button{height:52px}
+ /* bảng hỏi trồng cây: một dải thấp, nhường chỗ khi đang làm việc khác */
+ #ask{flex-wrap:nowrap;gap:8px;bottom:8px;padding:7px 8px 10px;border-radius:18px;width:calc(100% - 16px)}#ask .ask-f{width:38px;height:38px}#ask svg{display:none}#ask p{flex:1 1 0;font-size:13px;line-height:1.2}#ask strong{font-size:14.5px}#ask .buy{flex:none;height:44px;min-height:0;padding:0 13px;font-size:15px}
+ /* món ăn và hạt giống: một hàng vuốt ngang, chừa sân để chạm vào bé */
+ #stage #foods{left:0;right:0;bottom:4px;max-width:none;display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:4px 10px 6px;overscroll-behavior-x:contain}#stage #foods::-webkit-scrollbar{display:none}#stage #foods button{flex:none;min-width:58px;padding:4px 8px}
+ /* bảng chỉ số: hai hàng thấp, 4 chỉ số nằm ngang */
+ #stage #card{left:8px;right:auto;bottom:8px;width:min(284px,calc(100% - 16px));max-width:none;padding:5px 6px 4px 11px;border-radius:16px}#stage #card header{gap:4px;margin:0}#stage #card header>div{flex:1;min-width:0}#stage #card h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#stage #card small{font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #stage #card .hear,#stage #card .x{width:36px;height:36px;margin:0}#stage #card .hear svg{width:20px;height:20px}#stage #card .x{font-size:21px}
+ #stage #card .bars{grid-template-columns:repeat(4,1fr);gap:2px;margin-left:-5px}#stage #card .bar{height:38px;padding:0 4px;gap:4px;grid-template-columns:18px 1fr}#stage #card .bar svg{width:18px;height:18px}#stage #card .bar i{height:10px}
+ .atmarket #ask,#card:not([hidden])~#ask,#foods:not([hidden])~#ask,#stage:has(.jm-box:not([hidden])) #ask{display:none}
+}
+@media(max-width:374px){#stage #top{gap:3px;inset-inline:6px}#top .sp{margin-left:-3px}#top .pill{height:40px}#top #accB,#top #shopB,#top #questB,#top .sq{width:40px}#top #clock{width:50px;font-size:12px}#top #coins{font-size:15px}}
+@media(max-width:374px){#ask .buy{padding:0 9px;font-size:14px}#ask strong{font-size:13.5px}#dock #tools{gap:4px}#dock #tools button{font-size:11.5px;white-space:nowrap}}
+@media(max-width:340px){#top .pill [data-i=coin]{display:none}}
+/* Điện thoại nằm ngang: các nút thành cột bên phải, cảnh cao hết màn hình */
+@media(max-height:500px) and (orientation:landscape){
+ html body{flex-direction:row}body #dock{flex:none;width:150px;flex-direction:row;align-items:stretch;gap:6px;border-top:0;border-left:4px solid #fff;padding:6px max(6px,env(safe-area-inset-right,0px)) 6px 6px}
+ #dock #tools{display:flex;flex-direction:column;gap:5px;flex:1;order:2}#dock #tools button{width:auto;height:auto;flex:1 1 0;min-height:0;font-size:12px;gap:0;border-radius:13px}#dock #tools svg.i{width:23px;height:23px}
+ #dock #pets{flex:none;width:58px;flex-direction:column;overflow:hidden auto;padding:5px 5px 5px 2px;gap:7px;order:1}#dock #pets button{width:46px;height:46px}#dock #pets .add b{right:-5px;font-size:11px;padding:0 4px}
+ .inhouse #dock #inside{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:44px 44px minmax(0,1fr);gap:5px;align-items:stretch}#dock #inside>button{height:auto;padding:0 2px;font-size:12px;line-height:1.15;white-space:normal}
+ #dock #inside #rooms{grid-column:1/3;width:auto;flex-direction:column;overflow:hidden auto;padding:3px;gap:5px;scrollbar-width:thin}#dock #rooms button{height:42px;padding:0 10px;font-size:14px;flex:none}#dock #rooms .who i{width:28px;height:28px}
+ #ask{max-width:460px}#stage #tip{top:58px;left:8px;translate:none;max-width:calc(100% - 196px)}
+ #top #clock{width:auto;white-space:nowrap;padding:0 10px}
+ .jm-box{max-height:calc(100vh - 124px);overflow-y:auto}
+ /* trang trí: khay đồ là cột bên phải, phòng vẫn cao hết màn hình */
+ body.decorating #dock{width:256px}#decor{inset:0 0 0 auto;width:256px;box-shadow:-4px 0 0 #14381f22;padding:6px 8px;display:flex;flex-direction:column}#decor .dc-top{flex:none;flex-wrap:wrap;gap:5px;overflow:visible}#decor .dc-top button{flex:1 1 auto;height:38px;padding:0 8px;font-size:13px}.dc-hint{min-height:0;margin:4px 0 0;font-size:13px;line-height:1.25}#decor .dc-sel{flex-wrap:wrap;gap:5px;font-size:14px}#decor .dc-sel button{height:38px;padding:0 9px;font-size:13px}#decor .dc-list{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:hidden auto;gap:6px}#decor .dc-list button{width:auto}
+ #stage #gift{padding:6px 20px 10px}#stage #gift svg{width:70px;height:70px}
+ html dialog{max-height:calc(100% - 12px)}
+}
