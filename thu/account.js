@@ -1,4 +1,4 @@
-import {canGoogle,preload,current,signIn,signOut,box} from './cloud.js?v=1224093936';
+import {canGoogle,preload,current,signIn,signOut,box} from './cloud.js?v=1224094112';
 // TÀI KHOẢN: mỗi tài khoản một nông trại riêng.
 // Luôn lưu localStorage trước. Thêm một bản trên mạng để theo sang máy khác: artifact dùng db của Claude, trang web dùng đăng nhập Google (cloud.js).
 // Mỗi tài khoản trong danh sách: {id,name,face,pin,at,sum, own: người Google sở hữu, up: dấu giờ của bản trên mạng mà máy này đã biết, un: số giây chơi chưa gửi lên}

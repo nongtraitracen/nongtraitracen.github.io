@@ -1,5 +1,5 @@
 // CÁC PHÒNG: mở theo cấp nhà, giường ngủ, đồ đạc và khay trang trí.
-import {FURN,WALLS,FLOORS,ROOMS} from './furniture.js?v=1224093936';
+import {FURN,WALLS,FLOORS,ROOMS} from './furniture.js?v=1224094112';
 // [số bé ở được, giá nâng lên cấp này, phòng mở thêm]
 export const LEVELS=[[4,0,['hall','kitchen']],[6,200,['tea']],[8,450,['read','game']],[10,800,[]],[12,1500,['cinema']]];
 export const SOLO=300; // giá một phòng ngủ thêm, sau khi nhà đủ cấp

@@ -1,22 +1,22 @@
-import {CASES,RARITIES,RNAME,SELL,PITY,TRADE,TRADABLE,byR,openCase,tradePlan,nextOf,randomOf} from './gacha/cases.js?v=1224093936';
-import {cardEl,openOverlay} from './gacha/open.js?v=1224093936';
-import {MAPS as BASE} from './maps.js?v=1224093936';
-import {CROPS,TREES,ALL,CICON,plant,water,tickPlot,harvest,plantTree,waterTree,tickTree,pick as pickTree,dig,state,treeState,drawCrop,drawTree} from './crops.js?v=1224093936';
-import {LIFE,wander,choose,EFFECT} from './life.js?v=1224093936';
-import {createMinimap} from './minimap.js?v=1224093936';
-import {createAccounts} from './account.js?v=1224093936';
-import {VOICE} from './voice.js?v=1224093936';
-import {createHouse} from './house.js?v=1224093936';
-import {createJuke,fixJuke} from './juke.js?v=1224093936';
-import {garden as gardenMap,market as marketMap} from './places.js?v=1224093936';
-import {FOOD,RAW,DISH,INGR,DFAV,FICON} from './cook.js?v=1224093936';
-import {createChores} from './chores.js?v=1224093936';
-import {createMarket,OPEN,CLOSE} from './market.js?v=1224093936';
-import {createSocial} from './social.js?v=1224093936';
-import {createPanels} from './panels.js?v=1224093936';
-import './cuon.js?v=1224093936';
-import {LEVELS,SOLO,DOES,fixRooms,openRooms,nameOf,bedCount,mates,describe,bedSpot,createDecor} from './rooms.js?v=1224093936';
-import {FURN,WALLS,FLOORS} from './furniture.js?v=1224093936';
+import {CASES,RARITIES,RNAME,SELL,PITY,TRADE,TRADABLE,byR,openCase,tradePlan,nextOf,randomOf} from './gacha/cases.js?v=1224094112';
+import {cardEl,openOverlay} from './gacha/open.js?v=1224094112';
+import {MAPS as BASE} from './maps.js?v=1224094112';
+import {CROPS,TREES,ALL,CICON,plant,water,tickPlot,harvest,plantTree,waterTree,tickTree,pick as pickTree,dig,state,treeState,drawCrop,drawTree} from './crops.js?v=1224094112';
+import {LIFE,wander,choose,EFFECT} from './life.js?v=1224094112';
+import {createMinimap} from './minimap.js?v=1224094112';
+import {createAccounts} from './account.js?v=1224094112';
+import {VOICE} from './voice.js?v=1224094112';
+import {createHouse} from './house.js?v=1224094112';
+import {createJuke,fixJuke} from './juke.js?v=1224094112';
+import {garden as gardenMap,market as marketMap} from './places.js?v=1224094112';
+import {FOOD,RAW,DISH,INGR,DFAV,FICON} from './cook.js?v=1224094112';
+import {createChores} from './chores.js?v=1224094112';
+import {createMarket,OPEN,CLOSE} from './market.js?v=1224094112';
+import {createSocial} from './social.js?v=1224094112';
+import {createPanels} from './panels.js?v=1224094112';
+import './cuon.js?v=1224094112';
+import {LEVELS,SOLO,DOES,fixRooms,openRooms,nameOf,bedCount,mates,describe,bedSpot,createDecor} from './rooms.js?v=1224094112';
+import {FURN,WALLS,FLOORS} from './furniture.js?v=1224094112';
 {
 const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),pick=a=>a[R()*a.length|0];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -605,7 +605,7 @@ $('db').addEventListener('change',e=>panels.change(e.target.dataset,e.target.val
 // Nút xoay ngang, dọc: chỉ trên điện thoại ở trang web. xoay.html chứa game trong một khung rồi xoay khung đó
 {const b=$('turnB'),up=(()=>{try{return parent!==window&&parent.xoayMan||null}catch{return null}})(),lie=()=>innerWidth>innerHeight,label=()=>{if(!b)return;const n=lie()?'dọc':'ngang';b.classList.toggle('lie',lie());b.setAttribute('aria-label','Xoay màn hình '+n);b.title='Xoay '+n};
  if(b&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600)&&!window.claude&&(up||parent===window)){b.hidden=false;label();addEventListener('resize',label);
-  b.onclick=()=>{const m=lie()?'doc':'ngang';SFX.coin();if(up)return up(m);save(true);try{localStorage.setItem('thu-nong-trai-xoay',m)}catch{return}location.replace('xoay.html?v=1224093936')}}}
+  b.onclick=()=>{const m=lie()?'doc':'ngang';SFX.coin();if(up)return up(m);save(true);try{localStorage.setItem('thu-nong-trai-xoay',m)}catch{return}location.replace('xoay.html?v=1224094112')}}}
 $('gift').onclick=()=>{S.g.box='starter';openBox()};$('shopB').onclick=()=>open('shop');$('questB').onclick=()=>open('quest');$('helpB').onclick=()=>open('help');$('muteB').onclick=()=>{S.mute=!S.mute;if(S.mute)try{speak.src?.stop()}catch{}ui();save()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});addEventListener('pagehide',()=>save(true));
 

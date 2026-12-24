@@ -1,4 +1,4 @@
-import {FURN} from './furniture.js?v=1224093936';
+import {FURN} from './furniture.js?v=1224094112';
 // NHÀ GỖ: nhà sáng lên khi rê chuột, bấm thì máy quay lao qua cửa rồi lùi ra giữa sảnh.
 // Mỗi phòng có hai góc nhìn, đồ đạc lấy từ env().room (rooms.js). Phòng dựng bằng phối cảnh thật: mỗi điểm có toạ độ x (ngang), y (cao), z (sâu), 1 đơn vị khoảng 1 mét.
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;

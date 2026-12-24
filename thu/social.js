@@ -1,8 +1,8 @@
 // CÁC BÉ CHƠI VỚI NHAU: điểm thân, trò chuyện, đuổi bắt, chia đồ ăn, dỗ dành, cảnh riêng của những cặp có quan hệ.
 // Kèm món muốn ăn và ảnh/GIF hiện trong bong bóng chat.
-import {BONDS,CHAT,REPLY,COMFORT} from './bonds.js?v=1224093936';
-import {FOOD,RAW,DFAV} from './cook.js?v=1224093936';
-import {PICS} from './chat/list.js?v=1224093936';
+import {BONDS,CHAT,REPLY,COMFORT} from './bonds.js?v=1224094112';
+import {FOOD,RAW,DFAV} from './cook.js?v=1224094112';
+import {PICS} from './chat/list.js?v=1224094112';
 export const keyOf=(a,b)=>a<b?a+'|'+b:b+'|'+a;
 const STEP=[0,20,50,100,180,300]; // điểm thân cần cho 0..5 tim
 export function createSocial(G){

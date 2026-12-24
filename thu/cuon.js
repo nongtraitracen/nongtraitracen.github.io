@@ -1,6 +1,7 @@
-// CUỘN BẰNG TAY khi khung bị xoay (xoay.html đặt class "xoay" lên <html>).
+// CUỘN BẰNG TAY khi khung bị xoay (xem xoay.html).
 // Trình duyệt tính hướng vuốt theo màn hình thật nên không cuộn được danh sách nằm trong khung xoay, phải tự cuộn.
-const on=()=>document.documentElement.classList.contains('xoay');let g=null,raf=0;
+const on=()=>{try{const t=window.frameElement?.style.transform;return!!t&&t!=='none'}catch{return false}},mark=()=>document.documentElement.classList.toggle('xoay',on());mark();addEventListener('resize',mark);
+let g=null,raf=0;
 const can=(e,k)=>{const s=getComputedStyle(e),o=k==='y'?s.overflowY:s.overflowX;return/auto|scroll/.test(o)&&(k==='y'?e.scrollHeight-e.clientHeight:e.scrollWidth-e.clientWidth)>1};
 const find=(e,k)=>{for(;e&&e.nodeType===1;e=e.parentElement)if(can(e,k))return e;return null};
 const move=(e,k,d)=>{const p=k==='y'?'scrollTop':'scrollLeft',b=e[p];e[p]=b+d;return e[p]!==b};
