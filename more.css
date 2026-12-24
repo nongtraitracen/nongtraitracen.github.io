@@ -182,3 +182,33 @@ html.xoay .sn-t{touch-action:none}
 .hd-g{border-bottom:2px solid var(--soft)}.hd-g summary{font-weight:800;font-size:18px;padding:11px 0;cursor:pointer}.hd-g ul{margin:0 0 12px}
 @media(max-height:500px) and (orientation:landscape){.hd-c{left:10px;translate:none;top:58px;width:min(330px,46%);padding:8px 12px 9px}.hd-c.duoi{bottom:10px}.hd-c b{font-size:16.5px}.hd-c p{font-size:14px;line-height:1.28;margin:2px 0 6px}.hd-x,.hd-n{height:36px!important;font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){.hd-r{animation:none}}
+/* Gọn nút trên điện thoại (gon.js): nút ☰ ở trên, nút ⋯ ở dưới, danh sách nhỏ #gon */
+#menuB,.qb-x{display:none!important}#menuB svg{width:24px;height:24px}
+#gon{position:fixed;z-index:60;display:flex;flex-direction:column;gap:4px;min-width:172px;padding:6px;border-radius:18px;background:#fff;box-shadow:0 6px 22px #14381f55;overflow-y:auto}#gon[hidden]{display:none}
+#gon button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:13px;background:var(--soft);color:var(--ink);font-size:16px;font-weight:700;text-align:left;white-space:nowrap}#gon button:active{background:#d9ecc4}
+#gon i{flex:none;width:28px;height:28px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px}#gon svg{width:26px;height:28px}#gon .dot::after{content:"";width:11px;height:11px;border-radius:50%;background:#ff5a8a;margin-left:auto}
+@media(max-width:760px),(max-height:500px) and (orientation:landscape){
+ #stage #top #menuB{display:flex!important}#stage #top :is(#muteB,#helpB){display:none!important}#stage #turnB,#jmini .jm-btn{display:none!important}
+ #dock #inside #insideB{background:#2b7446;color:#fff;font-size:24px}
+ #inside #insideB,#quanbar .qb-x{display:grid!important;place-items:center;font-size:24px;line-height:1;position:relative}#dock #inside :is(#viewB,#foodB),.qb-a:has(.qb-x) button:not(.k),.dt-an{display:none!important}
+ .qb-a:has(.dot:not(.k)) .qb-x::after{content:"";position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#ff5a8a;border:2px solid #fff}
+ #dock #tools button:not([aria-pressed=true]) span{display:none}#dock #tools svg.i{width:28px;height:28px}
+}
+@media(max-width:760px) and (min-height:501px){
+ body #dock{gap:4px;padding-block:5px 6px}#dock #tools{display:flex;gap:6px}#dock #tools button{flex:1;height:44px;flex-direction:row;gap:6px;font-size:14px;white-space:nowrap}#dock #tools button[aria-pressed=true]{flex:0 0 auto;padding:0 14px 0 10px}
+ #dock #pets button{width:46px;height:46px}#dock #foldB{height:42px;top:7px}
+ .inhouse #dock #inside{grid-template-columns:1fr 1fr 52px}#dock #inside>button{height:42px}#dock #rooms button{height:42px}
+ .atquan #quanbar .qb-s{flex:1 1 0;white-space:nowrap;order:0;min-width:0}.atquan #quanbar .qb-s .qb-t{padding:0 10px}.atquan #quanbar .qb-a{flex:1 1 100%;order:3;flex-wrap:nowrap;gap:6px}
+ .atquan #quanbar .qb-a:has([data-q=thay]):not(:has(.gold.k)){flex:0 0 auto;order:0}
+ .atquan #quanbar .qb-a:has(.qb-x) button.k{flex:1 1 0;height:42px;padding:0 12px;white-space:nowrap}.atquan #quanbar .qb-a:has(.qb-x) .qb-x{flex:0 0 48px!important;padding:0}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body #dock{width:124px}#dock #pets{width:56px}#dock #tools button{font-size:11.5px;line-height:1.05}#dock #tools svg.i{width:26px;height:26px}
+ .inhouse #dock #inside{grid-template-rows:40px minmax(0,1fr)}#dock #rooms button{padding:0 8px;font-size:13px}
+ #dock #inside #insideB{position:absolute;right:6px;bottom:6px;width:50px;height:38px}.atquan #dock #quanbar .qb-a .qb-x{position:absolute;right:6px;bottom:6px;width:50px;height:38px;flex:none}
+ .atquan #quanbar .qb-a:has(.qb-x) button.k:not(.qb-x){height:42px;width:100%;font-size:14px}
+}
+@media(max-width:760px),(max-height:500px) and (orientation:landscape){.atquan #dock #quanbar .qb-a .qb-x{font-size:24px}.atquan #quanbar .qb-s .qb-t{white-space:nowrap;gap:4px}}
+@media(max-height:500px) and (orientation:landscape){.atquan #dock #quanbar{overflow-x:hidden}#quanbar .qb-m strong{white-space:normal;line-height:1.1}.atquan #quanbar .qb-s .qb-t{font-size:12px;padding:0 4px}
+ .atquan #quanbar .qb-f{display:grid;grid-template-columns:1fr 1fr;gap:2px}.qb-f button{height:32px;font-size:12px}.qb-f button:nth-child(3){grid-column:1/-1}}
+@media(max-width:374px),(max-height:500px) and (orientation:landscape){#quanbar .qb-t span{display:none}.atquan #quanbar .qb-s .qb-t{font-size:15px;padding:0 10px}}

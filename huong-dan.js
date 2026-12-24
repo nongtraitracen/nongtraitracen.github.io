@@ -5,7 +5,7 @@ export function createHuongDan(H){
  const S=()=>H.S,first=()=>H.pets.find(p=>p.s.m===S().map&&p.st!=='grab')||null,O=()=>H.OM.farm,plots=()=>S().plots;let base=null;
  const STEP=[
   {t:'Vuốt ve bé',s:()=>H.touch?'Chạm vào bé để vuốt ve. Bé vui thì hay làm rơi xu, chạm vào xu để nhặt.':'Rê chuột qua lại quanh đầu bé, không cần bấm. Bé vui thì hay làm rơi xu, bấm vào xu để nhặt.',map:'farm',at:()=>{const p=first();return p&&{x:p.x,y:p.y-62,r:58}},ev:'pat'},
-  {t:'Cho bé ăn',s:()=>H.tool==='food'?'Giờ chạm vào bé để cho ăn.':'Bấm nút Cho ăn.',map:'farm',top:1,at:()=>{if(H.tool!=='food')return{el:'#tools [data-t=food]'};const p=first();return p&&{x:p.x,y:p.y-62,r:58}},ev:'feed'},
+  {t:'Cho bé ăn',s:()=>H.tool==='food'?'Giờ chạm vào bé để cho ăn.':'Bấm nút Cho ăn đang sáng.',map:'farm',top:1,at:()=>{if(H.tool!=='food')return{el:'#tools [data-t=food]'};const p=first();return p&&{x:p.x,y:p.y-62,r:58}},ev:'feed'},
   {t:'Sang khu vườn',free:1,s:'Chạm biển Khu vườn để ra chỗ trồng cây.',map:'farm',at:()=>({x:O().sign.x,y:O().sign.y-88,r:54}),ok:()=>S().map==='garden'},
   {t:'Thu hoạch cà rốt',s:'Có củ cà rốt chín rồi. Chạm vào để hái.',map:'garden',skip:()=>!plots().some(p=>p.p&&p.g>=1),at:()=>{const i=plots().findIndex(p=>p.p&&p.g>=1),o=H.OM.garden.plots[i];return o&&{x:o.x,y:o.y-10,r:46}},ev:'harvest'},
   {t:'Gieo hạt và tưới',s:()=>plots().some((p,i)=>p.p&&!p.w&&p.g<1&&base?.has(i))?'Thấy hình bình nước là cây khát. Chạm lần nữa để tưới.':'Chạm một ô đất trống để gieo cà rốt. Cà rốt không tốn tiền giống.',map:'garden',begin:()=>{base=new Set(plots().map((p,i)=>p.p?-1:i))},at:()=>{let i=plots().findIndex((p,i)=>p.p&&!p.w&&p.g<1&&base?.has(i));if(i<0)i=plots().findIndex(p=>!p.p);const o=H.OM.garden.plots[i];return o&&{x:o.x,y:o.y-8,r:46}},ok:()=>plots().some((p,i)=>p.p&&p.w&&base?.has(i))},
@@ -16,12 +16,12 @@ export function createHuongDan(H){
   {t:'Mở nhà hàng',s:'Chạm nhà hàng khi muốn bán. Chọn vài bé sạch sẽ, bấm Mở quán, có nguyên liệu gì quán bán món đó. Các bé tự làm, bạn giúp thêm cho vui.',map:'city',info:1,at:()=>({x:H.OM.city.rest.x,y:H.OM.city.rest.y-70,r:96})},
   {t:'Chợ và mua sắm',s:'Chợ sáng mở từ 6 tới 11 giờ, bán nguyên liệu và hạt giống. Toà TTTM bên cạnh bán bàn, ghế, đèn.',map:'city',info:1,at:()=>({x:H.OM.city.shops[1].x,y:H.OM.city.shops[1].y-70,r:84})},
   {t:'Nhận thêm bé',s:'Có đủ xu thì bấm rương vàng để mở hòm. Quyển sách bên cạnh là từ điển các bé.',map:'',info:1,at:()=>({el:'#pets .add'})},
-  {t:'Xong rồi!',s:()=>`Tặng bạn ${THUONG} xu làm vốn. Muốn xem lại thì ${H.small?'bấm ảnh của bạn ở góc trên trái, chọn Hướng dẫn chơi':'bấm dấu ? ở góc trên phải'}.`,map:'',info:1,end:1}];
+  {t:'Xong rồi!',s:()=>`Tặng bạn ${THUONG} xu làm vốn. Muốn xem lại thì ${H.small?'bấm nút ☰ ở góc trên phải, chọn Hướng dẫn':'bấm dấu ? ở góc trên phải'}.`,map:'',info:1,end:1}];
  const el=document.createElement('div');el.id='hd';el.hidden=true;el.innerHTML='<i class="hd-r"></i><section class="hd-c" role="status" aria-label="Hướng dẫn"><header><b></b><small></small></header><p></p><footer><button class="hd-x">Bỏ qua hướng dẫn</button><button class="hd-n buy"></button></footer></section>';document.body.append(el);
  const ring=el.firstChild,card=el.querySelector('.hd-c'),T=card.querySelector('b'),N=card.querySelector('small'),P=card.querySelector('p'),next=card.querySelector('.hd-n');let cur=-9,looked=0,seen=0; // looked: đã đưa màn hình tới đích nào
  const on=()=>!!S()&&S().hd>=0&&S().pets.length>0,set=(e,v)=>{if(e.textContent!==v)e.textContent=v};
  function go(i){const s=S();s.hd=i;H.hand();while(STEP[s.hd]?.skip?.())s.hd++;cur=-9;H.save()}
- function finish(all){const s=S();s.hd=-1;el.hidden=true;document.body.classList.remove('hd');if(all&&!s.hdq){s.hdq=1;s.coins+=THUONG;H.sfx.up();H.tip(`Nhận ${THUONG} xu. Chúc bạn chơi vui!`)}else H.tip(all?'Xem xong hướng dẫn rồi':H.small?'Đã bỏ qua. Xem lại: bấm ảnh của bạn ở góc trên trái, chọn Hướng dẫn chơi':'Đã bỏ qua. Xem lại: bấm dấu ? ở góc trên phải');H.save(true);H.ui()}
+ function finish(all){const s=S();s.hd=-1;el.hidden=true;document.body.classList.remove('hd');if(all&&!s.hdq){s.hdq=1;s.coins+=THUONG;H.sfx.up();H.tip(`Nhận ${THUONG} xu. Chúc bạn chơi vui!`)}else H.tip(all?'Xem xong hướng dẫn rồi':H.small?'Đã bỏ qua. Xem lại: bấm nút ☰ ở góc trên phải, chọn Hướng dẫn':'Đã bỏ qua. Xem lại: bấm dấu ? ở góc trên phải');H.save(true);H.ui()}
  card.querySelector('.hd-x').onclick=()=>finish(false);
  next.onclick=()=>{const st=STEP[S().hd];if(!st)return;H.sfx.coin();if(next.dataset.go){if(H.house.hall)H.house.leave();else H.show(st.map);return}if(st.house&&!H.house.hall){H.enter();return}st.end?finish(true):go(S().hd+1)};
  /** Game báo người chơi vừa làm việc k (cùng tên với việc hôm nay). */
