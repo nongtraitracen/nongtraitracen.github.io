@@ -37,7 +37,7 @@
 .mk-day{padding:7px 0;border-bottom:2px solid var(--soft)}.mk-day p{margin:0;font-size:15px;line-height:1.35}
 .src{display:block;margin-top:3px;color:#b3154a;font-size:14px;font-weight:700;line-height:1.35}
 /* Điện thoại: nút gọn, không che map. Kiểu trong index.html đứng sau tệp này nên phải ghi rõ hơn (#top #clock) mới có hiệu lực */
-#turnB{display:none}
+html.xoay :is(#pets,#rooms,#foods,.dc-list,.dc-top,dialog){touch-action:none}#turnB{display:none}
 .jm-peek{z-index:1}
 @media(max-width:760px),(max-height:500px) and (orientation:landscape){
  /* thanh trên */

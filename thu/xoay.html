@@ -16,11 +16,12 @@ function lay(force){
  const w=innerWidth,h=innerHeight;let typing=false;try{typing=/^(INPUT|TEXTAREA)$/.test(f.contentDocument?.activeElement?.tagName||'')}catch{}
  if(typing&&w===W&&force!==true)return; // bàn phím đang mở làm màn hình lùn đi, không phải máy vừa xoay
  W=w;H=h;const wide=w>h,m=mode(),s=f.style,turn=m==='ngang'?!wide:m==='doc'?wide:false;
+ const mark=()=>{try{f.contentDocument.documentElement.classList.toggle('xoay',turn)}catch{}};mark();f.onload=mark; // cuon.js cần biết khung đang xoay
  s.width=(turn?h:w)+'px';s.height=(turn?w:h)+'px';
  s.transform=!turn?'none':m==='ngang'?`translate(${w}px,0) rotate(90deg)`:`translate(0,${h}px) rotate(-90deg)`}
 /** Game trong khung gọi khi bấm nút xoay. */
 window.xoayMan=m=>{try{localStorage.setItem(KEY,m)}catch{}lay(true)};
-lay(true);f.src='./?v=1224093547';document.body.append(f);
+lay(true);f.src='./?v=1224093936';document.body.append(f);
 addEventListener('resize',lay);addEventListener('orientationchange',()=>setTimeout(lay,250));
 document.addEventListener('focusin',()=>f.contentWindow?.focus());
 </script>

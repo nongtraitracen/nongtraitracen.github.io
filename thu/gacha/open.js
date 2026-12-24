@@ -1,9 +1,9 @@
 // Màn hình quay hòm, theo js/ui/screens-cases.js: rương nổ, dải thẻ chạy, ô ??? mở vòng quay thứ hai, lộ mặt.
-import {h} from './dom.js?v=1224093547';
-import {confetti,celebrate} from './effects.js?v=1224093547';
-import {chestEl,playChest,popIn,playSecretHit,playSecretReveal} from './chest.js?v=1224093547';
-import {setSoundOn,unlockSound,playOpen,playTick,playSecretStart,playReveal,revealHit,revealBeats} from './sound.js?v=1224093547';
-import {RNAME} from './cases.js?v=1224093547';
+import {h} from './dom.js?v=1224093936';
+import {confetti,celebrate} from './effects.js?v=1224093936';
+import {chestEl,playChest,popIn,playSecretHit,playSecretReveal} from './chest.js?v=1224093936';
+import {setSoundOn,unlockSound,playOpen,playTick,playSecretStart,playReveal,revealHit,revealBeats} from './sound.js?v=1224093936';
+import {RNAME} from './cases.js?v=1224093936';
 const motionOn=()=>!!globalThis.gsap&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,motionOn()?ms:0));
 /** Một thẻ chibi. mystery: hiện ??? thay cho mặt thật. */
