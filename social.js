@@ -11,7 +11,7 @@ export function createSocial(G){
  const add=(a,b,n)=>{const h=hearts(a,b);G.S.fr[keyOf(a,b)]=pts(a,b)+n;if(hearts(a,b)>h)G.tip(`${G.name(a)} và ${G.name(b)} thân nhau hơn rồi`)};
  /** Bạn thân nhất của một bé trong đàn: {id,h,t} hoặc null. */
  const best=id=>G.pets.filter(p=>p.id!==id).map(p=>({id:p.id,v:pts(id,p.id),h:hearts(id,p.id),t:BONDS[keyOf(id,p.id)]?.t})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v)[0]||null;
- const free=p=>p.st==='idle'&&!p.job&&!p.ask&&!p.outing&&!p.s.c&&!(p.s.m==='market')&&p.id!==G.veil;
+ const free=p=>p.st==='idle'&&!p.sk&&!p.job&&!p.ask&&!p.outing&&!p.s.c&&!['market','resto'].includes(p.s.m)&&p.id!==G.veil;
  const place=p=>p.s.m+'/'+(p.s.m==='house'?p.s.r:'');
  function start(){const L=G.pets.filter(free),C=[];
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(place(L[i])===place(L[j]))C.push([L[i],L[j],1+hearts(L[i].id,L[j].id)*.6+(BONDS[keyOf(L[i].id,L[j].id)]?3:0)]);
@@ -30,12 +30,12 @@ export function createSocial(G){
   heart();const d=duo;G.meet(p,q,()=>{if(duo===d)d.go=true});return true}
  function stop(){if(!duo)return;const{p,q}=duo;p.duo=q.duo=false;for(const w of[p,q])if(w.st==='happy'||w.st==='idle')w.wait=Math.min(w.wait,1.5);duo=null;next=G.rnd(7,16)}
  function tickDuo(dt){const d=duo,{p,q}=d;d.left-=dt;if(!G.pets.includes(p)||!G.pets.includes(q)||place(p)!==place(q)||[p,q].some(w=>['grab','sleep','bath','work'].includes(w.st)||w.outing)||d.left<0)return stop();
-  if(!d.go)return;d.t-=dt;if(d.t>0)return;const s=d.S[d.i++];if(!s){const n=d.kind==='scene'?6:4;add(p.id,q.id,n);for(const w of[p,q])G.gain(w,2,9);return stop()}d.t=s[0];s[1]()}
+  if(!d.go)return;d.t-=dt;if(d.t>0)return;const s=d.S[d.i++];if(!s){const n=d.kind==='scene'?6:4;add(p.id,q.id,n);for(const w of[p,q]){G.gain(w,2,9);G.cheer(w,5)}return stop()}d.t=s[0];s[1]()}
 
  /* ---------- Muốn ăn gì ---------- */
  const has=k=>(G.S.food[k]||0)+(RAW[k]?G.S.store[k]||0:0)>0;
  function wish(p){const r=Math.random(),got=Object.keys(FOOD).filter(has),k=r<.4?DFAV[p.id]||G.PETS[p.id].fav:r<.7?G.PETS[p.id].fav:got.length?G.pick(got):G.PETS[p.id].fav;p.wish={k,t:38}}
- function tickWish(p,dt){if(p.wish){if((p.wish.t-=dt)<=0)p.wish=null;return}if(p.st==='sleep'||p.s.m==='market'||p.duo||p.ask)return;if(p.s.s[0]<66&&Math.random()<dt/(p.s.s[0]<40?14:34))wish(p)}
+ function tickWish(p,dt){if(p.wish){if((p.wish.t-=dt)<=0)p.wish=null;return}if(p.st==='sleep'||p.s.m==='market'||p.s.m==='resto'||p.sk||p.duo||p.ask)return;if(p.s.s[0]<66&&Math.random()<dt/(p.s.s[0]<40?14:34))wish(p)}
 
  /* ---------- Ảnh và GIF ---------- */
  const mood=p=>{const s=p.s.s;return p.st==='sleep'?'ngu':s[0]<35?'doi':s[1]<35?'ban':s[2]<35?'buon':s[3]<30?'met':p.st==='eat'?'an':'vui'};

@@ -10,7 +10,7 @@ export function chore(S,j){
  if(j.m==='garden'){const s=state(S.plots[j.i]);return s==='grow'?null:s}
  const t=S.trees[j.i],d=TREES[t.k];if(!d)return'empty';if(t.n>=d.max)return'ripe';return t.w?null:'dry'}
 
-export function createChores(G){
+export function createChores(G){const say=m=>{if(G.S.map!=='resto')G.tip(m)}; // đang bán hàng thì không báo việc vườn
  let ask=null,box=null;
  const pos=j=>(j.m==='garden'?G.OM.garden.plots:G.OM.orchard.spots)?.[j.i],busy=(p,j)=>G.pets.some(q=>q!==p&&q.job&&q.job.m===j.m&&q.job.i===j.i);
  const cost=k=>G.S.seeds[k]>0?0:(CROPS[k]||TREES[k]).seed;
@@ -27,14 +27,14 @@ export function createChores(G){
   const o=pos(j);if(!o)return G.go(p,'idle',1);const side=p.x<o.x?-1:1;
   G.walk(p,o.x+side*6,o.y+(j.m==='garden'?38:24),false,()=>{const w=chore(G.S,j);if(!w||busy(p,j))return G.go(p,'idle',1);
    p.job={...j,w,k:null};if(w==='empty')return choose(p);act(p)});p.job={...j,w:'walk'};p.wait=25}
- function act(p){const w=p.job.w;G.go(p,'work',w==='ripe'?1.4:1.8);p.tool=w==='ripe'?'basket':w==='dry'?'can':p.job.k&&TREES[p.job.k]?'sapling':'seed'}
+ function act(p){const w=p.job.w;G.go(p,'work',(w==='ripe'?1.4:1.8)*G.slow(p));p.tool=w==='ripe'?'basket':w==='dry'?'can':p.job.k&&TREES[p.job.k]?'sapling':'seed'}
  function choose(p){const j=p.job,S=G.S,tree=j.m==='orchard';let k=tree?TWANT[p.id]||G.pick(Object.keys(TREES)):Math.random()<.45?'carrot':Math.random()<.6?WANT[p.id]:G.pick(Object.keys(CROPS));
   if(k==='carrot'){j.k=k;return act(p)}
   if(ask||p.acool>0||!G.S.pets.length||S.coins<cost(k)){if(tree){p.tcool=90;return drop(p)}j.k='carrot';return act(p)}
   ask={p,k,t:ASKT};G.go(p,'idle',ASKT+2);p.job=j;p.ask=true;G.talk(p,`Cho mình trồng ${ALL[k].n.toLowerCase()} nhé?`,ASKT);show()}
  const drop=p=>{p.job=null;p.ask=false;p.lineT=0;G.go(p,'idle',1)};
  function answer(yes){const a=ask;if(!a)return;ask=null;show();const{p,k}=a,j=p.job;p.ask=false;p.lineT=0;if(!j||!G.pets.includes(p)||p.st!=='idle')return;
-  if(yes&&!paySeed(k)){G.tip('Không đủ xu mua giống');yes=false}
+  if(yes&&!paySeed(k)){say('Không đủ xu mua giống');yes=false}
   if(yes){j.k=k;j.paid=true;G.talk(p,G.pick(['Cảm ơn nha!','Mình sẽ chăm thật kỹ!','Yay, để mình trồng!']));G.gain(p,2,8);G.save();return act(p)}
   p.acool=70;if(j.m==='orchard'){p.tcool=120;G.talk(p,'Để lần khác vậy.');return drop(p)}
   G.talk(p,'Vậy mình trồng cà rốt nhé.');j.k='carrot';act(p)}
@@ -47,7 +47,7 @@ export function createChores(G){
   G.gain(p,2,5);G.gain(p,3,-1.5);G.love(p,1);p.gcool=G.rnd(8,24);p.job=null;if(p.st==='work')G.go(p,'happy',1.1);G.save()}
  /** Mang nông sản đang ôm về nhà, cất vào tủ lạnh. */
  const carry=p=>G.goHouse(p,'kitchen');
- function unload(p){const c=p.s.c;if(!c)return;p.s.c=null;G.stash(c[0],c[1]);G.tip(`${G.name(p.id)} cất ${c[1]} ${ALL[c[0]].n.toLowerCase()} vào ${c[0]==='sunflower'?'kho':'tủ lạnh'}`);G.save()}
+ function unload(p){const c=p.s.c;if(!c)return;p.s.c=null;G.stash(c[0],c[1]);say(`${G.name(p.id)} cất ${c[1]} ${ALL[c[0]].n.toLowerCase()} vào ${c[0]==='sunflower'?'kho':'tủ lạnh'}`);G.save()}
  function show(){if(!box){box=document.createElement('section');box.id='ask';box.setAttribute('role','status');G.root.append(box);box.onclick=e=>{const b=e.target.closest('button');if(b)answer('yes'in b.dataset)}}
   box.hidden=!ask;if(!ask){box.innerHTML='';return}const c=cost(ask.k),n=ALL[ask.k].n;
   box.innerHTML=`<span class="ask-f" style="background-image:url(pets/${ask.p.id}-face.webp)"></span><p><strong>${G.name(ask.p.id)} muốn trồng ${n.toLowerCase()}</strong><br>${c?`Tiền giống ${c} xu, bạn có ${G.S.coins}`:'Dùng giống có sẵn, không tốn xu'}</p>${G.svg(ask.k)}<button class="buy" data-yes>Đồng ý</button><button class="buy alt" data-no>Để sau</button><i class="ask-t"><b></b></i>`}

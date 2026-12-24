@@ -213,7 +213,7 @@ export const market={id:'market',n:'Chợ',price:0,say:'Phố chợ buổi sáng
   // cổng chợ
   put(O.exit,(c,t,calm)=>{ell(c,4,2,62,8,sh);for(const s of[-1,1]){rr(c,s*50-8,-8,16,10,2,'#8d6a78');rr(c,s*50-5,-112,10,106,2,'#1f8a86');rr(c,s*50-5,-112,3.5,106,1,'#6fd0c4')}
    c.fillStyle='#d9483f';c.beginPath();c.moveTo(-68,-122);c.quadraticCurveTo(-40,-124,0,-140);c.quadraticCurveTo(40,-124,68,-122);c.lineTo(60,-108);c.lineTo(-60,-108);c.fill();c.strokeStyle='#ffc93c';c.lineWidth=3;c.beginPath();c.moveTo(-68,-122);c.quadraticCurveTo(-40,-124,0,-140);c.quadraticCurveTo(40,-124,68,-122);c.stroke();
-   rr(c,-45,-114,90,31,6,'#5a3428');rr(c,-42,-111,84,25,5,'#fff3cf');text(c,'Về nhà',0,-98,18,'#a5302c');
+   rr(c,-45,-114,90,31,6,'#5a3428');rr(c,-42,-111,84,25,5,'#fff3cf');text(c,'Ra phố',0,-98,18,'#a5302c');
    for(const s of[-1,1]){const g=wob(t,calm,1.5,s,1.6);line(c,'#5a3428',1.3,[s*36,-83],[s*36+g,-76]);ell(c,s*36+g,-66,8,10,'#ff6a4a');ell(c,s*36+g,-66,3,9,'#ffe9a8');rr(c,s*36+g-4,-77,8,3,1,'#5a3428')}
    });
   // đài phun nước

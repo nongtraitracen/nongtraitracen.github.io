@@ -148,5 +148,5 @@ export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,s
   if(s.auto&&!cutoff)askTitle(id).then(t=>{if(t&&s.auto&&J().songs.includes(s))rename(s,t)})});
  dlg.addEventListener('input',e=>{if('vol'in e.target.dataset){J().vol=e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';save();last=null}});
  for(const w of[dlg,mini,jask])w.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.jk-art2'))e.target.remove()},true);
- const api={tick,request,next,fold,recall,answer,get asking(){return asking},open(){if(!J())return;view='main';err='';draw();if(!dlg.open)dlg.showModal();dlg.querySelector('[data-k=songs]').focus({preventScroll:true})},close(){going=null;hush();fold(false);if(dlg.open)dlg.close()}};
+ const api={halt(){player.stop()},tick,request,next,fold,recall,answer,get asking(){return asking},open(){if(!J())return;view='main';err='';draw();if(!dlg.open)dlg.showModal();dlg.querySelector('[data-k=songs]').focus({preventScroll:true})},close(){going=null;hush();fold(false);if(dlg.open)dlg.close()}};
  return api}

@@ -8,7 +8,7 @@
   --r-mythic: #ec4899;
   --r-secret: #e9edf2; /* Bí ẩn: đen trắng */
   --gold: #f5c542; /* màu vàng của điểm và vạch giữa vòng quay */
-  --r-chibi: #ff6ec7;
+  --r-chibi: #ffbe0b;
 }
 .rarity-common { --rc: var(--r-common); }
 .rarity-rare { --rc: var(--r-rare); }

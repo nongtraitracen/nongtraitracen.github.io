@@ -4,6 +4,8 @@ import {canGoogle,preload,current,signIn,signOut,box} from './cloud.js';
 // Mỗi tài khoản trong danh sách: {id,name,face,pin,at,sum, own: người Google sở hữu, up: dấu giờ của bản trên mạng mà máy này đã biết, un: số giây chơi chưa gửi lên}
 // Mã 4 số chỉ để anh em dùng chung máy khỏi vào nhầm, không phải bảo mật thật.
 const KEY='nong-trai-tracen-1',LIST='nong-trai-tracen-acc',CUR=LIST+'-cur',slot=id=>KEY+':'+id,MAX=8,PUSH=canGoogle?30000:10000,GU=LIST+'-google';
+/** Đợt làm mới: bản lưu có rs nhỏ hơn số này bị xoá, nông trại bắt đầu lại từ đầu. Tên, ảnh, mã tài khoản giữ nguyên. */
+export const RS=1;
 const mem={},rd=k=>{try{const v=localStorage.getItem(k);if(v!=null)return v}catch{}return mem[k]??null};
 const wr=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}},rm=k=>{delete mem[k];try{localStorage.removeItem(k)}catch{}};
 // Tài khoản đang chơi trong thẻ này: tải lại trang hay xoay màn hình thì vào thẳng, không hỏi lại mã. Đóng thẻ là hết.
@@ -27,6 +29,9 @@ export function createAccounts(host){
  const patch=(id,o)=>{const a=all().find(a=>a.id===id);if(!a)return;store(Object.assign(a,o));if(acc?.id===id)Object.assign(acc,o)};
  const store=a=>{const l=all(),i=l.findIndex(b=>b.id===a.id);i<0?l.push(a):l[i]=a;wr(LIST,JSON.stringify(l))};
  const drop=id=>{wr(LIST,JSON.stringify(all().filter(a=>a.id!==id)));rm(slot(id));if(rd(CUR)===id)rm(CUR);if(here.get()===id)here.set()};
+ const old=d=>!(d?.rs>=RS),renew=id=>{const d=id==='admin'&&host.admin?host.admin():host.fresh();d.lai=1;return d};
+ /** Xoá bản lưu cũ của mọi tài khoản trên máy này. Giữ nguyên dấu giờ để bản mới hơn ở máy khác vẫn được nhận. */
+ const wipe=()=>{if(old(parse(rd(KEY))))rm(KEY);for(const a of all()){const d=parse(rd(slot(a.id)));if(d&&old(d)){const n=renew(a.id);wr(slot(a.id),JSON.stringify(n));a.sum=host.sum(n);store(a)}}};
  const legacy=()=>{const d=parse(rd(KEY));return host.valid(d)?d:null};
  const faceOf=id=>`style="background-image:url(pets/${host.faces.some(f=>f.id===id)?id:host.faces[0].id}-face.webp)"`;
 
@@ -53,10 +58,12 @@ export function createAccounts(host){
  function keep(a){const id='a'+rid(),d=rd(slot(a.id));if(!d)return;const n=(a.name.slice(0,9)+' (2)');wr(slot(id),d);store({id,name:n,face:a.face,pin:'',at:Date.now(),sum:a.sum,own:me?.id});queueMicrotask(()=>push(id));return n}
 
  /* ---- Nhận bản trên mạng ---- */
- function merge(docs){let kicked='',kept='';
+ function merge(docs){let kicked='',kept='';const redo=[];
   for(const s of docs){const id=s.id,d=s.data();if(!d)continue;const a=find(id);
    if(d.del){if(a){if(acc?.id===id)kicked='Tài khoản này đã bị xoá ở nơi khác.';drop(id)}continue}
    if(typeof d.data!=='string'||typeof d.name!=='string'||!host.valid(parse(d.data)))continue;
+   if(old(parse(d.data))){ // trên mạng còn bản cũ: thay bằng nông trại mới
+    const at=Math.max(+d.at||0,a?.at||0)+1;let n=a&&parse(rd(slot(id)));if(!n||old(n)){n=renew(id);wr(slot(id),JSON.stringify(n))}store({...(a||{id,name:d.name.slice(0,16),face:String(d.face),pin:String(d.pin||'')}),at,sum:host.sum(n),...(canGoogle?{own:me.id,up:+d.at||0,un:0}:{})});if(acc?.id===id){acc.at=at;base=at}redo.push(id);continue}
    const mine=sameDev(d.by),cur=acc?.id===id,at=+d.at||0,known=canGoogle&&a?.up!=null;
    if(a&&canGoogle&&mine&&at<=a.at&&a.up!==at&&at>(a.up||0))patch(id,{up:at});
    if(!a||(!mine&&(known?at!==a.up:at>(cur?base:a.at)))){
@@ -65,6 +72,7 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
     wr(slot(id),d.data);store({id,name:d.name.slice(0,16),face:String(d.face),pin:String(d.pin||''),at,sum:String(d.sum||''),...(canGoogle?{own:me.id,up:at,un:0}:{})})}}
   const have=new Map(docs.map(s=>[s.id,s.data()])),first=!synced;synced=true;setMode('cloud');
   if(first)for(const a of list()){const d=have.get(a.id);if(canGoogle&&a.id!=='admin'&&!a.own)patch(a.id,{own:me.id});if(!d||(!d.del&&(+d.at||0)<a.at))push(a.id)}
+  for(const id of redo)push(id);
   if(kept)kicked+=` Phần chơi lúc mất mạng trên máy này được giữ ở tài khoản ${kept}.`;
   if(kicked)kick(kicked.trim());else if(dlg.open&&view==='list')draw()}
  const connect=async()=>{const cl=window.claude;const[db,user]=await Promise.all([cl.use('db'),cl.use('user')]),uid=await user?.id();
@@ -143,10 +151,12 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
  function badge(){btn.hidden=!acc;if(!acc)return;btn.querySelector('.ac-face').style.backgroundImage=`url(pets/${acc.face}-face.webp)`;btn.querySelector('.ac-name').textContent=acc.name;btn.setAttribute('aria-label',`Tài khoản ${acc.name}, bấm để đổi`)}
 
  return{save,dlg,get id(){return acc?.id??null},
+  /** Ngừng hẳn ở trang này vì game chạy tiếp trong khung xoay (khung.js). */
+  stop(){acc=null;col=null;synced=false},
   /** Vào thẳng tài khoản chơi gần nhất, hoặc hiện màn hình chọn. h: trạng thái trang giữ lại khi artifact có bản mới. */
   async start(h){if(host.valid(h))wr(KEY,JSON.stringify(h));
    else if(h?.id&&find(h.id)&&host.valid(h.s)){wr(slot(h.id),JSON.stringify(h.s));const a=find(h.id);a.at=Math.max(a.at,h.at||0);store(a)}
-   if(hasCloud){const c=connect().catch(()=>setMode('local'));await Promise.race([c,new Promise(r=>setTimeout(r,5000))])}
+   wipe();if(hasCloud){const c=connect().catch(()=>setMode('local'));await Promise.race([c,new Promise(r=>setTimeout(r,5000))])}
    else if(me){const c=resume();await Promise.race([c,new Promise(r=>setTimeout(r,4000))])}
    else if(canGoogle)setTimeout(()=>preload().catch(()=>{}),1200);
    if(acc)return;const id=h?.id||rd(CUR),a=id&&find(id);

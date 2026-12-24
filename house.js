@@ -1,4 +1,5 @@
 import {FURN} from './furniture.js';
+import {vet} from './vet.js';
 // NHÀ GỖ: nhà sáng lên khi rê chuột, bấm thì máy quay lao qua cửa rồi lùi ra giữa sảnh.
 // Mỗi phòng có hai góc nhìn, đồ đạc lấy từ env().room (rooms.js). Phòng dựng bằng phối cảnh thật: mỗi điểm có toạ độ x (ngang), y (cao), z (sâu), 1 đơn vị khoảng 1 mét.
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -8,7 +9,7 @@ const ZB=11,ZN=2.6,PETH=1.42; // tường sau, mép trước, chiều cao một 
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /** env() trả về {W,H,barn:{x,y},k,night,pets,t}; sprite(g,id,động tác,giây,cao) vẽ một bé, chân ở (0,0). */
-export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom,onEdit,chat}){
+export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom,onEdit,onStain,chat}){
  let mode='out',tt=0,glow=0,over=false,focus=false,aim=[0,0],look=[0,0],hot=[],near='',actors=[],camZ=0,A=5,RH=4.8,f=700,W=900,H=600,light=0,pad=0,v=0,top=false,off=null,R=null,next=null,editing=false,picked=null,grab=null,keep=false,ent=null;const heads=new Map;
 
  /* ---------- Máy quay và bút vẽ ---------- */
@@ -96,6 +97,7 @@ export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom
   for(const d of R.doors)put(d.s*(A-1),0,ZB-.02,g=>door(g,d.n));
   if(R.juke)put(0,0,10.2,g=>{halo(g);jukebox(g,t,song)});
   for(const it of shown()){const F=FURN[it.k];if(F.flat)L.unshift([gx(it.x),0,it.z,g=>F.front(g,t,o),1]);else put(gx(it.x),0,F.wall?ZB-.03:it.z,g=>F.front(g,t,o))}
+  for(const s of R.ban||[])L.push([gx(s.x),0,s.z,g=>{g.globalAlpha*=1-(s.p||0)*.65;g.scale(.95,.3);vet(g,s.k)},.5]);
   put(0,RH-.9,6.2,g=>chandelier(g,n));
   for(const a of actors)put(a.x,a.act==='sleep'&&a.bed?.5:0,a.z,g=>{if(!(a.act==='sleep'&&a.bed))el(g,0,0,34,8,'#5a2f1555');const k=a.act||a.st,b=song&&!calm&&(k==='idle'||k==='happy')?Math.abs(Math.sin(t*4.4+a.x*3)):0;if(b)g.translate(0,-b*7);sprite(g,a.id,k==='walk'?'walk'+a.dir:k==='eat'||k==='pat'||k==='work'?'smile':b&&k==='idle'?'happy':k,a.at,PETH*100)});
   return L.sort((p,q)=>(q[4]||0)-(p[4]||0)||q[2]-p[2])}
@@ -129,7 +131,7 @@ export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom
   g.fillStyle=vg(g,t,t+u*.55,'#3a1d1255','#3a1d1200');g.fillRect(l,t,w,u*.55);
   if(R.window&&n<.6){g.save();g.globalAlpha=.26*(1-n);g.fillStyle='#fff3c0';g.beginPath();g.moveTo(W/2-ww,t);g.lineTo(W/2+ww,t);g.lineTo(W/2+ww*1.6,t+h*.74);g.lineTo(W/2-ww*1.6,t+h*.74);g.fill();g.restore()}
   const o={calm,night:n,song:e.song,cooking:e.cooking},cy=ty(7),L=[],put=(x,z,s,fn)=>L.push([z,()=>unit(tx(x),ty(z),s,fn)]);
-  for(const it of shown())if(FURN[it.k].flat)unit(tx(gx(it.x)),ty(it.z),1.12,g=>FURN[it.k].top(g,e.t,o));
+  for(const it of shown())if(FURN[it.k].flat)unit(tx(gx(it.x)),ty(it.z),1.12,g=>FURN[it.k].top(g,e.t,o));for(const s of R.ban||[])unit(tx(gx(s.x)),ty(s.z),.9,g=>{g.globalAlpha*=1-(s.p||0)*.65;vet(g,s.k)});
   const front=R.id==='hall';
   // cửa trước và thảm chùi chân
   if(front){rr(g,W/2-u*.72,b-u*.56,u*1.44,u*.44,6,'#2f7d5a');rr(g,W/2-u*.66,b-u*.5,u*1.32,u*.32,4,'#46a077')}g.restore();
@@ -147,6 +149,7 @@ export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom
   hot=[];const ox=-look[0]*13,oy=-look[1]*9,box=(x,y,w,h,z,fn,k)=>hot.push([x-w/2+ox,y-h+oy,w,h,z,fn,k]);if(editing)return;
   for(const d of R.doors)box(tx(d.s*dx),t,u,u*1.6,11,()=>goRoom(d.to));if(R.juke)box(tx(0),ty(10.25),u*1.6,u*2,10.2,onJuke,'juke');if(front)box(W/2,b+wall,u*1.44,u*.9,Z1,leave);
   for(const it of shown())if(['stove','fridge','dining','counter'].includes(it.k)){const F=FURN[it.k];box(tx(gx(it.x)),ty(it.z)+F.d*u*.55,F.w*u*1.1,u*1.7,it.z,()=>onItem(it.k),'item')}
+  for(const s of R.ban||[]){const w=Math.max(40,u*.85);hot.push([tx(gx(s.x))-w/2+ox,ty(s.z)-w/2+oy,w,w,s.z-.6,()=>onStain(s),'stain',s])}
   heads.clear();for(const a of actors)heads.set(a.id,[tx(a.x)+ox,ty(a.z)-u*1.22*PETH*1.02+oy]);
   for(const a of actors)box(tx(a.x),ty(a.z),u*1.1,u*1.75,a.z,()=>onPet(a.id));hot.sort((p,q)=>p[4]-q[4])}
 
@@ -194,7 +197,7 @@ export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom
  function outside(g,paintBarn,touch){
   const{barn:b,k}=env(),z=mode==='in'?1:mode==='leave'?1-clamp((tt-T_BACK)/T_OUT):0,a=Math.max(glow,z);
   if(a>.01){
-   const path=()=>{g.beginPath();[[-97,3],[-97,-82],[-109,-84],[-75,-139],[0,-169],[75,-139],[109,-84],[97,-82],[97,3]].forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath()},local=fn=>{g.save();g.translate(b.x,b.y);g.scale(k,k);fn();g.restore()};
+   const path=()=>{g.beginPath();[[-119,4],[-119,-58],[-129,-61],[-114,-95],[-68,-96],[0,-176],[24,-147],[47,-147],[47,-182],[75,-182],[75,-147],[96,-147],[119,-93],[106,-91],[106,4]].forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath()},local=fn=>{g.save();g.translate(b.x,b.y);g.scale(k,k);fn();g.restore()};
    if(glow>.01)local(()=>{g.globalAlpha=glow;g.lineJoin='round';g.shadowColor='#ffe27a';g.shadowBlur=26;g.strokeStyle='#ffe27a';g.lineWidth=9;path();g.stroke()});
    paintBarn(g);
    local(()=>{g.globalAlpha=glow*.2;g.fillStyle='#fff0b0';path();g.fill();
@@ -219,10 +222,11 @@ export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom
   hot=[];const box=(x,z,w,h,fn,k)=>{const[a,b,u]=P(x,0,z);hot.push([a-w*u/2,b-h*u,w*u,h*u,z,fn,k])}; // chỗ bấm được
   for(const d of R.doors)box(d.s*(A-1),ZB,1.5,2.6,()=>goRoom(d.to));if(R.juke)box(0,10.2,1.7,2.1,onJuke,'juke');
   for(const it of shown())if(['stove','fridge','dining','counter'].includes(it.k)){const F=FURN[it.k];box(gx(it.x),it.z,F.w,it.k==='fridge'?1.9:1.2,()=>onItem(it.k),'item')}
+  for(const s of R.ban||[]){const[a,b,u]=P(gx(s.x),0,s.z),w=Math.max(46,u*.95),h=Math.max(34,u*.42);hot.push([a-w/2,b-h/2,w,h,s.z-.6,()=>onStain(s),'stain',s])}
   heads.clear();for(const a of actors){const[x,y]=P(a.x,PETH*1.04+(a.act==='sleep'&&a.bed?.5:0),a.z);heads.set(a.id,[x,y])}
   for(const a of actors)box(a.x,a.z,.9,PETH,()=>onPet(a.id));
   hot.sort((p,q)=>p[4]-q[4])}
- const find=(x,y)=>hot.find(([a,b,w,h])=>x>a&&x<a+w&&y>b&&y<b+h);
+ const inn=(x,y)=>([a,b,w,h])=>x>a&&x<a+w&&y>b&&y<b+h,find=(x,y)=>{const L=hot.filter(inn(x,y));return L.find(o=>o[6]!=='stain')||L[0]};
  const pickAt=(x,y)=>{const L=shown();for(const f of[o=>!FURN[o.k].flat,o=>FURN[o.k].flat])for(const o of L.filter(f).sort((a,b)=>a.z-b.z)){const[a,b,w,h]=rect(o);if(x>a-5&&x<a+w+5&&y>b-5&&y<b+h+5)return o}return null};
  return{enter,leave,reset,step,cam,outside,draw,veil,goRoom,heads,
   /** Chế độ trang trí: ép góc nhìn trên, kéo thả đồ. */
@@ -237,8 +241,12 @@ export function createHouse({env,sprite,calm,onSwitch,onPet,onJuke,onItem,onRoom
   through(id,fn){errand(id,-(A-1),10.4,fn)},
   /** Bé a lại gần bé b rồi gọi fn. */
   meet(a,b,fn){const q=actors.find(o=>o.id===b);if(!q)return fn();q.st='idle';q.then=null;q.wait=16;const s=(actors.find(o=>o.id===a)?.x??0)<q.x?-1:1;errand(a,clamp(q.x+s*.8,-A+.5,A-.5),q.z,fn)},
+  /** Vết bẩn dưới điểm chạm. */
+  stainAt(x,y){return mode==='hall'&&!editing?hot.filter(inn(x,y)).find(o=>o[6]==='stain')?.[7]:null},
   /** Bé đi ra cửa rồi gọi fn (đổi chỗ sang sân). */
   goOut(id,fn){if(R&&R.id!=='hall')return errand(id,-(A-1),10.4,fn);errand(id,rnd(-.4,.4),DOOR,fn)},
+  /** Bé tới chỗ vết bẩn s rồi gọi fn. */
+  errand(id,s,fn){errand(id,clamp(gx(s.x)+.55,-A+.5,A-.5),s.z,fn)},
   /** Bé tới trước máy nhạc rồi gọi fn. */
   toJuke(id,fn){if(R?.id!=='hall')return fn();errand(id,rnd(.7,1.1)*(Math.random()<.5?-1:1),9.3,fn)},
   down(x,y){if(mode!=='hall')return;if(editing){picked=pickAt(x,y);grab=picked?[x-tx(gx(picked.x)),y-ty(picked.z)]:null;return onEdit()}find(x,y)?.[5]()}}}

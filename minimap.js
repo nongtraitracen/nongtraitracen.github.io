@@ -17,7 +17,7 @@ function put(e,k,v){let m=memo.get(e);if(!m)memo.set(e,m={});if(m[k]===v)return;
  else if(v==null)e.removeAttribute(k);else e.setAttribute(k,v)}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-export function createMinimap({root,maps,pets,onGo,onBuy}){
+export function createMinimap({root,maps,pets,onGo,onBuy,more=[]}){
  let S=null,shown=null,guard=0;
  const at=id=>maps.findIndex(m=>m.id===id),name=id=>pets[id]?.n||id;
  const isOpen=id=>S.open.includes(id);
@@ -59,6 +59,7 @@ export function createMinimap({root,maps,pets,onGo,onBuy}){
  const head=mk('header','',dlg,'<h2>Bản đồ</h2>'),purse=mk('span','mm-purse',head,SVG('coin')+'<b></b>');
  const x=mk('button','x',head,'×');x.setAttribute('aria-label','Đóng');x.onclick=()=>close();
  dlg.onclick=e=>{if(e.target===dlg)close()};
+ if(more.length){const box=mk('div','mm-more',dlg);for(const[h,f]of more)mk('button','buy',box,h).onclick=f}
  const list=mk('ol','mm-trail',dlg),big=new Map;let drawn=false;
  const chip=(box,k)=>{const e=mk('span','mm-chip mm-'+k,box,SVG(k)+'<b></b>');return{e,b:e.lastChild}};
  for(const m of maps){

@@ -153,5 +153,5 @@ export function choose(id,{map,stats:s,night=0,others=0,sp=0,rng=Math.random}){
  if(weak){w.idle*=2;w.walk*=.6}
  const r={act:pickW(w,rng)};
  if(l&&rng()<.12){let i=0;s.forEach((v,j)=>{if(v<s[i])i=j}); // đang thiếu gì thì hay than về cái đó
-  const t=l.lines[map]||(map==='garden'?['Đất thơm mùi nắng ghê!','Rau lớn nhanh lên nào!','Mình tưới cây cho nhé?']:null);r.line=s[i]<35&&rng()<.7?l.need[i]:t?.[rng()*t.length|0]??l.need[i]}
+  const t=l.lines[map]||(map==='garden'?['Đất thơm mùi nắng ghê!','Rau lớn nhanh lên nào!','Mình tưới cây cho nhé?']:map==='city'?['Phố đông vui ghê!','Xe điện kìa, xe điện kìa!','Có mùi thơm từ nhà hàng nè.','Đài phun nước mát quá!']:null);r.line=s[i]<35&&rng()<.7?l.need[i]:t?.[rng()*t.length|0]??l.need[i]}
  return r}

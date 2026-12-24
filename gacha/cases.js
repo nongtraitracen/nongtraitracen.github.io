@@ -4,10 +4,10 @@ export const RARITIES=['common','rare','epic','legendary','mythic','secret','chi
 export const RNAME={common:'Thường',rare:'Hiếm',epic:'Sử thi',legendary:'Huyền thoại',mythic:'Thần thoại',secret:'Bí ẩn',chibi:'Độc nhất'};
 export const SELL={common:4,rare:8,epic:18,legendary:45,mythic:110,secret:270,chibi:800};
 export const PITY=10,TRADE=5,TRADABLE=['common','rare','epic','legendary'];
-// w: tỉ lệ trên 1000 lần mở; chance: khi vào vòng Bí ẩn, khả năng ra Độc nhất
+// luck: hòm không có bảo đảm; hòm khác thì lần thứ PITY chắc chắn ra Sử thi trở lên. w: tỉ lệ trên 1000 lần mở; chance: khi vào vòng Bí ẩn, khả năng ra Độc nhất
 export const CASES=[
- {id:'starter',n:'Hòm Đồng cỏ',price:60,theme:'teal',note:'Không có Bí ẩn',chance:0,w:{common:595,rare:250,epic:100,legendary:43,mythic:12,secret:0}},
- {id:'golden',n:'Hòm Hoàng kim',price:200,theme:'gold',note:'Có Bí ẩn, dễ ra bé hiếm',chance:.3,w:{common:150,rare:310,epic:290,legendary:140,mythic:70,secret:40}}];
+ {id:'starter',n:'Hòm Đồng cỏ',price:60,theme:'teal',note:'Rẻ, chủ yếu ra bé Thường',chance:0,luck:true,w:{common:874,rare:100,epic:20,legendary:5,mythic:1,secret:0}},
+ {id:'golden',n:'Hòm Hoàng kim',price:1000,theme:'gold',note:'Có Bí ẩn, dễ ra bé hiếm',chance:.3,w:{common:150,rare:310,epic:290,legendary:140,mythic:70,secret:40}}];
 const pick=(a,rng)=>a[Math.floor(rng()*a.length)];
 export const byR=(pets,r)=>Object.keys(pets).filter(k=>pets[k].r===r);
 export function rollRarity(rng,pityHit,w){
@@ -15,7 +15,7 @@ export function rollRarity(rng,pityHit,w){
  let x=rng()*pool.reduce((s,r)=>s+w[r],0);for(const r of pool){x-=w[r];if(x<0)return r}return pool.at(-1)}
 /** Mở hòm: g là phần lưu {pity,opened}. Trả về { rarity, id, reel, win, reel2?, win2? } */
 export function openCase(box,pets,g,rng=Math.random){
- const pity=g.pity[box.id]||0;let rarity=rollRarity(rng,pity>=PITY-1,box.w);
+ const pity=g.pity[box.id]||0;let rarity=rollRarity(rng,!box.luck&&pity>=PITY-1,box.w);
  if(rarity==='secret'&&rng()<box.chance)rarity='chibi';
  const id=pick(byR(pets,rarity),rng);g.pity[box.id]=RARITIES.indexOf(rarity)>=2?0:pity+1;g.opened++;
  const reel=Array.from({length:40},()=>pick(byR(pets,rollRarity(rng,false,box.w)),rng));reel[32]=id;const out={rarity,id,reel,win:32};
