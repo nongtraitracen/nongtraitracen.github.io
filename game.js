@@ -605,7 +605,7 @@ $('db').addEventListener('change',e=>panels.change(e.target.dataset,e.target.val
 // Nút xoay ngang, dọc: chỉ trên điện thoại ở trang web. xoay.html chứa game trong một khung rồi xoay khung đó
 {const b=$('turnB'),up=(()=>{try{return parent!==window&&parent.xoayMan||null}catch{return null}})(),lie=()=>innerWidth>innerHeight,label=()=>{if(!b)return;const n=lie()?'dọc':'ngang';b.classList.toggle('lie',lie());b.setAttribute('aria-label','Xoay màn hình '+n);b.title='Xoay '+n};
  if(b&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600)&&!window.claude&&(up||parent===window)){b.hidden=false;label();addEventListener('resize',label);
-  b.onclick=()=>{const m=lie()?'doc':'ngang';SFX.coin();if(up)return up(m);save(true);try{localStorage.setItem('nong-trai-xoay',m)}catch{return}location.replace('xoay.html')}}}
+  b.onclick=()=>{const m=lie()?'doc':'ngang';SFX.coin();if(up)return up(m);save(true);try{localStorage.setItem('nong-trai-xoay',m)}catch{return}location.replace('xoay.html'+'?t='+Date.now())}}}
 $('gift').onclick=()=>{S.g.box='starter';openBox()};$('shopB').onclick=()=>open('shop');$('questB').onclick=()=>open('quest');$('helpB').onclick=()=>open('help');$('muteB').onclick=()=>{S.mute=!S.mute;if(S.mute)try{speak.src?.stop()}catch{}ui();save()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});addEventListener('pagehide',()=>save(true));
 

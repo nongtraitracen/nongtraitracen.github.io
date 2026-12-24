@@ -9,18 +9,21 @@
 <script>
 // KHUNG XOAY: chứa game trong một khung và tự xoay khung đó, vì iPhone không cho trang web khoá chiều màn hình.
 // Kiểu đã chọn nằm ở 'nong-trai-xoay': ngang hoặc doc. Điện thoại đang đúng chiều thì khung đứng yên.
-const KEY='nong-trai-xoay',f=document.createElement('iframe');let W=0,H=0;
+const KEY='nong-trai-xoay',f=document.createElement('iframe');
 f.allow='autoplay; encrypted-media; clipboard-write; fullscreen';f.title='Nông trại nhỏ Tracen';
 const mode=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
-function lay(force){
- const w=innerWidth,h=innerHeight;let typing=false;try{typing=/^(INPUT|TEXTAREA)$/.test(f.contentDocument?.activeElement?.tagName||'')}catch{}
- if(typing&&w===W&&force!==true)return; // bàn phím đang mở làm màn hình lùn đi, không phải máy vừa xoay
- W=w;H=h;const wide=w>h,m=mode(),s=f.style,turn=m==='ngang'?!wide:m==='doc'?wide:false;
+/** Đang cần gõ chữ (nhập mã, tên, link nhạc): bàn phím luôn theo chiều của máy nên khung phải đứng theo máy. */
+const TXT='input:not([type=radio],[type=range],[type=checkbox],[type=file]),textarea';
+const typing=()=>{try{const d=f.contentDocument;return!!d&&(!!d.activeElement?.matches(TXT)||!!d.querySelector('#who[open]')?.querySelector(TXT))}catch{return false}};
+let up=false,free=0;setInterval(()=>{if(typing()){free=0;if(!up){up=true;lay()}}else if(up&&++free>2){up=false;lay()}},150);
+function lay(){
+ const w=innerWidth,h=innerHeight;
+ const wide=w>h,m=mode(),s=f.style,turn=up?false:m==='ngang'?!wide:m==='doc'?wide:false;
  s.width=(turn?h:w)+'px';s.height=(turn?w:h)+'px';
  s.transform=!turn?'none':m==='ngang'?`translate(${w}px,0) rotate(90deg)`:`translate(0,${h}px) rotate(-90deg)`}
 /** Game trong khung gọi khi bấm nút xoay. */
-window.xoayMan=m=>{try{localStorage.setItem(KEY,m)}catch{}lay(true)};
-lay(true);f.src='./';document.body.append(f);
+window.xoayMan=m=>{try{localStorage.setItem(KEY,m)}catch{}lay()};
+lay();f.src='./'+'?t='+Date.now();document.body.append(f);
 addEventListener('resize',lay);addEventListener('orientationchange',()=>setTimeout(lay,250));
 document.addEventListener('focusin',()=>f.contentWindow?.focus());
 </script>
