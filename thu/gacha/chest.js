@@ -2,8 +2,8 @@
 // rương lắc mạnh dần, nắp hé ra ánh sáng, rồi NỔ tung thành vòng quay thẻ.
 // Các mốc thời gian khớp với tiếng playOpen() trong sound.js (0,24 / 0,34 / 0,48 / 0,66 / 1,18 giây).
 
-import { h } from './dom.js';
-import { confetti } from './effects.js';
+import { h } from './dom.js?v=1224093547';
+import { confetti } from './effects.js?v=1224093547';
 
 /** Rương vẽ bằng CSS, màu theo hòm (teal / blue / gold). */
 export function chestEl(theme = 'gold', big = true) {

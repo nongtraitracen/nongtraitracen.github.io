@@ -1,9 +1,9 @@
 // CÁC BẢNG MỚI trong cửa sổ chung: bàn ăn, tủ lạnh, nấu ăn, đi chợ, quầy hàng, ngôi nhà, phòng ngủ, sao lưu.
 // view(tên) trả về {t: tiêu đề, h: nội dung} hoặc null nếu không phải bảng của tệp này; click(data) trả về true nếu đã xử lý.
-import {INGR,DISH,FOOD,RAW,DFAV,canCook} from './cook.js';
-import {ALL,CROPS,TREES} from './crops.js';
-import {goods,OPEN,CLOSE,MAXGO} from './market.js';
-import {LEVELS,SOLO,SAY,openRooms,nameOf,bedCount,mates,moveBed} from './rooms.js';
+import {INGR,DISH,FOOD,RAW,DFAV,canCook} from './cook.js?v=1224093547';
+import {ALL,CROPS,TREES} from './crops.js?v=1224093547';
+import {goods,OPEN,CLOSE,MAXGO} from './market.js?v=1224093547';
+import {LEVELS,SOLO,SAY,openRooms,nameOf,bedCount,mates,moveBed} from './rooms.js?v=1224093547';
 const label=k=>FOOD[k]?.[0]||INGR[k]?.n||ALL[k]?.n||k;
 export function createPanels(G){
  const {row,svg}=G,have=k=>(G.S.food[k]||0)+(G.S.store[k]||0),fx=k=>FOOD[k]?FOOD[k].slice(2):[RAW[k]||0,2,0],say=k=>{const[a,b,c]=fx(k);return[`No +${a}`,b&&`vui +${b}`,c&&`sức +${c}`].filter(Boolean).join(', ')};

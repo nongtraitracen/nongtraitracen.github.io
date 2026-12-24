@@ -1,21 +1,21 @@
-import {CASES,RARITIES,RNAME,SELL,PITY,TRADE,TRADABLE,byR,openCase,tradePlan,nextOf,randomOf} from './gacha/cases.js';
-import {cardEl,openOverlay} from './gacha/open.js';
-import {MAPS as BASE} from './maps.js';
-import {CROPS,TREES,ALL,CICON,plant,water,tickPlot,harvest,plantTree,waterTree,tickTree,pick as pickTree,dig,state,treeState,drawCrop,drawTree} from './crops.js';
-import {LIFE,wander,choose,EFFECT} from './life.js';
-import {createMinimap} from './minimap.js';
-import {createAccounts} from './account.js';
-import {VOICE} from './voice.js';
-import {createHouse} from './house.js';
-import {createJuke,fixJuke} from './juke.js';
-import {garden as gardenMap,market as marketMap} from './places.js';
-import {FOOD,RAW,DISH,INGR,DFAV,FICON} from './cook.js';
-import {createChores} from './chores.js';
-import {createMarket,OPEN,CLOSE} from './market.js';
-import {createSocial} from './social.js';
-import {createPanels} from './panels.js';
-import {LEVELS,SOLO,DOES,fixRooms,openRooms,nameOf,bedCount,mates,describe,bedSpot,createDecor} from './rooms.js';
-import {FURN,WALLS,FLOORS} from './furniture.js';
+import {CASES,RARITIES,RNAME,SELL,PITY,TRADE,TRADABLE,byR,openCase,tradePlan,nextOf,randomOf} from './gacha/cases.js?v=1224093547';
+import {cardEl,openOverlay} from './gacha/open.js?v=1224093547';
+import {MAPS as BASE} from './maps.js?v=1224093547';
+import {CROPS,TREES,ALL,CICON,plant,water,tickPlot,harvest,plantTree,waterTree,tickTree,pick as pickTree,dig,state,treeState,drawCrop,drawTree} from './crops.js?v=1224093547';
+import {LIFE,wander,choose,EFFECT} from './life.js?v=1224093547';
+import {createMinimap} from './minimap.js?v=1224093547';
+import {createAccounts} from './account.js?v=1224093547';
+import {VOICE} from './voice.js?v=1224093547';
+import {createHouse} from './house.js?v=1224093547';
+import {createJuke,fixJuke} from './juke.js?v=1224093547';
+import {garden as gardenMap,market as marketMap} from './places.js?v=1224093547';
+import {FOOD,RAW,DISH,INGR,DFAV,FICON} from './cook.js?v=1224093547';
+import {createChores} from './chores.js?v=1224093547';
+import {createMarket,OPEN,CLOSE} from './market.js?v=1224093547';
+import {createSocial} from './social.js?v=1224093547';
+import {createPanels} from './panels.js?v=1224093547';
+import {LEVELS,SOLO,DOES,fixRooms,openRooms,nameOf,bedCount,mates,describe,bedSpot,createDecor} from './rooms.js?v=1224093547';
+import {FURN,WALLS,FLOORS} from './furniture.js?v=1224093547';
 {
 const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),pick=a=>a[R()*a.length|0];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -602,9 +602,9 @@ $('db').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.da
  S.coins-=c0;SFX.coin();const q=b.dataset.b;ui();save();($('db').querySelector(`[data-b="${q}"]:not(:disabled)`)||$('dx')).focus({preventScroll:true})};
 $('db').addEventListener('change',e=>panels.change(e.target.dataset,e.target.value));$('gardenB').onclick=()=>goMap('garden');$('marketB').onclick=()=>open('trip');
 // Nút xoay ngang, dọc: chỉ trên điện thoại ở trang web. xoay.html chứa game trong một khung rồi xoay khung đó
-{const b=$('turnB'),up=(()=>{try{return parent!==window&&parent.xoayMan||null}catch{return null}})(),lie=()=>innerWidth>innerHeight,label=()=>{const n=lie()?'dọc':'ngang';b.classList.toggle('lie',lie());b.setAttribute('aria-label','Xoay màn hình '+n);b.title='Xoay '+n};
- if(matchMedia('(pointer:coarse)').matches&&!window.claude&&(up||parent===window)){b.hidden=false;label();addEventListener('resize',label);
-  b.onclick=()=>{const m=lie()?'doc':'ngang';SFX.coin();if(up)return up(m);save(true);try{localStorage.setItem('thu-nong-trai-xoay',m)}catch{return}location.replace('xoay.html')}}}
+{const b=$('turnB'),up=(()=>{try{return parent!==window&&parent.xoayMan||null}catch{return null}})(),lie=()=>innerWidth>innerHeight,label=()=>{if(!b)return;const n=lie()?'dọc':'ngang';b.classList.toggle('lie',lie());b.setAttribute('aria-label','Xoay màn hình '+n);b.title='Xoay '+n};
+ if(b&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600)&&!window.claude&&(up||parent===window)){b.hidden=false;label();addEventListener('resize',label);
+  b.onclick=()=>{const m=lie()?'doc':'ngang';SFX.coin();if(up)return up(m);save(true);try{localStorage.setItem('thu-nong-trai-xoay',m)}catch{return}location.replace('xoay.html?v=1224093547')}}}
 $('gift').onclick=()=>{S.g.box='starter';openBox()};$('shopB').onclick=()=>open('shop');$('questB').onclick=()=>open('quest');$('helpB').onclick=()=>open('help');$('muteB').onclick=()=>{S.mute=!S.mute;if(S.mute)try{speak.src?.stop()}catch{}ui();save()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});addEventListener('pagehide',()=>save(true));
 

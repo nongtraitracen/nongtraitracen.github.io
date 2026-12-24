@@ -1,5 +1,5 @@
 // VIỆC VƯỜN CỦA CÁC BÉ: tự gieo cà rốt, tưới, hái, mang vào tủ lạnh. Muốn trồng loại khác thì hỏi bạn trước.
-import {CROPS,TREES,ALL,plant,water,harvest,plantTree,waterTree,pick as pickTree,state} from './crops.js';
+import {CROPS,TREES,ALL,plant,water,harvest,plantTree,waterTree,pick as pickTree,state} from './crops.js?v=1224093547';
 const EAGER={speaki:1.7,oguri:1.6,rice:1.5,haru:1.3,mambo:1.2,doto:1.2,exusiai:1,cafe:.9,koyuki:.9,agnes:.8,goldship:.7,staygold:.5}; // độ chăm vườn
 const WANT={haru:'strawberry',mambo:'corn',doto:'strawberry',cafe:'sunflower',agnes:'corn',rice:'strawberry',oguri:'pumpkin',goldship:'corn',koyuki:'strawberry',exusiai:'sunflower',staygold:'corn',speaki:'pumpkin'};
 const TWANT={exusiai:'apple',haru:'cherry',oguri:'peach',rice:'cherry',speaki:'peach',cafe:'orange'};

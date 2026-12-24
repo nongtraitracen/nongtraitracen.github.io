@@ -20,7 +20,7 @@ function lay(force){
  s.transform=!turn?'none':m==='ngang'?`translate(${w}px,0) rotate(90deg)`:`translate(0,${h}px) rotate(-90deg)`}
 /** Game trong khung gọi khi bấm nút xoay. */
 window.xoayMan=m=>{try{localStorage.setItem(KEY,m)}catch{}lay(true)};
-lay(true);f.src='./';document.body.append(f);
+lay(true);f.src='./?v=1224093547';document.body.append(f);
 addEventListener('resize',lay);addEventListener('orientationchange',()=>setTimeout(lay,250));
 document.addEventListener('focusin',()=>f.contentWindow?.focus());
 </script>
