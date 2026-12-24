@@ -2,6 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <title>Bản thử, Nông trại nhỏ Tracen</title>
 <script>try{localStorage.setItem("thu-nong-trai-admin","1")}catch{}</script>
+<script>/* đã chọn xoay ngang/dọc trên điện thoại thì mở trong khung xoay */try{if(self===top&&!window.claude&&matchMedia('(pointer:coarse)').matches&&localStorage.getItem('thu-nong-trai-xoay'))location.replace('xoay.html')}catch{}</script>
 <meta name="claude:search" content="Game nông trại 2D chăm sóc nhân vật chibi tai ngựa, giống thú nuôi ảo kiểu Tamagotchi. Người chơi vuốt ve, cho ăn, tắm, trồng cây, nấu ăn, đi chợ, trang trí ngôi nhà nhiều phòng, nghe nhạc bằng jukebox và mở hòm gacha để nhận thêm bé. Các bé tự làm vườn và chơi với nhau. Sân cỏ xanh, nhà gỗ đỏ, ngày đêm. Virtual pet farm game in Vietnamese.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -137,6 +138,7 @@ dialog .x{width:44px;height:44px;font-size:28px}
   <button class="pill sq" id="muteB" aria-label="Âm thanh"></button>
   <button class="pill sq" id="helpB" aria-label="Hướng dẫn">?</button>
  </div>
+ <button id="turnB" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="5" width="12" height="20" rx="3" fill="#fff" stroke="#1c5a34" stroke-width="2.600"/><path d="M14 21.500h4" stroke="#1c5a34" stroke-width="2" stroke-linecap="round"/><path d="M26 9a12 12 0 0 1-1 15M6 23A12 12 0 0 1 7 8" fill="none" stroke="#f0487a" stroke-width="2.600" stroke-linecap="round"/><path d="M28.500 21l-4 4-1.500-5.200zM3.500 11l4-4 1.500 5.200z" fill="#f0487a"/></svg></button>
  <button id="houseB" class="ac-sr">Vào nhà gỗ</button><button id="gardenB" class="ac-sr">Sang khu vườn</button><button id="marketB" class="ac-sr">Đi chợ</button>
  <section id="card" hidden aria-label="Bé đang chọn"></section>
  <button id="gift" hidden><i data-i="chest"></i><strong>Mở hòm miễn phí</strong><span>Nhận bé chibi đầu tiên</span></button>
