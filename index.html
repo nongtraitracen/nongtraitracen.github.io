@@ -1,15 +1,18 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
+<!--phien--><script>if(location.hostname.endsWith('github.io'))fetch('phien.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^\d+$/.test(v)&&v!=='261224101842'&&!location.search.includes(v))location.replace('./?v='+v)}).catch(()=>{})</script>
+<script type="importmap">{"imports":{"./account.js":"./account.js?v=261224101842","./bonds.js":"./bonds.js?v=261224101842","./chat/list.js":"./chat/list.js?v=261224101842","./chores.js":"./chores.js?v=261224101842","./cloud.js":"./cloud.js?v=261224101842","./cook.js":"./cook.js?v=261224101842","./crops.js":"./crops.js?v=261224101842","./cuon.js":"./cuon.js?v=261224101842","./furniture.js":"./furniture.js?v=261224101842","./gacha/cases.js":"./gacha/cases.js?v=261224101842","./gacha/chest.js":"./gacha/chest.js?v=261224101842","./gacha/dom.js":"./gacha/dom.js?v=261224101842","./gacha/effects.js":"./gacha/effects.js?v=261224101842","./gacha/gsap.min.js":"./gacha/gsap.min.js?v=261224101842","./gacha/open.js":"./gacha/open.js?v=261224101842","./gacha/sound.js":"./gacha/sound.js?v=261224101842","./game.js":"./game.js?v=261224101842","./house.js":"./house.js?v=261224101842","./juke.js":"./juke.js?v=261224101842","./life.js":"./life.js?v=261224101842","./maps.js":"./maps.js?v=261224101842","./market.js":"./market.js?v=261224101842","./minimap.js":"./minimap.js?v=261224101842","./panels.js":"./panels.js?v=261224101842","./pets.js":"./pets.js?v=261224101842","./places.js":"./places.js?v=261224101842","./player.js":"./player.js?v=261224101842","./rooms.js":"./rooms.js?v=261224101842","./social.js":"./social.js?v=261224101842","./sprites.js":"./sprites.js?v=261224101842","./voice.js":"./voice.js?v=261224101842"}}</script><!--/phien-->
 <title>Nông trại nhỏ Tracen</title>
+<script>/* đã chọn xoay ngang/dọc trên điện thoại thì mở trong khung xoay */try{if(self===top&&!window.claude&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600)&&localStorage.getItem('nong-trai-xoay'))location.replace('xoay.html')}catch{}</script>
 <meta name="claude:search" content="Game nông trại 2D chăm sóc nhân vật chibi tai ngựa, giống thú nuôi ảo kiểu Tamagotchi. Người chơi vuốt ve, cho ăn, tắm, trồng cây, nấu ăn, đi chợ, trang trí ngôi nhà nhiều phòng, nghe nhạc bằng jukebox và mở hòm gacha để nhận thêm bé. Các bé tự làm vườn và chơi với nhau. Sân cỏ xanh, nhà gỗ đỏ, ngày đêm. Virtual pet farm game in Vietnamese.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <link rel="icon" href="pets/haru-face.webp">
-<link rel="stylesheet" href="gacha/gacha.css">
-<link rel="stylesheet" href="minimap.css">
-<link rel="stylesheet" href="juke.css">
-<link rel="stylesheet" href="more.css">
+<link rel="stylesheet" href="gacha/gacha.css?v=261224101842">
+<link rel="stylesheet" href="minimap.css?v=261224101842">
+<link rel="stylesheet" href="juke.css?v=261224101842">
+<link rel="stylesheet" href="more.css?v=261224101842">
 <style>
 :root{color-scheme:light;--ink:#14381f;--rail:#fff;--turf:#4f9e3c;--deep:#1c5a34;--pink:#f0487a;--soft:#eaf4dc;--gold:#ffc93c}
 *{box-sizing:border-box;min-width:0}
@@ -136,6 +139,7 @@ dialog .x{width:44px;height:44px;font-size:28px}
   <button class="pill sq" id="muteB" aria-label="Âm thanh"></button>
   <button class="pill sq" id="helpB" aria-label="Hướng dẫn">?</button>
  </div>
+ <button id="turnB" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="5" width="12" height="20" rx="3" fill="#fff" stroke="#1c5a34" stroke-width="2.600"/><path d="M14 21.500h4" stroke="#1c5a34" stroke-width="2" stroke-linecap="round"/><path d="M26 9a12 12 0 0 1-1 15M6 23A12 12 0 0 1 7 8" fill="none" stroke="#f0487a" stroke-width="2.600" stroke-linecap="round"/><path d="M28.500 21l-4 4-1.500-5.200zM3.500 11l4-4 1.500 5.200z" fill="#f0487a"/></svg></button>
  <button id="houseB" class="ac-sr">Vào nhà gỗ</button><button id="gardenB" class="ac-sr">Sang khu vườn</button><button id="marketB" class="ac-sr">Đi chợ</button>
  <section id="card" hidden aria-label="Bé đang chọn"></section>
  <button id="gift" hidden><i data-i="chest"></i><strong>Mở hòm miễn phí</strong><span>Nhận bé chibi đầu tiên</span></button>
@@ -146,8 +150,8 @@ dialog .x{width:44px;height:44px;font-size:28px}
 <nav id="dock"><div id="pets"></div><div id="tools"></div>
  <div id="inside"><button id="outB">Ra sân</button><button id="viewB" aria-pressed="false" title="Phím V">Nhìn từ trên</button><button id="decorB">Trang trí</button><button id="foodB">Tủ lạnh</button><div id="rooms"></div></div></nav>
 <dialog id="dlg"><header><h2 id="dt"></h2><button class="x" id="dx" aria-label="Đóng">×</button></header><div class="body" id="db"></div></dialog>
-<script src="sprites.js"></script>
-<script src="pets.js"></script>
-<script src="gacha/gsap.min.js"></script>
-<script type="module" src="game.js"></script>
+<script src="sprites.js?v=261224101842"></script>
+<script src="pets.js?v=261224101842"></script>
+<script src="gacha/gsap.min.js?v=261224101842"></script>
+<script type="module" src="game.js?v=261224101842"></script>
 </body></html>
