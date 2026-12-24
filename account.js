@@ -6,6 +6,8 @@ import {canGoogle,preload,current,signIn,signOut,box} from './cloud.js';
 const KEY='nong-trai-tracen-1',LIST='nong-trai-tracen-acc',CUR=LIST+'-cur',slot=id=>KEY+':'+id,MAX=8,PUSH=canGoogle?30000:10000,GU=LIST+'-google';
 const mem={},rd=k=>{try{const v=localStorage.getItem(k);if(v!=null)return v}catch{}return mem[k]??null};
 const wr=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}},rm=k=>{delete mem[k];try{localStorage.removeItem(k)}catch{}};
+// Tài khoản đang chơi trong thẻ này: tải lại trang hay xoay màn hình thì vào thẳng, không hỏi lại mã. Đóng thẻ là hết.
+const HERE='nong-trai-dang-choi',here={get(){try{return sessionStorage.getItem(HERE)}catch{return null}},set(id){try{id?sessionStorage.setItem(HERE,id):sessionStorage.removeItem(HERE)}catch{}}};
 const parse=s=>{try{return JSON.parse(s)}catch{return null}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
@@ -24,7 +26,7 @@ export function createAccounts(host){
  const find=id=>list().find(a=>a.id===id);
  const patch=(id,o)=>{const a=all().find(a=>a.id===id);if(!a)return;store(Object.assign(a,o));if(acc?.id===id)Object.assign(acc,o)};
  const store=a=>{const l=all(),i=l.findIndex(b=>b.id===a.id);i<0?l.push(a):l[i]=a;wr(LIST,JSON.stringify(l))};
- const drop=id=>{wr(LIST,JSON.stringify(all().filter(a=>a.id!==id)));rm(slot(id));if(rd(CUR)===id)rm(CUR)};
+ const drop=id=>{wr(LIST,JSON.stringify(all().filter(a=>a.id!==id)));rm(slot(id));if(rd(CUR)===id)rm(CUR);if(here.get()===id)here.set()};
  const legacy=()=>{const d=parse(rd(KEY));return host.valid(d)?d:null};
  const faceOf=id=>`style="background-image:url(pets/${host.faces.some(f=>f.id===id)?id:host.faces[0].id}-face.webp)"`;
 
@@ -83,15 +85,15 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
   if(me&&me.id!==u.id)hide();me=u;wr(GU,JSON.stringify(u));note='Đang lấy nông trại của bạn…';if(dlg.open)draw();
   try{await link();note=''}catch{note='Đã đăng nhập nhưng chưa nối được mạng, game sẽ tự thử lại.';setMode('late');setTimeout(()=>{if(me&&!col)resume()},15000)}
   if(dlg.open)show('list',note)}finally{busyG=false}}
- const hide=()=>{off?.();off=null;col=null;synced=false;if(acc?.own){acc=null;host.close()}me=null;rm(GU)};
+ const hide=()=>{off?.();off=null;col=null;synced=false;if(acc?.own){acc=null;here.set();host.close()}me=null;rm(GU)};
  async function logout(){if(busyG)return;busyG=true;try{if(acc){host.flush();push(acc.id)}await Promise.race([chain,new Promise(r=>setTimeout(r,6000))]);hide();setMode('local');signOut().catch(()=>{});show('list','Đã đăng xuất. Đăng nhập lại Google là thấy nông trại của bạn.')}finally{busyG=false}}
  addEventListener('storage',e=>{if(acc&&e.key===slot(acc.id)&&e.newValue)kick('Tài khoản này vừa được mở ở thẻ khác. Bấm Chơi để chơi tiếp ở đây.')});
 
  /** Ngừng chơi ở đây mà không ghi đè bản mới hơn. */
- function kick(msg){acc=null;const go=()=>{if(acc)return;if(document.querySelector('.case-overlay'))return setTimeout(go,500);host.close();show('list',msg)};go()}
+ function kick(msg){acc=null;here.set();const go=()=>{if(acc)return;if(document.querySelector('.case-overlay'))return setTimeout(go,500);host.close();show('list',msg)};go()}
  function play(id){const a=find(id),d=parse(rd(slot(id)));if(!a)return show('list');
   if(!host.valid(d))return show('list',`Không đọc được bản lưu của ${a.name}.`);
-  acc=a;base=a.at||0;a.at=Date.now();store(a);wr(CUR,id); // đóng dấu giờ mới để máy khác biết tài khoản đã mở ở đây
+  acc=a;base=a.at||0;a.at=Date.now();store(a);wr(CUR,id);here.set(id); // đóng dấu giờ mới để máy khác biết tài khoản đã mở ở đây
   dlg.close();host.play(d);badge();push(id)}
  const enter=id=>{const a=find(id);if(!a)return show('list');if(acc?.id===id)return dlg.close();if(a.pin){pickId=id;return show('pin')}leave();play(id)};
  const leave=()=>{if(acc){host.flush();push(acc.id)}acc=null};
@@ -148,4 +150,4 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
    else if(me){const c=resume();await Promise.race([c,new Promise(r=>setTimeout(r,4000))])}
    else if(canGoogle)setTimeout(()=>preload().catch(()=>{}),1200);
    if(acc)return;const id=h?.id||rd(CUR),a=id&&find(id);
-   if(a&&(!a.pin||h?.id===id))play(id);else if(a){pickId=id;show('pin')}else show('list')}}}
+   if(a&&(!a.pin||h?.id===id||here.get()===id||Date.now()-a.at<15000))play(id);else if(a){pickId=id;show('pin')}else show('list')}}}
