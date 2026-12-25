@@ -2,13 +2,13 @@
 // Mỗi bước: t tiêu đề, s lời dẫn (chuỗi hoặc hàm), map khu phải đứng (''= ở đâu cũng được), at() chỗ cần chạm {x,y,r} theo toạ độ map hoặc {el}, ev việc báo qua note() là xong, ok() điều kiện xong, info chỉ đọc rồi bấm Tiếp.
 export const THUONG=50;
 export function createHuongDan(H){
- const S=()=>H.S,first=()=>H.pets.find(p=>p.s.m===S().map&&p.st!=='grab')||null,O=()=>H.OM.farm,plots=()=>S().plots;let base=null;
+ const S=()=>H.S,first=()=>H.pets.find(p=>p.s.m===S().map&&p.st!=='grab')||null,O=()=>H.OM.farm,plots=()=>S().plots;let base=null,since=0,stuck=0,called=0; // since: lúc vào bước này; stuck: lúc hết chỗ để chạm; called: lần gọi bé về gần nhất
  const STEP=[
-  {t:'Vuốt ve bé',s:()=>H.touch?'Chạm vào bé để vuốt ve. Bé vui thì hay làm rơi xu, chạm vào xu để nhặt.':'Rê chuột qua lại quanh đầu bé, không cần bấm. Bé vui thì hay làm rơi xu, bấm vào xu để nhặt.',map:'farm',at:()=>{const p=first();return p&&{x:p.x,y:p.y-62,r:58}},ev:'pat'},
-  {t:'Cho bé ăn',s:()=>H.tool==='food'?'Giờ chạm vào bé để cho ăn.':'Bấm nút Cho ăn đang sáng.',map:'farm',top:1,at:()=>{if(H.tool!=='food')return{el:'#tools [data-t=food]'};const p=first();return p&&{x:p.x,y:p.y-62,r:58}},ev:'feed'},
+  {t:'Vuốt ve bé',be:1,s:()=>H.touch?'Chạm vào bé để vuốt ve. Bé vui thì hay làm rơi xu, chạm vào xu để nhặt.':'Rê chuột qua lại quanh đầu bé, không cần bấm. Bé vui thì hay làm rơi xu, bấm vào xu để nhặt.',map:'farm',at:()=>{const p=first();return p&&{x:p.x,y:p.y-62,r:58}},ev:'pat'},
+  {t:'Cho bé ăn',be:1,s:()=>H.tool==='food'?'Giờ chạm vào bé để cho ăn.':'Bấm nút Cho ăn đang sáng.',map:'farm',top:1,at:()=>{if(H.tool!=='food')return{el:'#tools [data-t=food]'};const p=first();return p&&{x:p.x,y:p.y-62,r:58}},ev:'feed'},
   {t:'Sang khu vườn',free:1,s:'Chạm biển Khu vườn để ra chỗ trồng cây.',map:'farm',at:()=>({x:O().sign.x,y:O().sign.y-88,r:54}),ok:()=>S().map==='garden'},
-  {t:'Thu hoạch cà rốt',s:'Có củ cà rốt chín rồi. Chạm vào để hái.',map:'garden',skip:()=>!plots().some(p=>p.p&&p.g>=1),at:()=>{const i=plots().findIndex(p=>p.p&&p.g>=1),o=H.OM.garden.plots[i];return o&&{x:o.x,y:o.y-10,r:46}},ev:'harvest'},
-  {t:'Gieo hạt và tưới',s:()=>plots().some((p,i)=>p.p&&!p.w&&p.g<1&&base?.has(i))?'Thấy hình bình nước là cây khát. Chạm lần nữa để tưới.':'Chạm một ô đất trống để gieo cà rốt. Cà rốt không tốn tiền giống.',map:'garden',begin:()=>{base=new Set(plots().map((p,i)=>p.p?-1:i))},at:()=>{let i=plots().findIndex((p,i)=>p.p&&!p.w&&p.g<1&&base?.has(i));if(i<0)i=plots().findIndex(p=>!p.p);const o=H.OM.garden.plots[i];return o&&{x:o.x,y:o.y-8,r:46}},ok:()=>plots().some((p,i)=>p.p&&p.w&&base?.has(i))},
+  {t:'Thu hoạch cà rốt',s:'Có củ cà rốt chín rồi. Chạm vào để hái.',map:'garden',skip:()=>!plots().some(p=>p.p&&p.g>=1),at:()=>{const i=plots().findIndex(p=>p.p&&p.g>=1),o=H.OM.garden.plots[i];return o&&{x:o.x,y:o.y-10,r:46}},ev:'harvest',ket:()=>!plots().some(p=>p.p&&p.g>=1)},
+  {t:'Gieo hạt và tưới',ket:()=>!plots().some((p,i)=>!p.p||!p.w&&p.g<1&&base?.has(i)),s:()=>plots().some((p,i)=>p.p&&!p.w&&p.g<1&&base?.has(i))?'Thấy hình bình nước là cây khát. Chạm lần nữa để tưới.':'Chạm một ô đất trống để gieo cà rốt. Cà rốt không tốn tiền giống.',map:'garden',begin:()=>{base=new Set(plots().map((p,i)=>p.p?-1:i))},at:()=>{let i=plots().findIndex((p,i)=>p.p&&!p.w&&p.g<1&&base?.has(i));if(i<0)i=plots().findIndex(p=>!p.p);const o=H.OM.garden.plots[i];return o&&{x:o.x,y:o.y-8,r:46}},ok:()=>plots().some((p,i)=>p.p&&p.w&&base?.has(i))},
   {t:'Bán lấy xu',s:'Mở Cửa hàng, rồi bấm Bán 1 hoặc Bán hết ở dòng cà rốt. Xong thì đóng bảng lại.',map:'',skip:()=>!(S().food.carrot>0),at:()=>({el:'#shopB'}),ev:'sell'},
   {t:'Vào nhà',free:1,s:'Chạm vào ngôi nhà để vào trong.',map:'farm',at:()=>({x:O().barn.x,y:O().barn.y-60,r:84}),ok:()=>H.house.hall},
   {t:'Trong nhà',s:'Đổi phòng ở hàng tên phòng. Bếp để nấu ăn, Trang trí để bày đồ và có sẵn gợi ý. Sàn bẩn thì giữ tay để lau.',house:1,info:1,at:()=>({el:'#rooms'})},
@@ -28,8 +28,10 @@ export function createHuongDan(H){
  function note(k){if(on()&&STEP[S().hd]?.ev===k){const i=S().hd;setTimeout(()=>{if(on()&&S().hd===i){H.sfx.up();go(i+1)}},650);}}
  /** Mỗi khung hình: đặt vòng sáng và thẻ lời dẫn. */
  function frame(){const hide=!on()||H.busy();if(el.hidden!==hide){el.hidden=hide;document.body.classList.toggle('hd',!hide)}if(hide)return;
-  const s=S(),st=STEP[s.hd];if(!st)return finish(false);if(cur!==s.hd){cur=s.hd;looked=0;if(s.fold)H.unfold();st.begin?.();if(!st.begin)base??=new Set}
+  const s=S(),st=STEP[s.hd];if(!st)return finish(false);if(cur!==s.hd){cur=s.hd;looked=0;since=performance.now();stuck=0;if(s.fold)H.unfold();st.begin?.();if(!st.begin)base??=new Set}
   if(st.ok?.()){H.sfx.up();return go(s.hd+1)}
+  const now=performance.now();if(st.ket?.()){stuck||=now;if(now-stuck>1500)return go(s.hd+1)}else stuck=0; // không còn gì để làm ở bước này thì sang bước sau
+  if(st.be&&s.map==='farm'&&!H.house.on&&!first()&&now-called>5000){called=now;H.goi()}
   const lost=st.house?!H.house.hall:!!st.map&&(s.map!==st.map||H.house.hall&&!st.out);
   set(T,st.t);set(N,`${s.hd+1}/${STEP.length}`);set(P,lost?st.house?'Vào nhà để xem tiếp nhé.':`Quay lại ${H.mapName(st.map).toLowerCase()} để làm tiếp nhé.`:typeof st.s==='function'?st.s():st.s);
   next.hidden=!(lost||st.info);if(lost&&!st.house)next.dataset.go=1;else delete next.dataset.go;set(next,lost?'Đưa tôi tới':st.end?'Nhận quà':'Tiếp');if(st.end&&s.hdq)set(next,'Xong');card.querySelector('.hd-x').hidden=!!st.end;
@@ -38,7 +40,7 @@ export function createHuongDan(H){
   else if(q){const[x,y,z]=H.xy(q.x,q.y),n=performance.now();if(looked!=='map'||(x<24||x>VW-24)&&n-seen>2500){looked='map';seen=n;H.look(q.x)}if(st.free)H.away(q.x,q.y,q.r);b=[Math.max(20,Math.min(VW-20,x)),y,q.r*z,q.r*z]}
   ring.hidden=!b;if(b)ring.style.cssText=`left:${b[0]-b[2]}px;top:${b[1]-b[3]}px;width:${b[2]*2}px;height:${b[3]*2}px;border-radius:${b[2]>b[3]*1.6||b[3]>b[2]*1.6?'20px':'50%'}`;
   const h=card.offsetHeight,top=st.top||!b||b[1]-b[3]>h+84;card.classList.toggle('duoi',!top)}
- return{frame,note,get on(){return on()},start(){const s=S();go(0);H.tip('Bắt đầu hướng dẫn')},skip(){S().hd=-1},steps:STEP.length}}
+ return{frame,note,get on(){return on()},/** Các bé có phải ở yên quanh sân không; bỏ dở một bước quá 5 phút thì thôi. */get giu(){return on()&&(cur!==S().hd||performance.now()-since<300000)},start(){const s=S();go(0);H.tip('Bắt đầu hướng dẫn')},skip(){S().hd=-1},steps:STEP.length}}
 /** Bảng Hướng dẫn: gom theo nhóm, bấm để mở. */
 export const GUIDE=[
  ['Bắt đầu',['Vuốt ve: rê chuột quanh đầu bé, không cần bấm. Trên điện thoại chỉ cần chạm vào bé.','Xem chỉ số: giữ lâu vào bé, hoặc bấm khuôn mặt bé ở thanh dưới. Bấm từng chỉ số trên thẻ để chăm nhanh.','Nhấc bé: bấm vào bé rồi kéo đi. Trên điện thoại thì giữ một chút rồi kéo.','Map rộng hơn màn hình thì vuốt ngang để xem hết.','Bé được chăm tốt sẽ làm rơi xu. Chạm vào xu để nhặt.','Thu gọn thanh dưới bằng nút mũi tên, hoặc vuốt thanh xuống. Trên điện thoại có nút tròn để xoay ngang màn hình.']],
