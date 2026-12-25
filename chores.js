@@ -1,8 +1,8 @@
 // VIỆC VƯỜN CỦA CÁC BÉ: tự gieo cà rốt, tưới, hái, mang vào tủ lạnh. Muốn trồng loại khác thì hỏi bạn trước.
 import {CROPS,TREES,ALL,plant,water,harvest,plantTree,waterTree,pick as pickTree,state} from './crops.js';
-const EAGER={speaki:1.7,oguri:1.6,rice:1.5,haru:1.3,mambo:1.2,doto:1.2,exusiai:1,cafe:.9,koyuki:.9,agnes:.8,goldship:.7,staygold:.5}; // độ chăm vườn
-const WANT={haru:'strawberry',mambo:'corn',doto:'strawberry',cafe:'sunflower',agnes:'corn',rice:'strawberry',oguri:'pumpkin',goldship:'corn',koyuki:'strawberry',exusiai:'sunflower',staygold:'corn',speaki:'pumpkin'};
-const TWANT={exusiai:'apple',haru:'cherry',oguri:'peach',rice:'cherry',speaki:'peach',cafe:'orange'};
+const EAGER={calstone:1.1,hikari:0.5,gummy:1.4,dream:1,tamamo:1.3,opera:0.6,lappland:0.6,aris:1.5,malfoid:.6,phibi:1.3,nuonuo:.6,miku:.9,speaki:1.7,oguri:1.6,rice:1.5,haru:1.3,mambo:1.2,doto:1.2,exusiai:1,cafe:.9,koyuki:.9,agnes:.8,goldship:.7,staygold:.5}; // độ chăm vườn
+const WANT={calstone:'corn',hikari:'sunflower',gummy:'pumpkin',dream:'sunflower',tamamo:'corn',opera:'sunflower',lappland:'pumpkin',aris:'strawberry',malfoid:'sunflower',phibi:'corn',nuonuo:'strawberry',miku:'corn',haru:'strawberry',mambo:'corn',doto:'strawberry',cafe:'sunflower',agnes:'corn',rice:'strawberry',oguri:'pumpkin',goldship:'corn',koyuki:'strawberry',exusiai:'sunflower',staygold:'corn',speaki:'pumpkin'};
+const TWANT={calstone:'apple',hikari:'orange',gummy:'apple',dream:'peach',tamamo:'orange',opera:'cherry',lappland:'cherry',aris:'peach',malfoid:'apple',phibi:'peach',nuonuo:'cherry',miku:'orange',exusiai:'apple',haru:'cherry',oguri:'peach',rice:'cherry',speaki:'peach',cafe:'orange'};
 const ASKT=30;
 
 /** Trạng thái một ô: 'ripe' hái được, 'dry' cần tưới, 'empty' trống, null thì không có việc. */

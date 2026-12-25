@@ -1,5 +1,6 @@
 // CÁC BÉ CHƠI VỚI NHAU: điểm thân, trò chuyện, đuổi bắt, chia đồ ăn, dỗ dành, cảnh riêng của những cặp có quan hệ.
 // Kèm món muốn ăn và ảnh/GIF hiện trong bong bóng chat.
+import {known} from './quan-them.js';
 import {BONDS,CHAT,REPLY,COMFORT} from './bonds.js';
 import {FOOD,RAW,DFAV} from './cook.js';
 import {PICS} from './chat/list.js';
@@ -34,7 +35,7 @@ export function createSocial(G){
 
  /* ---------- Muốn ăn gì ---------- */
  const has=k=>(G.S.food[k]||0)+(RAW[k]?G.S.store[k]||0:0)>0;
- function wish(p){const r=Math.random(),got=Object.keys(FOOD).filter(has),k=r<.4?DFAV[p.id]||G.PETS[p.id].fav:r<.7?G.PETS[p.id].fav:got.length?G.pick(got):G.PETS[p.id].fav;p.wish={k,t:38}}
+ function wish(p){const r=Math.random(),got=Object.keys(FOOD).filter(has),me=DFAV[p.id],k=r<.4?(me&&known(G.S,me)?me:G.PETS[p.id].fav):r<.7?G.PETS[p.id].fav:got.length?G.pick(got):G.PETS[p.id].fav;p.wish={k,t:38}}
  function tickWish(p,dt){if(p.wish){if((p.wish.t-=dt)<=0)p.wish=null;return}if(p.st==='sleep'||p.s.m==='market'||p.s.m==='resto'||p.sk||p.duo||p.ask)return;if(p.s.s[0]<66&&Math.random()<dt/(p.s.s[0]<40?14:34))wish(p)}
 
  /* ---------- Ảnh và GIF ---------- */

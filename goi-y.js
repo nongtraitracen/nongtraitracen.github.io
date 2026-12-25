@@ -6,17 +6,17 @@ export const MIXES={
  quan:[['Kẹo ngọt',1,5,3,1,2,'keo'],['Trà quán',6,3,7,2,1,'tra'],['Biển mát',3,0,2,3,4,'go'],['Hoàng gia',5,4,5,5,7,'sang'],['Nhà gỗ',0,3,6,6,1,'go'],['Nắng sớm',4,6,4,4,2,'']],
  phong:[['Kẹo ngọt',1,10],['Rừng xanh',6,8],['Đêm sao',11,11],['Hoàng gia',10,1],['Biển mát',2,3],['Nắng ấm',8,2],['Mộng mơ',7,6],['Tối giản',9,7]]};
 /** Phong cách trọn phòng: màu và món thay cho món gốc cùng chỗ. */
-const all=(ks,v)=>Object.fromEntries(ks.map(k=>[k,v])),RUG=['rugpink','rugblue','ruggreen'],BEDS=['bedpink','bedblue','bedgreen'],SEAT=['armchair','readchair'];
+const all=(ks,v)=>Object.fromEntries(ks.map(k=>[k,v])),RUG=['rugpink','rugblue','ruggreen','thamsao'],BEDS=['bedpink','bedblue','bedgreen'],SEAT=['armchair','readchair','ghedoc'];
 export const THEMES=[
  {n:'Kẹo ngọt',w:1,f:10,m:{...all(SEAT,'gluoi'),...all(RUG,'rugpink'),...all(BEDS,'bedpink'),table:'tkeo',lamp:'dnam',painting:'dsao',bonsai:'teddy'}},
  {n:'Rừng xanh',w:6,f:8,m:{...all(SEAT,'gbap'),...all(RUG,'ruggreen'),...all(BEDS,'bedgreen'),table:'tgo',lamp:'dgiay',vase:'plant'}},
- {n:'Đêm sao',w:11,f:11,m:{...all(SEAT,'gtrung'),...all(RUG,'rugblue'),...all(BEDS,'bedblue'),table:'tkinh',lamp:'dtrang',painting:'dsao'}},
+ {n:'Đêm sao',w:11,f:11,m:{...all(SEAT,'gtrung'),...all(RUG,'rugblue'),thamsao:'thamsao',...all(BEDS,'bedblue'),table:'tkinh',lamp:'dtrang',painting:'dsao'}},
  {n:'Hoàng gia',w:10,f:1,m:{...all(SEAT,'gnhung'),...all(RUG,'rugpink'),table:'tdao',vase:'bonsai'}}];
-const EXTRA={hall:[{k:'lamp',x:-.44,z:8.6,wide:true}],kitchen:[{k:'lamp',x:-.93,z:9.4,wide:true}],game:[{k:'lamp',x:-.93,z:9.3,wide:true}]};
+const EXTRA={hall:[{k:'lamp',x:-.44,z:8.6,wide:true}],kitchen:[{k:'lamp',x:-.93,z:9.4,wide:true}],game:[{k:'lamp',x:-.93,z:9.3,wide:true}],bath:[{k:'lamp',x:-.93,z:9.5,wide:true}],sun:[{k:'lamp',x:.95,z:8.4,wide:true}],lib:[{k:'vase',x:-.5,z:10.2,wide:true}],star:[{k:'vase',x:.93,z:10.2,wide:true}]};
 const slots=kind=>[...ROOMS[kind].items,...(EXTRA[kind]||[])];
 export const themeItems=(t,kind)=>slots(kind).map(o=>({...o,k:t.m[o.k]||o.k}));
 /** Các món dùng thay cho nhau được. */
-const LIKE=[['armchair','readchair','gluoi','gtrung','gbap','gnhung'],['sofa','cinemasofa'],['table','tkeo','tkinh','tgo','tdao'],['lamp','dnam','dtrang','dgiay'],['plant','vase','bonsai','teddy','guitar'],RUG,BEDS,['painting','clock','trophies','dsao','dartboard','pantry'],['bookcase','wardrobe','teacabinet','gameshelf','aquarium','piano'],['dining','teatable','gametable']];
+const LIKE=[['armchair','readchair','ghedoc','gluoi','gtrung','gbap','gnhung'],['sofa','cinemasofa','nemsao'],['table','tkeo','tkinh','tgo','tdao'],['lamp','dnam','dtrang','dgiay'],['plant','vase','bonsai','teddy','guitar','caucanh'],RUG,BEDS,['painting','clock','trophies','dsao','dartboard','pantry','giotreo'],['bookcase','kesach','wardrobe','teacabinet','gameshelf','aquarium','piano','kekhan','kehoa'],['dining','teatable','gametable','bandoc']];
 const like=k=>LIKE.find(l=>l.includes(k))||[k],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const FREE={floor:[[-.93,9.3],[.93,9.5],[-.36,10.1],[.38,10.1],[-.9,5.4],[.9,5.4]],wall:[[-.3,11],[.3,11],[.62,11],[-.62,11]]};
 /** Xếp phòng bằng đồ đang có. here: đồ đang ở trong phòng, bag: kho {món: số}. Món trong phòng được ưu tiên; món thừa đặt vào chỗ trống, hết chỗ thì về kho. */

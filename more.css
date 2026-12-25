@@ -29,7 +29,7 @@
 @media(max-width:480px){.jk-list .jk-art2{width:52px}}@media(max-height:720px){.jk-art .jk-art2{width:min(140px,42%)}}
 @media(max-width:760px){#ask{flex-wrap:wrap}#ask p{flex:1 1 60%}#ask .buy{flex:1;justify-content:center}.dc-top strong{display:none}.dc-top{gap:5px;justify-content:space-between}.dc-top button{padding:0 9px;font-size:14px}.dc-list button{width:92px}}
 /* Hàng phòng trong nhà: ảnh các bé ở phòng ngủ, thanh kéo */
-#rooms button{display:flex;align-items:center;gap:8px}#rooms .who{display:flex}#rooms .who i{width:34px;height:34px;border-radius:50%;background:#cfe8b5 center/cover;border:2px solid #fff;display:block}#rooms .who i+i{margin-left:-9px}
+#rooms button{display:flex;align-items:center;gap:8px}#rooms .who{display:flex}#rooms .who i{flex:none;width:34px;height:34px;border-radius:50%;background:#cfe8b5 center/cover;border:2px solid #fff;display:block}#rooms .who i+i{margin-left:-9px}
 #rooms:has(.who) button:has(.who){padding-right:9px}
 @media(hover:hover){#rooms::-webkit-scrollbar{height:12px}}
 @media(max-width:760px){#inside #rooms{flex:1 0 100%}#dock #inside>button{font-size:13px}#inside>#viewB{flex-grow:1.35}}
@@ -70,7 +70,7 @@ html.xoay :is(#pets,#rooms,#foods,.dc-list,.dc-top,dialog){touch-action:none}#tu
  #dock #tools{display:flex;flex-direction:column;gap:5px;flex:1;order:2}#dock #tools button{width:auto;height:auto;flex:1 1 0;min-height:0;font-size:12px;gap:0;border-radius:13px}#dock #tools svg.i{width:23px;height:23px}
  #dock #pets{flex:none;width:58px;flex-direction:column;overflow:hidden auto;padding:5px 5px 5px 2px;gap:7px;order:1}#dock #pets button{width:46px;height:46px}#dock #pets .add b{right:-5px;font-size:11px;padding:0 4px}
  .inhouse #dock #inside{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:44px 44px minmax(0,1fr);gap:5px;align-items:stretch}#dock #inside>button{height:auto;padding:0 2px;font-size:12px;line-height:1.15;white-space:normal}
- #dock #inside #rooms{grid-column:1/3;width:auto;flex-direction:column;overflow:hidden auto;padding:3px;gap:5px;scrollbar-width:thin}#dock #rooms button{height:42px;padding:0 10px;font-size:14px;flex:none}#dock #rooms .who i{width:28px;height:28px}
+ #dock #inside #rooms{grid-column:1/3;width:auto;flex-direction:column;overflow:hidden auto;padding:3px;gap:5px;scrollbar-width:thin}#dock #rooms button{height:auto;min-height:42px;padding:5px 6px;font-size:12px;line-height:1.15;flex:none;flex-direction:column;justify-content:center;gap:3px;white-space:normal;text-align:center}#dock #rooms .who i{width:24px;height:24px}
  #ask{max-width:460px}#stage #tip{top:58px;left:8px;translate:none;max-width:calc(100% - 196px)}
  #top #clock{width:auto;white-space:nowrap;padding:0 10px}
  .jm-box{max-height:calc(100vh - 124px);overflow-y:auto}
@@ -239,3 +239,12 @@ html.xoay .sn-t{touch-action:none}
 @media(min-width:761px) and (min-height:501px){.hd-c{padding:14px 18px 14px 156px}.hd-c b{font-size:23px}.hd-c p{font-size:18px}}
 :is(.hd-ban[data-b=trip]~.acts [data-start],.hd-ban[data-b=ten]~.acts [data-qok]){outline:4px solid var(--gold);outline-offset:2px;animation:hd-moi .8s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.hd-c{transition:none}.hd-c.hien,.hd-ban~.acts :is([data-start],[data-qok]){animation:none!important}}
+/* Kiểu nhà trong bảng Sơn nhà */
+.sn-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sn-k button{border:3px solid var(--soft);border-radius:16px;padding:5px 4px 6px;display:grid;justify-items:center;line-height:1.2;background:#fff}.sn-k [aria-pressed=true]{border-color:var(--pink);background:#fff0f5}.sn-k img{width:100%;max-width:170px;aspect-ratio:5/4;border-radius:11px;background:linear-gradient(#bfe6f5 0 74%,#9fd07c 74%)}.sn-k b{margin-top:3px}.sn-k small{font-size:13px;font-weight:700;display:flex;align-items:center;gap:3px}.sn-k small svg.i{width:16px;height:16px}
+@media(max-width:560px){.sn-k{grid-template-columns:repeat(3,1fr);gap:6px}.sn-k b{font-size:14px}}
+.body>.sn-nha{width:auto;max-width:100%;max-height:min(330px,56vh);margin:0 auto}
+/* Khay Mua đồ: câu nhắc cuối hàng không bị bóp hẹp */
+.dc-list>p{flex:none;width:150px}
+@media(max-height:500px) and (orientation:landscape){.dc-list>p{width:auto}}
+/* Khung hẹp: hàng phòng vuốt ngang, giấu thanh cuộn để hàng nút dưới không bị đẩy khỏi màn hình */
+@media(max-width:760px) and (min-height:501px){#dock #rooms{scrollbar-width:none;padding-block:2px}#dock #rooms::-webkit-scrollbar{display:none}}

@@ -25,11 +25,13 @@ const glow=(g,x,y,r,f)=>{const q=g.createRadialGradient(x,y,2,x,y,r);q.addColorS
 const mini=f=>(g,w,h)=>{g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.scale(w/120,h/80);f(g);g.restore()};
 
 /* ================= NÔNG TRẠI (cảnh thật nằm trong game.js) ================= */
+/** Kiểu nhà đang dùng, để bản đồ nhỏ vẽ đúng: game.js gán ve(g) và khoa() (đổi khi đổi kiểu, đổi màu). */
+export const nhaMini={ve:null,khoa:null};
 const farm={id:'farm',n:'Nông trại',price:0,say:'Sân nhà có nhà gỗ mái ngói, ao tắm, bàn ăn và lối ra vườn, ra phố.',
  thumb:mini(g=>{g.fillStyle=grad(g,0,30,'#5fbdea','#d5f1f4');g.fillRect(0,0,120,30);cloud(g,70,10,.32);ridge(g,120,30,'#7fc48b',x=>8+Math.sin(x/16)*4);
   g.fillStyle=grad(g,28,80,'#8ccb57','#5aa83f');g.fillRect(0,28,120,52);for(let i=0;i<4;i++)poly(g,'#ffffff1c',[20+i*30,28],[32+i*30,28],[26+i*38,80],[6+i*38,80]);
   for(let x=2;x<120;x+=11)rr(g,x,26,2.4,8,.6,'#fff');rr(g,0,27,120,2,1,'#fff');rr(g,0,31,120,1.6,.8,'#fff');
-  g.save();g.translate(27,40);g.scale(.19,.19);house(g,{});g.restore();
+  g.save();g.translate(27,40);g.scale(.19,.19);(nhaMini.ve||(g=>house(g,{})))(g);g.restore();
   ell(g,94,44,20,8,'#e9d6a4');ell(g,94,44,17,6,'#58bfe8');ell(g,89,42,7,1.6,'#a6e4f7');
   line(g,'#e8d09c',5,[60,46],[72,60],[96,70],[122,72]);ell(g,58,40,15,3.6,'#ffd0de');ell(g,58,39,13,2.6,'#fff');line(g,'#7a4a22',2,[98,70],[98,54]);poly(g,'#3f9246',[86,54],[106,54],[110,57],[106,60],[86,60]);poly(g,'#e2532f',[86,62],[106,62],[110,65],[106,68],[86,68])})};
 

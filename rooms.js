@@ -2,10 +2,14 @@
 import {FURN,WALLS,FLOORS,ROOMS} from './furniture.js';
 import {THEMES,themeItems,autoItems,lack,roomPic} from './goi-y.js';
 // [số bé ở được, giá nâng lên cấp này, phòng mở thêm]
-export const LEVELS=[[4,0,['hall','kitchen']],[6,200,['tea']],[8,450,['read','game']],[10,800,[]],[12,1500,['cinema']]];
-export const SOLO=300; // giá một phòng ngủ thêm, sau khi nhà đủ cấp
-export const DOES={hall:[0,0,.05,.2],kitchen:[0,0,.1,.1],tea:[0,0,.25,.4],read:[0,0,.3,.15],game:[0,0,.55,-.05],cinema:[0,0,.4,.15],bed:[0,0,.05,.45]}; // mỗi giây: no, sạch, vui, sức
-export const SAY={hall:'Chỗ tụ tập, có Jukebox',kitchen:'Nấu ăn, có tủ lạnh',tea:'Vui và hồi sức nhanh',read:'Vui và nghỉ ngơi',game:'Vui nhiều nhất',cinema:'Xem phim, vui và nghỉ ngơi'};
+export const LEVELS=[[4,0,['hall','kitchen']],[6,200,['tea']],[8,450,['read','game']],[10,800,[]],[12,1500,['cinema']],[14,2200,['bath']],[16,3200,['sun']],[20,4800,[]],[24,6500,['lib']],[28,8500,['star']]];
+/** Số bé ở được khi nhà đủ cấp. */
+export const DU=LEVELS.at(-1)[0];
+export const SOLO=300; // giá một phòng ngủ thêm, bán từ nhà cấp 5
+/** Xây thêm được phòng ngủ lẻ không: từ cấp 5, tới khi mỗi bé một phòng. */
+export const soloOk=S=>S.pen>=4&&bedCount(S)<LEVELS[S.pen][0];
+export const DOES={hall:[0,0,.05,.2],kitchen:[0,0,.1,.1],tea:[0,0,.25,.4],read:[0,0,.3,.15],game:[0,0,.55,-.05],cinema:[0,0,.4,.15],bath:[0,.8,.3,.05],sun:[0,0,.45,.35],lib:[0,0,.35,.3],star:[0,0,.6,.1],bed:[0,0,.05,.45]}; // mỗi giây: no, sạch, vui, sức
+export const SAY={hall:'Chỗ tụ tập, có Jukebox',kitchen:'Nấu ăn, có tủ lạnh',tea:'Vui và hồi sức nhanh',read:'Vui và nghỉ ngơi',game:'Chơi cờ, rất vui',cinema:'Xem phim, vui và nghỉ ngơi',bath:'Tự sạch dần, vui nhẹ',sun:'Cây và nắng, hồi vui và sức',lib:'Ngồi đọc sách, vui và lại sức',star:'Ngắm sao, vui nhiều nhất'};
 const kind=id=>id.startsWith('bed')?'bed':id;
 export const bedCount=S=>LEVELS[S.pen][0]/2+(S.solo||0),nameOf=id=>kind(id)==='bed'?'Phòng ngủ '+id.slice(3):ROOMS[id].n;
 export const openRooms=S=>[...LEVELS.slice(0,S.pen+1).flatMap(l=>l[2]),...[...Array(bedCount(S))].map((_,i)=>'bed'+(i+1))];
@@ -30,7 +34,7 @@ export function bedSpot(S,id,i){const b=(S.rooms[id]?.items||[]).filter(o=>o.k.s
 export function createDecor(G){
  const el=document.createElement('section');el.id='decor';el.hidden=true;el.setAttribute('aria-label','Trang trí phòng');G.root.append(el);
  let tab='mine',html='',pics={};
- const pic=k=>{if(!pics[k]){const f=FURN[k],q=document.createElement('canvas');q.width=q.height=112;const g=q.getContext('2d'),w=Math.max(.6,f.w)*100,h=f.flat?w*.5:260,s=Math.min(100/w,f.flat?1:100/h,1.1);g.translate(56,f.flat?60:f.wall?104+140*s*.55:106);g.scale(s,s);try{f.front(g,0,{calm:true,night:0})}catch{}pics[k]=q.toDataURL()}return pics[k]};
+ const pic=k=>{if(!pics[k]){const f=FURN[k],q=document.createElement('canvas');q.width=q.height=112;const g=q.getContext('2d'),w=Math.max(.6,f.w)*100,h=f.flat?w*.5:260,s=Math.min(100/w,f.flat?1:100/h,1.1);g.translate(56,f.flat?60:f.wall?104+(77+(f.cao||0))*s:106);g.scale(s,s);try{f.front(g,0,{calm:true,night:0})}catch{}pics[k]=q.toDataURL()}return pics[k]};
  const cur=()=>G.S.rooms[G.room];
  /* Gợi ý: xếp giúp và phong cách trọn phòng. Đồ thay ra luôn về kho, hoàn tác được một lần. */
  let undo=null;

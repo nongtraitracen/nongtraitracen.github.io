@@ -1,5 +1,6 @@
 // MINI MAP: bản nhỏ ở góc sân và bản lớn trong <dialog>. Kiểu dáng nằm ở minimap.css.
 // createMinimap({root,maps,pets,onGo,onBuy}) -> {update(state),open(),close(),el,dlg}
+import {nhaMini} from './maps.js';
 const SVG=(k,c='')=>`<svg class="mm-i ${c}" viewBox="0 0 32 32" aria-hidden="true">${P[k]}</svg>`;
 const P={
  left:'<path d="M20 6 10 16l10 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -22,7 +23,7 @@ export function createMinimap({root,maps,pets,onGo,onBuy,more=[]}){
  const at=id=>maps.findIndex(m=>m.id===id),name=id=>pets[id]?.n||id;
  const isOpen=id=>S.open.includes(id);
  // Tranh thu nhỏ: vẽ một lần cho mỗi cỡ rồi giữ lại
- const paintThumb=(cv,m,w,h)=>{const r=2;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);m.thumb(g,w,h);return cv};
+ let nhaK='';const paintThumb=(cv,m,w,h)=>{const r=2;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);m.thumb(g,w,h);return cv};
  const face=(cls,id,parent,tag)=>{const e=mk(tag,cls,parent);e.style.backgroundImage=`url("pets/${id}-face.webp")`;return e};
 
  // ---------- (1) Bản nhỏ ----------
@@ -39,6 +40,7 @@ export function createMinimap({root,maps,pets,onGo,onBuy,more=[]}){
 
  function mini(){
   const cur=maps[at(S.cur)];if(!cur)return;
+  const nk=nhaMini.khoa?.()||'';if(nk!==nhaK){nhaK=nk;delete small.farm;drawn=false;shown=null}
   if(shown!==cur.id){shown=cur.id;pic.replaceChildren(small[cur.id]||=paintThumb(mk('canvas','mm-cv'),cur,150,100));dots.replaceChildren();dotOf.clear()}
   const here=S.pets.filter(p=>p.m===cur.id),need=S.pets.filter(p=>p.need),ids=new Set(here.map(p=>p.id));
   for(const [id,e] of dotOf)if(!ids.has(id)){e.remove();dotOf.delete(id)}

@@ -48,6 +48,6 @@ export function openOverlay(o){
   const p=o.price(),again=h('button',{type:'button',class:'again',disabled:!p,onClick:run},p||o.short()),back=h('button',{type:'button',onClick:()=>dlg.close()},'Về nông trại');
   stage.replaceChildren(h('div',{class:`case-result rarity-${res.rarity}`,role:'status'},h('p',{class:'case-rarity'},RNAME[res.rarity]),card(res.id,{size:innerHeight<620?'lg':'xl'}),h('p',{class:'case-got'},'Bạn nhận được ',h('strong',{},o.pets[res.id].n)),h('p',{},o.note(res)),h('div',{class:'actions'},again,back)));
   if(res.rarity==='chibi')[0,600,1200,1800].forEach(t=>setTimeout(celebrate,t));else if(res.rarity==='secret'){celebrate();setTimeout(celebrate,700)}else if(['legendary','mythic'].includes(res.rarity))celebrate();else if(res.rarity==='epic')confetti({count:70});
-  (p?again:back).focus()}
+  (p?again:back).focus({preventScroll:true});dlg.scrollTop=stage.scrollTop=0}
  run()}
 export{setSoundOn};

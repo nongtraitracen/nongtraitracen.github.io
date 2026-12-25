@@ -2,21 +2,21 @@
 // n: 0 là ngày, 1 là đêm. Nhà cửa trong phố vẽ vào nền nên đổi ngày đêm hay đổi tên quán thì game.js vẽ lại nền.
 const TAU=6.2832,FONT='"Baloo 2",sans-serif';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
-const rr=(g,x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
-const poly=(g,f,...p)=>{g.fillStyle=f;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill()};
-const line=(g,f,w,...p)=>{g.strokeStyle=f;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()};
-const grad=(g,y0,y1,...s)=>{const q=g.createLinearGradient(0,y0,0,y1);s.forEach((c,i)=>q.addColorStop(i/(s.length-1),c));return q};
+export const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
+export const rr=(g,x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+export const poly=(g,f,...p)=>{g.fillStyle=f;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill()};
+export const line=(g,f,w,...p)=>{g.strokeStyle=f;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()};
+export const grad=(g,y0,y1,...s)=>{const q=g.createLinearGradient(0,y0,0,y1);s.forEach((c,i)=>q.addColorStop(i/(s.length-1),c));return q};
 const text=(g,s,x,y,z,f)=>{g.fillStyle=f;g.font=`800 ${z}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)};
-const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
-const leafy=(g,x,y,q,d='#2f7d55',l='#55ac6c')=>{ell(g,x,y,q,q*.88,d);ell(g,x-q*.25,y-q*.3,q*.62,q*.48,l)};
-const bloom=(g,x,y,q,f)=>{for(let a=0;a<5;a++)ell(g,x+Math.cos(a*1.257)*q*.8,y+Math.sin(a*1.257)*q*.7,q*.6,q*.55,f);ell(g,x,y,q*.45,q*.42,'#ffd23c')};
+export const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+export const leafy=(g,x,y,q,d='#2f7d55',l='#55ac6c')=>{ell(g,x,y,q,q*.88,d);ell(g,x-q*.25,y-q*.3,q*.62,q*.48,l)};
+export const bloom=(g,x,y,q,f)=>{for(let a=0;a<5;a++)ell(g,x+Math.cos(a*1.257)*q*.8,y+Math.sin(a*1.257)*q*.7,q*.6,q*.55,f);ell(g,x,y,q*.45,q*.42,'#ffd23c')};
 const cloud=(g,x,y,k,f='#ffffffe0')=>{for(const[a,b,q]of[[-34,4,20],[-8,-6,28],[24,2,22]])ell(g,x+a*k,y+b*k,q*k*1.2,q*k*.8,f)};
 /** Mái ngói: hình thang (x0,x1 mép dưới; a0,a1 mép trên), các hàng ngói vảy. */
-function roof(g,x0,x1,y1,a0,a1,y0,C,n=5){g.save();g.beginPath();g.moveTo(x0,y1);g.lineTo(a0,y0);g.lineTo(a1,y0);g.lineTo(x1,y1);g.closePath();g.clip();g.fillStyle=C[1];g.fillRect(Math.min(x0,a0),y0,Math.max(x1,a1)-Math.min(x0,a0),y1-y0+2);
+export function roof(g,x0,x1,y1,a0,a1,y0,C,n=5){g.save();g.beginPath();g.moveTo(x0,y1);g.lineTo(a0,y0);g.lineTo(a1,y0);g.lineTo(x1,y1);g.closePath();g.clip();g.fillStyle=C[1];g.fillRect(Math.min(x0,a0),y0,Math.max(x1,a1)-Math.min(x0,a0),y1-y0+2);
  const h=(y1-y0)/n;for(let j=0;j<=n;j++){const y=y0+j*h;for(let x=Math.min(x0,a0)-8+(j%2)*7,i=0;x<Math.max(x1,a1)+8;x+=14,i++){g.fillStyle=C[(i*7+j*3)%5===0?2:(i+j)%3?0:1];g.beginPath();g.ellipse(x,y,7.6,h*.95,0,0,Math.PI);g.fill()}g.fillStyle='#00000014';g.fillRect(-400,y,800,1.5)}g.restore()}
 /** Cửa sổ chữ thập, viền trắng, có bồn hoa. */
-function win(g,x,y,w,h,n,box=true,fr='#fff8ea'){rr(g,x-w/2-4,y-4,w+8,h+8,4,fr);g.fillStyle=n>.5?grad(g,y,y+h,'#ffe9a0','#ffb84e'):grad(g,y,y+h,'#9ddcf0','#dff5f3');g.fillRect(x-w/2,y,w,h);if(n<=.5)poly(g,'#ffffff88',[x-w/2,y+h*.6],[x-w*.02,y],[x+w*.22,y],[x-w/2,y+h*.9]);else{for(const s of[-1,1])poly(g,'#fff3d0aa',[x+s*w/2,y],[x+s*w*.14,y],[x+s*w/2,y+h*.8])}
+export function win(g,x,y,w,h,n,box=true,fr='#fff8ea'){rr(g,x-w/2-4,y-4,w+8,h+8,4,fr);g.fillStyle=n>.5?grad(g,y,y+h,'#ffe9a0','#ffb84e'):grad(g,y,y+h,'#9ddcf0','#dff5f3');g.fillRect(x-w/2,y,w,h);if(n<=.5)poly(g,'#ffffff88',[x-w/2,y+h*.6],[x-w*.02,y],[x+w*.22,y],[x-w/2,y+h*.9]);else{for(const s of[-1,1])poly(g,'#fff3d0aa',[x+s*w/2,y],[x+s*w*.14,y],[x+s*w/2,y+h*.8])}
  g.fillStyle=fr;g.fillRect(x-1.3,y,2.6,h);g.fillRect(x-w/2,y+h*.44,w,2.6);if(box){rr(g,x-w/2-6,y+h+4,w+12,7,2,'#a5623a');for(let i=0,m=Math.round(w/7);i<=m;i++){const a=x-w/2-2+i*(w+4)/m;leafy(g,a,y+h+2,4.4);ell(g,a+(i%2),y+h-1-(i%2)*2,2.5,2.4,['#ff7aa8','#fff','#ffcf4a'][i%3])}}}
 
 /** NGÔI NHÀ, chân giữa ở (0,0). Khung cửa giữ đúng chỗ nhà cũ (-40..40, -66..2) để hoạt ảnh bước vào nhà không phải đổi. */

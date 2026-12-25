@@ -37,7 +37,7 @@ for(const[k,d]of Object.entries(DISH))FOOD[k]=[d.n,0,...d.fx];
 /** Nông sản ăn sống được: độ no. Kém hơn món đã nấu. */
 export const RAW={strawberry:16,corn:22,pumpkin:24,apple:20,cherry:14,orange:18,peach:20};
 /** Món nấu mỗi bé mê nhất (món mua sẵn yêu thích nằm ở pets.js). */
-export const DFAV={haru:'carrotsalad',mambo:'buttercorn',doto:'curry',cafe:'applepie',agnes:'orangejuice',rice:'parfait',oguri:'curry',goldship:'sushi',koyuki:'berrycake',exusiai:'applepie',staygold:'omurice',speaki:'parfait'};
+export const DFAV={calstone:'buttercorn',hikari:'sushi',gummy:'pumpkinsoup',dream:'peachtea',tamamo:'fishcake',opera:'berrycake',lappland:'curry',aris:'omurice',malfoid:'applepie',phibi:'pumpkinpie',nuonuo:'pancake',miku:'berrycake',haru:'carrotsalad',mambo:'buttercorn',doto:'curry',cafe:'applepie',agnes:'orangejuice',rice:'parfait',oguri:'curry',goldship:'sushi',koyuki:'berrycake',exusiai:'applepie',staygold:'omurice',speaki:'parfait'};
 export const FICON={
  egg:P('M16 3c6 0 11 9 11 16a11 10 0 0 1-22 0C5 12 10 3 16 3z','#fff4df','stroke="#d9b98a" stroke-width="1.6"')+E(12,13,3,5,'#fff'),
  milk:P('M10 9l3-5h6l3 5v19H10z','#fff','stroke="#9fb6c6" stroke-width="1.6"')+P('M10 14h12v8H10z','#6db9ea')+P('M12 4h8v3h-8z','#4a90c4'),

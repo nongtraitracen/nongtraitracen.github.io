@@ -17,7 +17,19 @@ const SAY={
  koyuki:['Nihaha! Bài này là nhất!','Đoán xem lần sau mình chọn bài gì?'],
  exusiai:['Mở tiệc thôi nào!','Có nhạc, có bánh táo là đủ vui!'],
  staygold:['Nghe tạm bài này đi.','Hừ, cũng không tệ.'],
- speaki:['Speaki chọn đó! Nghe đi, nghe đi!','Bài này để dành cho ruộng bí ngô!']};
+ speaki:['Speaki chọn đó! Nghe đi, nghe đi!','Bài này để dành cho ruộng bí ngô!'],
+ miku:['Bài này để mình hát chính nha!','Bật lên nào, cả sân cùng vẫy tay!'],
+ phibi:['Chupi! Bài này nghe như mây trôi!','Phoebe chọn đó, chupi chupi!'],
+ nuonuo:['...Bài này đúng nhịp.','Im nào. Nghe đoạn này.'],
+ calstone:['Nhịp đều, không chệch. Bài tốt.','Nghe bài này lau nhà rất nhanh.'],
+ hikari:['Nhạc chờ tàu hôm nay đây.','Bài này nghe lúc trốn việc là hợp.'],
+ gummy:['Bật lên, vừa nghe vừa nhào bột nào!','Bài này nghe giòn như bánh mới nướng!'],
+ dream:['Bài này hợp với một chuyến đi dài.','Mình chọn bài này, lý do thì bí mật.'],
+ tamamo:['Nghe miễn phí hả? Bật thêm bài nữa!','Bài này mà không nhún thì phí quá!'],
+ opera:['Nhạc nền cho mình bước ra đây rồi!','Hãy tưởng tượng mình đang đứng giữa bài này!'],
+ lappland:['To nữa lên, cho cả đồi nghe thấy!','Bài này nghe lúc nửa đêm mới đã.'],
+ aris:['Đây là nhạc đánh trùm phải không ạ?','Nghe bài này Aris được cộng sức mạnh!'],
+ malfoid:['Hừm, bài này tạm nghe được.','Gu của mình đấy, biết chưa?']};
 const COVER=[['#2f8fe0','#bfe9ff','#ff5fa2'],['#ff7a3d','#ffd76a','#c61f56'],['#6a3fd0','#ff8ad8','#ffe066'],['#12a37c','#c9f7a5','#ffffff'],['#e02f62','#ffb3c8','#fff2a8'],['#1f3f94','#5fc6ff','#ffd45e']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const hash=s=>[...s].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7);
