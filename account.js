@@ -24,7 +24,7 @@ export function createAccounts(host){
  let acc=null,base=0,col=null,synced=false,dirty=false,last=0,chain=Promise.resolve(),mode=hasCloud||me?'wait':'local',view='list',pickId=null,note='',faceSel=host.faces[0].id;
  const all=()=>{const l=parse(rd(LIST));return Array.isArray(l)?l.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string'):[]};
  /** Chỉ thấy tài khoản chung của máy và tài khoản của người Google đang đăng nhập. */
- const list=()=>all().filter(a=>!a.own||a.own===me?.id);
+ const list=()=>all().filter(a=>(!a.own||a.own===me?.id)&&(a.id!=='admin'||host.admin));
  const find=id=>list().find(a=>a.id===id);
  const patch=(id,o)=>{const a=all().find(a=>a.id===id);if(!a)return;store(Object.assign(a,o));if(acc?.id===id)Object.assign(acc,o)};
  const store=a=>{const l=all(),i=l.findIndex(b=>b.id===a.id);i<0?l.push(a):l[i]=a;wr(LIST,JSON.stringify(l))};
@@ -126,7 +126,7 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
   if(view==='pin'&&a){t=`Chào ${a.name}`;h=`<form novalidate>${pinBox('Nhập mã 4 số')}${err}<div class="acts"><button class="buy big">Vào chơi</button><button type="button" class="buy alt" data-back>Quay lại</button></div></form>`}
   if(view==='del'&&a){t=`Xoá ${a.name}?`;h=`<form novalidate><p>Toàn bộ xu, chibi, map và cây của ${esc(a.name)} sẽ mất, không lấy lại được.</p>${a.pin?pinBox('Nhập mã 4 số để xoá'):''}${err}<div class="acts"><button class="buy big">Xoá hẳn</button><button type="button" class="buy alt" data-back>Giữ lại</button></div></form>`}
   if(view==='list'||view==='new')h+=gBox();
-  if(host.admin&&(view==='list'||view==='new'))h+=`<div class="ac-admin"><p><strong>Tài khoản admin</strong><br>Để thử tính năng: đủ 12 bé, mở hết map và phòng, nhiều xu. Tách riêng với các tài khoản khác.</p><button type="button" class="buy alt" data-admin>${find('admin')?'Vào admin':'Tạo admin'}</button>${find('admin')?'<button type="button" class="buy alt" data-admin="new">Làm mới</button>':''}</div>`;
+  if(host.admin&&(view==='list'||view==='new'))h+=`<div class="ac-admin"><p><strong>Tài khoản admin</strong><br>Để thử tính năng: đủ mọi bé, mở hết map và phòng, nhiều xu, mở hòm miễn phí không giới hạn. Tách riêng với các tài khoản khác.</p><button type="button" class="buy alt" data-admin>${find('admin')?'Vào admin':'Tạo admin'}</button>${find('admin')?'<button type="button" class="buy alt" data-admin="new">Làm mới</button>':''}</div>`;
   dlg.innerHTML=`<header><h2 id="whoT">${esc(t)}</h2>${acc?'<button class="x" data-x aria-label="Đóng">×</button>':''}</header><div class="body">${h}<p class="ac-where">${where()}</p></div>`}
  const fail=m=>{note=m;const e=dlg.querySelector('.ac-err');if(e)e.textContent=m};
  dlg.addEventListener('change',e=>{if(e.target.name==='face')faceSel=e.target.value});

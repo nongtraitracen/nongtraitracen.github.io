@@ -212,3 +212,6 @@ html.xoay .sn-t{touch-action:none}
 @media(max-height:500px) and (orientation:landscape){.atquan #dock #quanbar{overflow-x:hidden}#quanbar .qb-m strong{white-space:normal;line-height:1.1}.atquan #quanbar .qb-s .qb-t{font-size:12px;padding:0 4px}
  .atquan #quanbar .qb-f{display:grid;grid-template-columns:1fr 1fr;gap:2px}.qb-f button{height:32px;font-size:12px}.qb-f button:nth-child(3){grid-column:1/-1}}
 @media(max-width:374px),(max-height:500px) and (orientation:landscape){#quanbar .qb-t span{display:none}.atquan #quanbar .qb-s .qb-t{font-size:15px;padding:0 10px}}
+/* Nút mở 1, 5, 10 hòm */
+.acts.mo .big{flex:1 0 auto;justify-content:center;padding:0 10px}
+@media(max-width:560px){.acts.mo{gap:8px}.acts.mo .alt{flex:1 0 100%;justify-content:center}.acts.mo .big{flex:1 1 0;min-width:0;height:64px;flex-wrap:wrap;gap:0 4px;align-content:center;font-size:16px;line-height:1.2;padding:0 4px}.acts.mo .big b{flex:1 0 100%;text-align:center}.acts.mo .big svg{width:17px;height:17px}}

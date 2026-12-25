@@ -11,7 +11,7 @@ export function vet(g,k=0){const[a,b,c]=KIND[k%KINDS];
 const CAP=4,WAIT=70; // tối đa mỗi phòng; các bé chờ bạn bao lâu rồi mới tự lau (giây)
 export const fixVet=S=>{for(const id in S.rooms){const r=S.rooms[id];r.ban=(r.ban||[]).filter(o=>Number.isFinite(o?.x)&&Number.isFinite(o.z)).slice(0,CAP).map(({x,z,k,t})=>({x,z,k:k||0,t:t||0}))}};
 export function createVet(G){
- const of=id=>G.S.rooms[id]?.ban||[],inn=id=>G.pets.filter(p=>p.s.m==='house'&&p.s.r===id),free=p=>p.st==='idle'&&!p.outing&&!p.duo&&!p.s.c&&p.id!==G.veil&&p.s.s[3]>20;
+ const of=id=>G.S.rooms[id]?.ban||[],inn=id=>G.pets.filter(p=>p.s.m==='house'&&p.s.r===id),free=p=>p.st==='idle'&&!p.outing&&!p.duo&&!p.s.c&&!G.hid(p.id)&&p.s.s[3]>20;
  /** Thêm một vết vào phòng, tránh nằm khuất sau đồ đạc. */
  function add(id){const r=G.S.rooms[id];if(!r)return;r.ban??=[];if(r.ban.length>=CAP)return;for(let i=0;i<14;i++){const x=G.rnd(-.62,.62),z=G.rnd(5,8.8);if(r.items.some(o=>!FURN[o.k].flat&&!FURN[o.k].wall&&Math.abs(o.x-x)<.26&&z>o.z-.9&&z<o.z+1.6)||r.ban.some(o=>Math.abs(o.x-x)<.2&&Math.abs(o.z-z)<.8))continue;const o={x,z,k:Math.random()*KINDS|0,t:0};r.ban.push(o);return o}}
  const del=(id,o)=>{const r=G.S.rooms[id];r.ban=r.ban.filter(q=>q!==o)};

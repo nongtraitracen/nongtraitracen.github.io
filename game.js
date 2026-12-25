@@ -1,6 +1,7 @@
 import{createGon,PHONE}from'./gon.js';
 import {CASES,RARITIES,RNAME,SELL,PITY,TRADE,TRADABLE,byR,openCase,tradePlan,nextOf,randomOf} from './gacha/cases.js';
 import {cardEl,openOverlay} from './gacha/open.js';
+import {openMany} from './gacha/nhieu.js';
 import {MAPS as BASE} from './maps.js';
 import {CROPS,TREES,ALL,CICON,plant,water,tickPlot,harvest,plantTree,waterTree,tickTree,pick as pickTree,dig,state,treeState,drawCrop,drawTree} from './crops.js';
 import {LIFE,wander,choose,EFFECT} from './life.js';
@@ -88,6 +89,8 @@ const IMG={};for(const k in ICON){const i=IMG[k]=new Image;i.src='data:image/svg
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
 
 /* ---------- Trạng thái ---------- */
+/** Bé vừa mở hòm được mà chưa lộ mặt thì giấu đi. veil là một mã hoặc cả danh sách. */
+const hid=id=>Array.isArray(veil)?veil.includes(id):veil===id;
 let veil=null,S,A={},pets=[],drops=[],fx=[],ball=null,tool='hand',food='carrot',sel=null,press=false,ready=false;
 const newPet=(id,u=rnd(.25,.75),v=rnd(.4,.8),s=[70,75,65,80])=>({id,u,v,s,m:'farm',xp:0,pay:rnd(5,15)});
 // Mở đầu: sân trống, 0 xu, một lượt mở Hòm Đồng cỏ miễn phí để có bé đầu tiên
@@ -114,7 +117,9 @@ function start0(d){S=d;S.hd??=-1;
  for(const p of S.pets){if(p.m!=='house'&&!S.maps.includes(p.m)&&!(p.m==='resto'&&S.quan.run?.staff.includes(p.id)))p.m='farm';if(p.m==='house'&&!openRooms(S).includes(p.r))p.r='hall'}if(!S.hs){S.hs=1;S.pets.slice(S.pets.length-Math.floor(S.pets.length/3)).forEach(p=>Object.assign(p,{m:'house',r:'hall',u:.17,v:-.15}))}for(const p of S.plots){if(!CROPS[p.k])p.k='carrot'}for(const t of S.trees)if(t.k&&!TREES[t.k])dig(t)}
 const mapOf=id=>id==='market'?marketMap:id==='resto'?quanMap:id==='mall'?mallMap:MAPS.find(m=>m.id===id);
 /** Lượt miễn phí chỉ dùng cho Hòm Đồng cỏ. */
-const isFree=b=>S.g.free>0&&b.id==='starter';
+/** Tài khoản admin mở hòm nào cũng miễn phí, không giới hạn. */
+const coAdmin=(location.hostname!=='nongtraitracen.github.io'||location.pathname.startsWith('/thu/'))&&!!(window.claude?.use||(()=>{try{return localStorage.getItem('nong-trai-admin')==='1'}catch{return false}})()); // trang web chính không có admin
+const boss=()=>coAdmin&&acts?.id==='admin',isFree=b=>boss()||S.g.free>0&&b.id==='starter';
 const level=p=>1+Math.floor(Math.sqrt(p.xp/12)),need=l=>12*(l-1)**2;
 const cap=()=>S.up.trough?12:5,room=()=>PENS[S.pen][0];
 const night=()=>{const h=S.t/60;return h<5||h>=20?1:h<6.500?(6.500-h)/1.500:h>=18?(h-18)/2:0};
@@ -257,10 +262,12 @@ const has=id=>S.pets.some(p=>p.id===id)||S.g.rest.some(p=>p.id===id);
 function enter(s){s.m='farm';S.pets.push(s);const p=mk(s);pets.push(p);load(s.id);const[a,b]=spot();setXY(s,O.barn.x,O.barn.y+20);walk(p,a,b,true,()=>go(p,'happy',2.500))}
 /** Nhận một chibi: bé mới thì ra sân (hết chỗ thì nghỉ trong chuồng), bé đã có thì thành bản trùng. */
 function receive(id){if(!S.g.ever.includes(id))S.g.ever.push(id);if(has(id)){S.g.dup[id]=(S.g.dup[id]||0)+1;return'dup'}const s=newPet(id,.17,.05);if(S.pets.length<room()){enter(s);return'farm'}S.g.rest.push(s);return'rest'}
+/** Bản trùng tự bán ngay, trừ khi bật Giữ bản trùng (S.g.giu) để gom đổi bé hiếm hơn. Trả về số xu nhận được. */
+function banTrung(id){if(S.g.giu||!(S.g.dup[id]>0))return 0;S.g.dup[id]--;const x=SELL[PETS[id].r];S.coins+=x;return x}
 const mk=s=>({s,id:s.id,st:'idle',wait:rnd(1,4),at:R()*3,since:rnd(0,40),dir:'D',z:0,vz:0,foam:0,get x(){return X(s)},get y(){return Y(s)}});
 const go=(p,st,w)=>{if(st==='sleep'&&p.st!=='sleep'&&ready&&p.s.m===S.map)voice(p.id,'sleep');p.eff=null;if(p.st!==st)p.at=0;p.st=st;p.wait=w};
-const walk=(p,x,y,fast,then)=>{p.tx=x;p.ty=y;p.fast=fast;p.then=then||null;if(fast&&ready&&p.s.m===S.map&&p.id!==veil&&ac&&R()<.12)voice(p.id,'run');go(p,'move',12)};
-function anim(p){return p.fo?'grab':{idle:'idle',grab:'grab',sleep:'sleep',happy:'happy',pat:'smile',eat:'smile',work:'smile',bath:'smile',lounge:'sleep',move:p.fast&&(p.dir==='L'||p.dir==='R')?'run'+p.dir:'walk'+p.dir}[p.st]||'idle'}
+const walk=(p,x,y,fast,then)=>{p.tx=x;p.ty=y;p.fast=fast;p.then=then||null;if(fast&&ready&&p.s.m===S.map&&!hid(p.id)&&ac&&R()<.12)voice(p.id,'run');go(p,'move',12)};
+function anim(p){return p.st==='eat'&&!p.fo&&SPRITES[p.id].a.eat?'eat':p.fo?'grab':{idle:'idle',grab:'grab',sleep:'sleep',happy:'happy',pat:'smile',eat:'smile',work:'smile',bath:'smile',lounge:'sleep',move:p.fast&&(p.dir==='L'||p.dir==='R')?'run'+p.dir:'walk'+p.dir}[p.st]||'idle'}
 const say=(p,k)=>fx.push({k,m:p.s.m,x:p.x+rnd(-20,20),y:p.y-100-p.z,vx:rnd(-12,12),vy:-46,l:1.100,s:26});
 const minStat=p=>{let i=0;p.s.s.forEach((v,j)=>{if(v<p.s.s[i])i=j});return i};
 function love(p,n){const a=level(p.s);p.s.xp+=n*(farmOf(p.id).love??1);if(level(p.s)>a){cheer(p,20);const b=5+level(p.s)*2;S.coins+=b;SFX.up();for(let i=0;i<8;i++)say(p,'heart');go(p,'happy',2.500);voice(p.id,'joy',true);tip(`${PETS[p.id].n} thân thiết hơn: cấp ${a+1}, thưởng ${b} xu`)}}
@@ -388,7 +395,7 @@ const touchUi=matchMedia('(hover:none)').matches;
 /** Vẽ một bé, chân ở gốc toạ độ của g. h: chiều cao của bé chuẩn (150 điểm ảnh); bé nhỏ vẫn nhỏ hơn. */
 function sprite(g,id,k,at,h){const im=A[id],sp=SPRITES[id],a=sp.a[k]||sp.a.idle;if(!im?.naturalWidth)return;const q=h/150,dur=Math.min(a[2],a[1]*.14),i=a[0]+Math.floor((calm&&k==='idle'?0:at)/dur*a[1])%a[1];g.drawImage(im,i%12*(sp.w+2),(i/12|0)*(sp.h+2),sp.w,sp.h,-sp.cx*q,-sp.foot*q,sp.w*q,sp.h*q)}
 const house=createHouse({calm,sprite,env:()=>({W:VW,H,barn:{x:O.barn.x-CX,y:O.barn.y},k:Math.min(1,HZ/190),night:night(),t:T,song:S.juke.now?.n,cooking:!!S.pot,room:describe(S,cur),pad:decor.on&&!LIE.matches?Math.max(0,(decor.height-$('dock').offsetHeight)/Z):0,
-  pets:inside().filter(p=>p.s.r===cur&&p.id!==veil).map(p=>({id:p.id,st:p.st,via:p.via,bed:p.st==='sleep'&&kindOf(cur)==='bed'?bedSpot(S,cur,mates(S,+cur.slice(3)).indexOf(p.id)):null}))}),
+  pets:inside().filter(p=>p.s.r===cur&&!hid(p.id)).map(p=>({id:p.id,st:p.st,via:p.via,bed:p.st==='sleep'&&kindOf(cur)==='bed'?bedSpot(S,cur,mates(S,+cur.slice(3)).indexOf(p.id)):null}))}),
  onJuke:()=>juke.open(),onStain:()=>tip('Giữ tay trên vết bẩn để lau'),onItem:k=>open(k==='fridge'?'fridge':k==='stove'||k==='counter'?'cook':'table'),onEdit:done=>{if(done)save();decor.draw()},
  onRoom(id){cur=S.rooms[id]?id:'hall';roomUi()},chat(g,id,x,y){const p=pets.find(p=>p.id===id);if(p)heads(p,x,y)},
  onPet(id){const p=pets.find(p=>p.id===id);if(p)tool==='food'?feed(p,food):pat(p)},
@@ -408,11 +415,11 @@ function enterRoom(r){if(house.mode==='hall')return house.goRoom(r);if(house.on|
 addEventListener('keydown',e=>{if(house.mode!=='hall'||document.querySelector('dialog[open]'))return;if(decor.on){if(e.key==='Escape')decor.close();return}if(e.key==='Escape')house.leave();else if(e.key.toLowerCase()==='v'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)turn()});
 
 /* ---------- Uma Jukebox ---------- */
-const juke=createJuke({root:$('stage'),muted:()=>S.mute,talking:()=>!!(vNow&&ac&&ac.currentTime<vNow.end),pets:PETS,state:()=>S.juke,inside:()=>inside().filter(p=>!p.outing&&p.id!==veil).map(p=>p.id),walk:(id,fn)=>house.toJuke(id,fn),save:()=>save(),tip:m=>tip(m),sfx:k=>SFX[k]?.(),
+const juke=createJuke({root:$('stage'),muted:()=>S.mute,talking:()=>!!(vNow&&ac&&ac.currentTime<vNow.end),pets:PETS,state:()=>S.juke,inside:()=>inside().filter(p=>!p.outing&&!hid(p.id)).map(p=>p.id),walk:(id,fn)=>house.toJuke(id,fn),save:()=>save(),tip:m=>tip(m),sfx:k=>SFX[k]?.(),
  onLike(id){const p=pets.find(p=>p.id===id);if(p&&['idle','move'].includes(p.st)&&p.s.m==='house')go(p,'happy',2);voice(id,'joy',true)}});
 
 /* ---------- Các phần riêng: vườn, chợ, tương tác, bảng, trang trí ---------- */
-const G={get S(){return S},get pets(){return pets},get OM(){return OM},get veil(){return veil},get room(){return cur},get house(){return house},get market(){return market},get resto(){return quan},get son(){return son},get tttm(){return tttm},bathe(id){const p=pets.find(p=>p.id===id);if(!p)return;gain(p,1,100);p.foam=1.6;p.wd=0;cheer(p,4)},get dex(){return dex},mapName:id=>mapOf(id).n,lookAt:p=>camTo(()=>p.x),SPR:SPRITES,sprite,load:id=>load(id),voices:id=>VOICE[id],speak:(id,n)=>speak(id,n),bonds:()=>social,night:()=>night(),cheer,slow:p=>1/((farmOf(p.id).work??1)*FEEL[feelOf(p)].v),repaint(){bg=null},relayout(){layout()},get admin(){return acts?.id==='admin'},ic:(...a)=>ic(...a),bubble:(...a)=>bubble(...a),speech:(...a)=>speech(...a),shadow:(x,y)=>ell(c,x,y,22,6,'#6b3a1e44'),jukebox:()=>juke.open(),pat:p=>pat(p),PETS,root:$('stage'),walk,go,travel,talk,tip,ui:()=>ui(),save:f=>save(f),SFX,gain,love,say,svg,pick,rnd,spot,setXY,take:takeFood,stash,goHouse,leaveJob,face:id=>face(id),cap,voice,enterRoom,
+const G={get S(){return S},get pets(){return pets},get OM(){return OM},hid,get room(){return cur},get house(){return house},get market(){return market},get resto(){return quan},get son(){return son},get tttm(){return tttm},bathe(id){const p=pets.find(p=>p.id===id);if(!p)return;gain(p,1,100);p.foam=1.6;p.wd=0;cheer(p,4)},get dex(){return dex},mapName:id=>mapOf(id).n,lookAt:p=>camTo(()=>p.x),SPR:SPRITES,sprite,load:id=>load(id),voices:id=>VOICE[id],speak:(id,n)=>speak(id,n),bonds:()=>social,night:()=>night(),cheer,slow:p=>1/((farmOf(p.id).work??1)*FEEL[feelOf(p)].v),repaint(){bg=null},relayout(){layout()},get admin(){return acts?.id==='admin'},ic:(...a)=>ic(...a),bubble:(...a)=>bubble(...a),speech:(...a)=>speech(...a),shadow:(x,y)=>ell(c,x,y,22,6,'#6b3a1e44'),jukebox:()=>juke.open(),pat:p=>pat(p),PETS,root:$('stage'),walk,go,travel,talk,tip,ui:()=>ui(),save:f=>save(f),SFX,gain,love,say,svg,pick,rnd,spot,setXY,take:takeFood,stash,goHouse,leaveJob,face:id=>face(id),cap,voice,enterRoom,
  name:id=>PETS[id].n,fx:o=>fx.push(o),drops:(o,m)=>{if(m===S.map)SFX.splash();for(let k=0;k<5;k++)fx.push({m,k:'drop',x:o.x+rnd(-20,20),y:o.y-40,vx:0,vy:40,g:200,l:.45,s:13})},note:p=>fx.push({m:p.s.m,txt:'♪',x:p.x+rnd(-16,16),y:p.y-120,vx:rnd(-10,10),vy:-40,l:1}),
  meet(p,q,fn){if(p.s.m==='house'){if(house.hall&&p.s.r===cur)house.meet(p.id,q.id,fn);else fn();return}walk(p,clamp(q.x+(p.x<q.x?-58:58),50,W-50),q.y+2,false,fn);p.wait=20},
  show:showMap,open:v=>open(v),closeDlg(){if($('dlg').open)$('dlg').close()},redraw(){memo.db='';panel(true)},row:(...a)=>row(...a),buy:(...a)=>buy(...a),stallName:id=>OM.market.stalls.find(s=>s.id===id).n,
@@ -444,7 +451,7 @@ function draw(){
  for(const d of drops)if(d.m===S.map)L.push([d.y,()=>{ell(c,d.x,d.y+9,10,4,'#1f5a2a55');ic(d.k||'coin',d.x,d.y-d.z-2,28)}]);
  if(ball&&!(ball.by))L.push([ball.y,()=>{ell(c,ball.x,ball.y,11,4,'#1f5a2a55');ic('ball',ball.x,ball.y-12-ball.z,28)}]);
  if(S.map==='resto')L.push(...quan.draws(c,t,calm));if(S.map==='city'&&S.quan.till>0)L.push([99998,()=>bubble(V.rest.x+132,V.rest.y-88,'coin',1.1,t)]);
- for(const p of here())if(p.st!=='grab'&&p.id!==veil)L.push([p.y,()=>{drawPet(p,t);if(ball?.by===p)ic('ball',p.x,p.y-40,28)}]);
+ for(const p of here())if(p.st!=='grab'&&!hid(p.id))L.push([p.y,()=>{drawPet(p,t);if(ball?.by===p)ic('ball',p.x,p.y-40,28)}]);
  L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
  const n=S.map==='resto'||S.map==='mall'?0:night()*(S.map==='city'?.5:1);if(n>0){c.fillStyle=`rgba(22,28,92,${.46*n})`;c.fillRect(0,0,W,H);const lights=farm?[[O.barn.x,O.barn.y-30,90]]:M.lights(V);if(farm&&S.up.lamp)O.lamp.forEach(o=>lights.push([o.x+22,o.y-70,140]));c.globalCompositeOperation='lighter';for(const[x,y,r]of lights){const g=c.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,`rgba(255,196,96,${.42*n})`);g.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}c.globalCompositeOperation='source-over';
   c.fillStyle='#fff';for(let i=0;i<34;i++){c.globalAlpha=n*(.35+.6*((i*37%10)/10));c.fillRect((i*197.300)%W,(i*61.700)%(HZ*.6),2.200,2.200)}c.globalAlpha=1}
@@ -558,7 +565,7 @@ function follow(id){const p=pets.find(p=>p.id===id);if(p&&p.s.m===S.map)camTo(()
 let hearN=-1;function select(id){if(id!==sel)hearN=-1;sel=id;ui()}
 function ui(){
  if(!S)return;$('coins').textContent=S.coins;const m=Math.floor(S.t/10)*10,h=m/60|0;$('time').textContent=`Ngày ${S.day}, ${h}:${String(m%60).padStart(2,'0')}`;$('gift').hidden=S.pets.length>0||!S.g.free;put('sky',svg(night()>.5?'moon':'sun'));put('muteB',svg(S.mute?'mute':'snd'));
- if(put('pets',`<button class="add" data-add aria-label="Mở hòm chibi${S.g.free?', có lượt miễn phí':''}">${svg('chest')}${S.g.free?'<b>Free</b>':S.coins>=CASES[0].price?'<b>Mở</b>':''}</button><button class="add dexb" data-dex aria-label="Từ điển chibi" title="Từ điển chibi">${svg('book')}</button>`+S.pets.filter(p=>p.id!==veil).map(p=>`<button data-p="${p.id}" style="${face(p.id)}" aria-label="${PETS[p.id].n}"></button>`).join('')));
+ if(put('pets',`<button class="add" data-add aria-label="Mở hòm chibi${S.g.free||boss()?', có lượt miễn phí':''}">${svg('chest')}${S.g.free||boss()?'<b>Free</b>':S.coins>=CASES[0].price?'<b>Mở</b>':''}</button><button class="add dexb" data-dex aria-label="Từ điển chibi" title="Từ điển chibi">${svg('book')}</button>`+S.pets.filter(p=>!hid(p.id)).map(p=>`<button data-p="${p.id}" style="${face(p.id)}" aria-label="${PETS[p.id].n}"></button>`).join('')));
  for(const b of $('pets').children){const p=S.pets.find(p=>p.id===b.dataset.p);if(p){b.classList.toggle('sel',sel===p.id);b.classList.toggle('need',Math.min(...p.s)<35);b.classList.toggle('in',p.m==='house');b.classList.toggle('wk',p.m==='resto')}}
  put('tools',TOOLS.map(([k,n])=>`<button data-t="${k}" aria-pressed="${tool===k}" aria-label="${n}">${svg(k==='food'?food:k)}<span>${n}</span></button>`).join(''));
  const plt=tool==='sapling'&&fit(),fm=!!V.plots;$('foods').hidden=tool!=='food'&&!plt;$('foods').classList.toggle('plant',plt);
@@ -573,7 +580,7 @@ function ui(){
  strip();if(house.hall)for(const b of $('rooms').children)b.classList.toggle('vb',!!b.dataset.r&&vet.count(b.dataset.r)>0);if($('dlg').open&&!press)panel();
  {const m=document.querySelector('.mm-mini'),t=(m&&!m.hidden&&m.offsetHeight?m.offsetTop+m.offsetHeight+10:64)+'px',j=$('jmini');if(m?.offsetHeight&&j.style.top!==t)j.style.top=t}
  if(mini){const on={},ripe={garden:S.plots.filter(p=>state(p)==='ripe').length,orchard:S.trees.filter(t=>treeState(t)==='ripe').length};for(const d of drops)on[d.m]=(on[d.m]||0)+d.n;
-  quan.ui();if(!(press&&mini.dlg.open)&&!['market','resto','mall'].includes(S.map))mini.update({cur:S.map,open:S.maps,coins:S.coins,pets:S.pets.filter(p=>p.id!==veil&&p.m!=='resto'&&p.m!=='market'&&p.id!==quan.lost()?.id).map(p=>({id:p.id,m:p.m==='house'?'farm':['market','resto'].includes(p.m)?'city':p.m,u:p.u,v:p.v,need:Math.min(...p.s)<35})),coinsOn:on,ripe})}}
+  quan.ui();if(!(press&&mini.dlg.open)&&!['market','resto','mall'].includes(S.map))mini.update({cur:S.map,open:S.maps,coins:S.coins,pets:S.pets.filter(p=>!hid(p.id)&&p.m!=='resto'&&p.m!=='market'&&p.id!==quan.lost()?.id).map(p=>({id:p.id,m:p.m==='house'?'farm':['market','resto'].includes(p.m)?'city':p.m,u:p.u,v:p.v,need:Math.min(...p.s)<35})),coinsOn:on,ripe})}}
 let mini=null;
 
 /* ---------- Thu gọn thanh dưới ---------- */
@@ -614,11 +621,11 @@ function panel(force){
  if(view==='start'){$('dt').textContent='Chào mừng đến nông trại';h=`<div class="hello">${svg('chest')}<p>${S.lai?'Game vừa có bản lớn, mọi nông trại bắt đầu lại từ đầu.<br>':''}<strong>Tặng bạn một hòm miễn phí.</strong><br>Mở ra để gặp bé chibi đầu tiên. ${S.hd<0?'Sau đó chăm bé và trồng cà rốt kiếm xu để mở thêm hòm.':'Xong hòm sẽ có hướng dẫn từng bước, khoảng 2 phút.'}</p><button class="buy big" data-open>Mở hòm miễn phí</button><button class="buy alt" data-hdskip>${S.hd<0?'Bật lại hướng dẫn':'Bỏ qua hướng dẫn'}</button></div>`}
  if(view==='chest'){const b=CASES.find(c=>c.id===S.g.box)||CASES[0],left=PITY-(S.g.pity[b.id]||0),pct=w=>(w/10).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';$('dt').textContent=`Mở hòm chibi, bạn có ${S.coins} xu`;
   h=`<div class="case-picker">${CASES.map(c=>`<button class="case-tile theme-${c.theme}" data-c="${c.id}" aria-pressed="${c===b}"><span class="mini theme-${c.theme}">${svg('chest')}</span><strong>${c.n}</strong><span>${c.price} xu</span><small>${c.note}</small></button>`).join('')}</div>
-  <div class="acts"><button class="buy big" data-open ${isFree(b)||S.coins>=b.price?'':'disabled'}>${isFree(b)?'Mở miễn phí':svg('coin')+b.price+' Mở hòm'}</button><button class="buy alt" data-v="bag">Bộ sưu tập</button></div>
+  <div class="acts mo"><button class="buy big" data-open ${isFree(b)||S.coins>=b.price?'':'disabled'}>${isFree(b)?'Mở miễn phí':'<b>Mở 1 hòm</b>'+svg('coin')+b.price}</button>${[5,10].map(n=>`<button class="buy big lot" data-open="${n}" ${boss()||S.coins>=b.price*n?'':'disabled'}><b>Mở ${n} hòm</b>${boss()?'miễn phí':svg('coin')+b.price*n}</button>`).join('')}<button class="buy alt" data-v="bag">Bộ sưu tập</button></div>
   <p>${b.luck?'Hòm này không có bảo đảm, hoàn toàn nhờ may mắn.':left<=1?'Hòm tới chắc chắn ra Sử thi trở lên.':`Chậm nhất ${left} hòm nữa sẽ ra Sử thi trở lên.`} Sân đang có ${S.pets.length}/${room()} bé.</p>
   <h3>Trong hòm có gì</h3>${RARITIES.filter(r=>b.w[r==='chibi'?'secret':r]>0).map(r=>{const w=r==='chibi'?b.w.secret*b.chance:r==='secret'?b.w.secret*(1-b.chance):b.w[r];return`<div class="odds rarity-${r}"><p><span class="rarity-dot"></span><strong>${RNAME[r]}</strong> ${pct(w)}</p><div>${byR(PETS,r).map(i=>S.g.ever.includes(i)||RARITIES.indexOf(r)<5?`<span class="fc" style="${face(i)}" title="${S.g.ever.includes(i)?PETS[i].n:'Chưa có'}"></span>`:'<span class="fc q">?</span>').join('')}</div></div>`}).join('')}<p>${b.w.secret?'Ô ??? trong dải quay sẽ mở vòng quay thứ hai, nơi có thẻ Bí ẩn và Độc nhất.':'Thẻ Bí ẩn và Độc nhất chỉ có trong Hòm Hoàng kim.'}</p>`}
  if(view==='bag'){const n=S.g.ever.length,all=Object.keys(PETS).length;$('dt').textContent=`Bộ sưu tập ${n}/${all}`;
-  h=`<div class="acts"><button class="buy big" data-v="chest">Mở hòm</button></div><p>Sân đang có ${S.pets.length}/${room()} bé. Bản trùng bán lấy xu, hoặc gom ${TRADE} bản cùng độ hiếm để đổi một bé hiếm hơn.</p>`+RARITIES.map(r=>{const pl=TRADABLE.includes(r)&&tradePlan(PETS,S.g.dup,r);return`<h3 class="rarity-${r}"><span class="rarity-dot"></span>${RNAME[r]}${TRADABLE.includes(r)?`<button class="buy alt" data-trade="${r}" ${pl?'':'disabled'}>Đổi ${TRADE} lấy 1 ${RNAME[nextOf(r)]}</button>`:''}</h3>`+byR(PETS,r).map(i=>{const p=PETS[i],d=S.g.dup[i]||0,on=S.pets.some(q=>q.id===i),rs=S.g.rest.some(q=>q.id===i);
+  h=`<div class="acts"><button class="buy big" data-v="chest">Mở hòm</button></div><p>Sân đang có ${S.pets.length}/${room()} bé. ${S.g.giu?`Bản trùng đang được giữ lại, gom ${TRADE} bản cùng độ hiếm để đổi một bé hiếm hơn.`:'Bản trùng được tự bán lấy xu ngay khi mở hòm.'}</p><div class="q-au"><p><strong>Tự bán bản trùng: ${S.g.giu?'tắt':'bật'}</strong><br>${S.g.giu?'Bật lên để khỏi phải bán tay.':`Tắt đi nếu muốn gom ${TRADE} bản trùng đổi bé hiếm hơn.`}</p><button class="buy alt" data-giu>${S.g.giu?'Bật':'Tắt'}</button></div>${(k=>k?`<div class="acts"><button class="buy" data-banhet>Bán hết ${k} bản trùng đang giữ ${svg('coin')}${Object.entries(S.g.dup).reduce((a,[i,n])=>a+n*SELL[PETS[i].r],0)}</button></div>`:'')(Object.values(S.g.dup).reduce((a,b)=>a+b,0))}`+RARITIES.map(r=>{const pl=TRADABLE.includes(r)&&tradePlan(PETS,S.g.dup,r);return`<h3 class="rarity-${r}"><span class="rarity-dot"></span>${RNAME[r]}${TRADABLE.includes(r)?`<button class="buy alt" data-trade="${r}" ${pl?'':'disabled'}>Đổi ${TRADE} lấy 1 ${RNAME[nextOf(r)]}</button>`:''}</h3>`+byR(PETS,r).map(i=>{const p=PETS[i],d=S.g.dup[i]||0,on=S.pets.some(q=>q.id===i),rs=S.g.rest.some(q=>q.id===i);
    if(!S.g.ever.includes(i))return`<div class="row off"><div class="pic">?</div><p><strong>???</strong><br>Chưa có</p><span></span></div>`;
    return`<div class="row"><div class="pic face" style="${face(i)}"></div><p><strong>${p.n}</strong><br>${on?'Đang ở ngoài sân':'Đang nghỉ trong chuồng'}${d?`, dư ${d} bản`:''}</p><div class="two">${d?`<button class="buy" data-sell="${i}" aria-label="Bán một bản ${p.n}">Bán ${svg('coin')}${SELL[r]}</button>`:''}${on?`<button class="buy alt" data-rest="${i}" ${S.pets.length<2?'disabled':''}>Vào chuồng</button>`:rs?`<button class="buy alt" data-out="${i}" ${S.pets.length<room()?'':'disabled'}>${S.pets.length<room()?'Ra sân':'Hết chỗ'}</button>`:''}</div></div>`}).join('')}).join('')}
  if(view==='quest'){$('dt').textContent='Việc hôm nay';h=S.q.map(q=>{const[n,m,c]=QUEST[q.k],v=Math.min(q.n,m);return row(q.d?'heart':'list',n,`${v}/${m}<span class="prog" style="display:block"><b style="width:${v/m*100}%"></b></span>`,`<button class="buy" disabled>${q.d?'Đã nhận':svg('coin')+c}</button>`)}).join('')+'<p>Xong việc nào nhận xu việc đó. Danh sách đổi khi sang ngày mới.</p>'}
@@ -629,18 +636,26 @@ function panel(force){
 addEventListener('pointerdown',e=>{press=!!e.target.closest?.('dialog')},true);for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>{press=false},true);
 function open(v){view=v;armed=false;panels.open();memo.db='';panel(true);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 $('dlg').addEventListener('close',()=>{dex.stop();save()});$('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
-function openBox(){// veil: bé vừa trúng, giấu khỏi sân và thanh dưới tới khi thẻ lộ mặt
-const box=CASES.find(c=>c.id===S.g.box)||CASES[0];let where;$('dlg').close();
+function openBox(n=1){if(n>1)return openLot(n);// veil: bé vừa trúng, giấu khỏi sân và thanh dưới tới khi thẻ lộ mặt
+const box=CASES.find(c=>c.id===S.g.box)||CASES[0];let where,ban=0;$('dlg').close();
  openOverlay({pets:PETS,box,sound:!S.mute,
-  roll(){if(isFree(box))S.g.free--;else if(S.coins>=box.price)S.coins-=box.price;else return null;const r=openCase(box,PETS,S.g);where=receive(r.id);if(where==='farm')veil=r.id;quest('open');save(true);ui();return r},
-  note(r){veil=null;ui();setTimeout(()=>voice(r.id,'hi',true),450);return where==='farm'?'Bé mới, đang chạy ra sân.':where==='rest'?'Bé mới. Sân hết chỗ nên bé nghỉ trong chuồng.':`Bạn đã có bé này. Bản trùng bán được ${SELL[r.rarity]} xu.`},
+  roll(){if(boss());else if(isFree(box))S.g.free--;else if(S.coins>=box.price)S.coins-=box.price;else return null;const r=openCase(box,PETS,S.g);where=receive(r.id);ban=where==='dup'?banTrung(r.id):0;if(where==='farm')veil=r.id;quest('open');save(true);ui();return r},
+  note(r){veil=null;ui();setTimeout(()=>voice(r.id,'hi',true),450);return where==='farm'?'Bé mới, đang chạy ra sân.':where==='rest'?'Bé mới. Sân hết chỗ nên bé nghỉ trong chuồng.':ban?`Bạn đã có bé này, đã tự bán, nhận ${ban} xu.`:`Bạn đã có bé này. Bản trùng được giữ lại trong Bộ sưu tập.`},
   price:()=>isFree(box)?'Mở miễn phí':S.coins>=box.price?`Mở tiếp, ${box.price} xu`:null,
   short:()=>`Còn thiếu ${box.price-S.coins} xu`,onClose(){veil=null;save();ui();if(S.g.opened===1&&S.hd<0){tip(HOWTO);setTimeout(()=>tip('Chăm bé vui khoẻ để bé rơi xu, trồng cà rốt để bán'),3600)}}})}
+/** Mở n hòm cùng loại một lúc, trả bằng xu. Lượt miễn phí không dùng ở đây. */
+function openLot(n){const box=CASES.find(c=>c.id===S.g.box)||CASES[0],cost=boss()?0:box.price*n;if(S.coins<cost)return;$('dlg').close();
+ openMany({pets:PETS,box,n,sound:!S.mute,
+  roll(){if(S.coins<cost)return null;S.coins-=cost;veil=[];const L=Array.from({length:n},()=>{const r=openCase(box,PETS,S.g),w=receive(r.id);if(w==='farm')veil.push(r.id);quest('open');return{id:r.id,rarity:r.rarity,moi:w!=='dup',ban:w==='dup'?banTrung(r.id):0,reel2:r.reel2,win2:r.win2}});save(true);ui();return L},
+  onOpen(){veil=null;ui()},sell(L){let g=0;for(const i of L)if(S.g.dup[i]>0){S.g.dup[i]--;g+=SELL[PETS[i].r]}S.coins+=g;SFX.coin();save(true);ui();return g},
+  price:()=>S.coins>=cost?`Mở tiếp ${n} hòm, ${cost?cost+' xu':'miễn phí'}`:null,short:()=>`Còn thiếu ${cost-S.coins} xu`,onClose(){veil=null;save();ui()}})}
 $('db').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
- if(!('v'in D)&&(son.click(D)||tttm.click(D)||panels.click(D)))return;if(D.v){view=D.v;panels.open();panel(true);$('dlg').scrollTop=0;return}if(D.c){S.g.box=D.c;return panel()}if('open'in D)return openBox();
+ if(!('v'in D)&&(son.click(D)||tttm.click(D)||panels.click(D)))return;if(D.v){view=D.v;panels.open();panel(true);$('dlg').scrollTop=0;return}if(D.c){S.g.box=D.c;return panel()}if('open'in D)return openBox(+D.open||1);
  if(D.sc){const got=(D.sc==='*'?Object.keys(S.store).filter(k=>ALL[k]):[D.sc]).reduce((a,k)=>a+sell(k,D.n?1:1e9),0);if(!got)return;SFX.coin();save();ui();return tip(`Bán được ${got} xu`)}
+ if('giu'in D){S.g.giu=!S.g.giu;save();return ui()}
+ if('banhet'in D){let g=0;for(const[i,n]of Object.entries(S.g.dup)){g+=n*SELL[PETS[i].r];S.g.dup[i]=0}if(!g)return;S.coins+=g;SFX.coin();save();ui();return tip(`Bán hết bản trùng, nhận ${g} xu`)}
  if(D.sell){const i=D.sell;if(!(S.g.dup[i]>0))return;S.g.dup[i]--;S.coins+=SELL[PETS[i].r];SFX.coin();save();return ui()}
- if(D.trade){const r=D.trade,pl=tradePlan(PETS,S.g.dup,r);if(!pl)return;pl.forEach(i=>S.g.dup[i]--);const id=randomOf(PETS,nextOf(r));receive(id);SFX.up();$('dlg').close();tip(`Đổi được ${PETS[id].n}, độ hiếm ${RNAME[nextOf(r)]}`);save();return ui()}
+ if(D.trade){const r=D.trade,pl=tradePlan(PETS,S.g.dup,r);if(!pl)return;pl.forEach(i=>S.g.dup[i]--);const id=randomOf(PETS,nextOf(r));const x=receive(id)==='dup'?banTrung(id):0;SFX.up();$('dlg').close();tip(`Đổi được ${PETS[id].n}, độ hiếm ${RNAME[nextOf(r)]}${x?`. Bé này bị trùng nên đã tự bán, nhận ${x} xu`:''}`);save();return ui()}
  if(D.rest){if(S.pets.length<2)return;const i=S.pets.findIndex(p=>p.id===D.rest);if(i<0)return;if(S.pets[i].m==='resto'||quan.lost()?.id===D.rest)return tip('Bé đang trong ca làm ở quán, xong ca rồi hãy cho nghỉ');S.g.rest.push(...S.pets.splice(i,1));const p=pets.find(p=>p.id===D.rest);pets=pets.filter(q=>q!==p);if(ball?.by===p)ball=null;if(sel===D.rest)sel=null;save();return ui()}
  if(D.out){if(S.pets.length>=room())return;const i=S.g.rest.findIndex(p=>p.id===D.out);if(i<0)return;enter(S.g.rest.splice(i,1)[0]);save();return ui()}
  if('hdskip'in D){S.hd=S.hd<0?0:-1;save();return panel(true)}if('hd'in D){if(!S.pets.length)return hello();$('dlg').close();return guide.start()}
@@ -663,6 +678,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)}
 /** Lời chào kèm hòm miễn phí khi sân chưa có bé nào. */
 function hello(){open('start');$('db').querySelector('[data-open]').focus()}
 async function boot(){
+ if(acts.id==='admin'){for(const id in PETS)if(!S.g.ever.includes(id)){S.g.ever.push(id);S.pets.unshift(newPet(id,.5,.5,[80,85,80,90]))}while(S.pets.length>room())S.g.rest.push(S.pets.pop());fixRooms(S)} // admin luôn có bé mới, quá chỗ thì bé cũ vào chuồng nghỉ
  layout();pets=S.pets.map(mk);let n=0;const b=document.querySelector('#load .prog b'),all=pets.map(p=>load(p.id).ok.then(()=>b.style.width=++n/pets.length*100+'%'));
  await Promise.all(all);layout();camHome();juke.recall();mini=createMinimap({root:$('stage'),maps:MAPS,pets:PETS,onGo:id=>{mini.close();goMap(id)},onBuy:buyMap,more:[['Nhà hàng','pot',()=>{mini.close();quan.enter()}],['Đi chợ','basket',()=>{mini.close();open('trip')}],['TTTM','bag',()=>{mini.close();if(!market.on)tttm.enter()}]].map(([n,k,f])=>[svg(k)+n,f])});sel=null;ready=true;last=performance.now();$('load').hidden=true;ui();
  if(!S.pets.length)hello();else if(!S.tip&&S.hd<0){S.tip=1;tip(HOWTO)}
@@ -670,10 +686,10 @@ async function boot(){
 const hot=window.claude?.hot;
 /** Bản lưu đầy đủ để thử tính năng, chỉ bật trên artifact. */
 function adminSave(){const d=fresh();d.hd=-1;d.coins=99999;d.pen=LEVELS.length-1;d.solo=6;d.tip=1;d.maps=MAPS.map(m=>m.id);d.t=6.2*60;
- d.pets=Object.keys(PETS).map(id=>Object.assign(newPet(id,rnd(.2,.8),rnd(.2,.9),[80,85,80,90]),{xp:12*81}));d.g.ever=Object.keys(PETS);d.g.opened=1;
+ d.pets=Object.keys(PETS).reverse().map(id=>Object.assign(newPet(id,rnd(.2,.8),rnd(.2,.9),[80,85,80,90]),{xp:12*81}));d.g.ever=Object.keys(PETS);d.g.opened=1;
  for(const k in FOOD)d.food[k]=DISH[k]?.hid?0:20;d.store={};for(const k of[...Object.keys(ALL),...Object.keys(INGR)])if(k!=='carrot')d.store[k]=30;d.seeds={};for(const k in ALL)if(k!=='carrot')d.seeds[k]=10;
  for(const k in UP)d.up[k]=1;d.furn={};for(const k in FURN)d.furn[k]=FURN[k].mall?0:2;d.styles={w:WALLS.map((_,i)=>i),f:FLOORS.map((_,i)=>i)};return d}
-acts=createAccounts({admin:window.claude?.use||localStorage.getItem('nong-trai-admin')==='1'?adminSave:null,faces:Object.keys(PETS).map(id=>({id,n:PETS[id].n,rare:RARITIES.indexOf(PETS[id].r)>=RARITIES.indexOf('secret')})),valid,fresh,play,flush:()=>save(),help:()=>open('help'),
+acts=createAccounts({admin:coAdmin?adminSave:null,faces:Object.keys(PETS).map(id=>({id,n:PETS[id].n,rare:RARITIES.indexOf(PETS[id].r)>=RARITIES.indexOf('secret')})),valid,fresh,play,flush:()=>save(),help:()=>open('help'),
  sum:d=>`Ngày ${d.day}, ${d.coins} xu, ${d.pets.length+(d.g?.rest?.length||0)} bé`,close(){if($('dlg').open)$('dlg').close();mini?.close()}});
 hot?.snapshot?.(()=>!dead&&acts.id&&S?{id:acts.id,s:S,at:Date.now()}:{});
 const start=h=>acts.start(h);

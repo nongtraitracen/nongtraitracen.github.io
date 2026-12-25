@@ -10,8 +10,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,motionOn()?ms:0));
 export function cardEl(id,p,{size='md',mystery=false,locked=false}={}){
  if(mystery)return h('div',{class:`tcard tcard-${size} rarity-secret mystery`,'aria-label':'Chưa biết'},h('div',{class:'tcard-art'},'???'),h('div',{class:'tcard-name'},'???'));
  return h('div',{class:`tcard tcard-${size} rarity-${p.r}${locked?' locked':''}`},h('div',{class:'tcard-art'},h('img',{class:'tcard-img',src:`pets/${id}-card.webp`,alt:''})),h('div',{class:'tcard-name'+(p.n.length>14?' long':'')},p.n),size==='sm'?null:h('div',{class:'tcard-sub'},RNAME[p.r]))}
-function reelEl(items){const strip=h('div',{class:'reel-strip'},items);return{strip,windowEl:h('div',{class:'reel-window','aria-hidden':'true'},strip,h('div',{class:'reel-marker'}))}}
-function spin(win,strip,index,duration){
+export function reelEl(items){const strip=h('div',{class:'reel-strip'},items);return{strip,windowEl:h('div',{class:'reel-window','aria-hidden':'true'},strip,h('div',{class:'reel-marker'}))}}
+export function spin(win,strip,index,duration){
  const[a,b]=strip.children,step=b.offsetLeft-a.offsetLeft,final=-(index*step+a.offsetWidth/2-win.clientWidth/2)+(Math.random()-.5)*step*.6;
  return new Promise(done=>{if(!motionOn()){strip.style.transform=`translateX(${final}px)`;return done()}
   const mid=win.clientWidth/2-a.offsetLeft;let last=Math.floor(mid/step);

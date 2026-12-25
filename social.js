@@ -11,7 +11,7 @@ export function createSocial(G){
  const add=(a,b,n)=>{const h=hearts(a,b);G.S.fr[keyOf(a,b)]=pts(a,b)+n;if(hearts(a,b)>h)G.tip(`${G.name(a)} và ${G.name(b)} thân nhau hơn rồi`)};
  /** Bạn thân nhất của một bé trong đàn: {id,h,t} hoặc null. */
  const best=id=>G.pets.filter(p=>p.id!==id).map(p=>({id:p.id,v:pts(id,p.id),h:hearts(id,p.id),t:BONDS[keyOf(id,p.id)]?.t})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v)[0]||null;
- const free=p=>p.st==='idle'&&!p.sk&&!p.job&&!p.ask&&!p.outing&&!p.s.c&&!['market','resto'].includes(p.s.m)&&p.id!==G.veil;
+ const free=p=>p.st==='idle'&&!p.sk&&!p.job&&!p.ask&&!p.outing&&!p.s.c&&!['market','resto'].includes(p.s.m)&&!G.hid(p.id);
  const place=p=>p.s.m+'/'+(p.s.m==='house'?p.s.r:'');
  function start(){const L=G.pets.filter(free),C=[];
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(place(L[i])===place(L[j]))C.push([L[i],L[j],1+hearts(L[i].id,L[j].id)*.6+(BONDS[keyOf(L[i].id,L[j].id)]?3:0)]);
