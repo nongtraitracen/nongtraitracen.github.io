@@ -1,40 +1,40 @@
-import{createGon,PHONE}from'./gon.js?v=1225180104';
-import {CASES,RARITIES,RNAME,SELL,PITY,TRADE,TRADABLE,byR,openCase,tradePlan,nextOf,randomOf} from './gacha/cases.js?v=1225180104';
-import {cardEl,openOverlay} from './gacha/open.js?v=1225180104';
-import {openMany} from './gacha/nhieu.js?v=1225180104';
-import {MAPS as BASE,nhaMini} from './maps.js?v=1225180104';
-import {CROPS,TREES,ALL,CICON,plant,water,tickPlot,harvest,plantTree,waterTree,tickTree,pick as pickTree,dig,state,treeState,drawCrop,drawTree} from './crops.js?v=1225180104';
-import {LIFE,wander,choose,EFFECT} from './life.js?v=1225180104';
-import {createMinimap} from './minimap.js?v=1225180104';
-import {createAccounts,RS} from './account.js?v=1225180104';
-import {VOICE} from './voice.js?v=1225180104';
-import {createHouse,NAM} from './house.js?v=1225180104';
-import {createJuke,fixJuke} from './juke.js?v=1225180104';
-import {garden as gardenMap,market as marketMap} from './places.js?v=1225180104';
-import {FOOD,RAW,DISH,INGR,DFAV,FICON,canCook} from './cook.js?v=1225180104';
-import {createNau,fixNau} from './nau.js?v=1225180104';
-import {createPho} from './pho-chung.js?v=1225180104';
-import {createDua,fixDua} from './dua.js?v=1225180104';
-import {createChores} from './chores.js?v=1225180104';
-import {createMarket} from './market.js?v=1225180104';
-import {city as cityMap} from './pho.js?v=1225180104';
-import {quan as quanMap} from './quan-map.js?v=1225180104';
-import {createVet,fixVet} from './vet.js?v=1225180104';
-import {createSon,fixSon,nhaArt,nhaVien,quanC} from './son.js?v=1225180104';
-import {createTttm,fixTttm,mall as mallMap} from './tttm.js?v=1225180104';
-import {createQuan,fixQuan} from './quan.js?v=1225180104';
-import {lv,quanStar,tablesOf,potsOf,sizeOf,floorsOf,known} from './quan-them.js?v=1225180104';
-import {farmOf} from './noi-tai.js?v=1225180104';
-import {FACES,FEEL,feelOf,feelTick,cheer,annoy} from './cam-xuc.js?v=1225180104';
-import {createDex} from './tu-dien.js?v=1225180104';
-import {createSocial} from './social.js?v=1225180104';
-import {createPanels} from './panels.js?v=1225180104';
-import {createKho,fixKho} from './kho-bau.js?v=1225180104';
-import './cuon.js?v=1225180104';
-import {createHuongDan,GUIDE} from './huong-dan.js?v=1225180104';
-import {vaoKhung,duocKhung} from './khung.js?v=1225180104';
-import {LEVELS,SOLO,DU,soloOk,DOES,fixRooms,openRooms,nameOf,bedCount,mates,describe,bedSpot,createDecor} from './rooms.js?v=1225180104';
-import {FURN,WALLS,FLOORS} from './furniture.js?v=1225180104';
+import{createGon,PHONE}from'./gon.js?v=1225181537';
+import {CASES,RARITIES,RNAME,SELL,PITY,TRADE,TRADABLE,byR,openCase,tradePlan,nextOf,randomOf} from './gacha/cases.js?v=1225181537';
+import {cardEl,openOverlay} from './gacha/open.js?v=1225181537';
+import {openMany} from './gacha/nhieu.js?v=1225181537';
+import {MAPS as BASE,nhaMini} from './maps.js?v=1225181537';
+import {CROPS,TREES,ALL,CICON,plant,water,tickPlot,harvest,plantTree,waterTree,tickTree,pick as pickTree,dig,state,treeState,drawCrop,drawTree} from './crops.js?v=1225181537';
+import {LIFE,wander,choose,EFFECT} from './life.js?v=1225181537';
+import {createMinimap} from './minimap.js?v=1225181537';
+import {createAccounts,RS} from './account.js?v=1225181537';
+import {VOICE} from './voice.js?v=1225181537';
+import {createHouse,NAM} from './house.js?v=1225181537';
+import {createJuke,fixJuke} from './juke.js?v=1225181537';
+import {garden as gardenMap,market as marketMap} from './places.js?v=1225181537';
+import {FOOD,RAW,DISH,INGR,DFAV,FICON,canCook} from './cook.js?v=1225181537';
+import {createNau,fixNau} from './nau.js?v=1225181537';
+import {createPho} from './pho-chung.js?v=1225181537';
+import {createDua,fixDua} from './dua.js?v=1225181537';
+import {createChores} from './chores.js?v=1225181537';
+import {createMarket} from './market.js?v=1225181537';
+import {city as cityMap} from './pho.js?v=1225181537';
+import {quan as quanMap} from './quan-map.js?v=1225181537';
+import {createVet,fixVet} from './vet.js?v=1225181537';
+import {createSon,fixSon,nhaArt,nhaVien,quanC} from './son.js?v=1225181537';
+import {createTttm,fixTttm,mall as mallMap} from './tttm.js?v=1225181537';
+import {createQuan,fixQuan} from './quan.js?v=1225181537';
+import {lv,quanStar,tablesOf,potsOf,sizeOf,floorsOf,known} from './quan-them.js?v=1225181537';
+import {farmOf} from './noi-tai.js?v=1225181537';
+import {FACES,FEEL,feelOf,feelTick,cheer,annoy} from './cam-xuc.js?v=1225181537';
+import {createDex} from './tu-dien.js?v=1225181537';
+import {createSocial} from './social.js?v=1225181537';
+import {createPanels} from './panels.js?v=1225181537';
+import {createKho,fixKho} from './kho-bau.js?v=1225181537';
+import './cuon.js?v=1225181537';
+import {createHuongDan,GUIDE} from './huong-dan.js?v=1225181537';
+import {vaoKhung,duocKhung} from './khung.js?v=1225181537';
+import {LEVELS,SOLO,DU,soloOk,DOES,fixRooms,openRooms,nameOf,bedCount,mates,describe,bedSpot,createDecor} from './rooms.js?v=1225181537';
+import {FURN,WALLS,FLOORS} from './furniture.js?v=1225181537';
 {
 const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),pick=a=>a[R()*a.length|0];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -544,6 +544,8 @@ function stroke(p,x,y){const n=performance.now();if(!p||p.st==='sleep'||p.st==='
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
  if(!ready||trip&&trip.t<HOP+.15)return;const[sx,y]=pos(e),x=house.on?sx:sx+CX;goal=null;glide=0;if(kho.xuong(e,sx,x,y))return;
+ // chơi chung bằng chuột (nút nào cũng được): bấm xuống là đi ngay, giữ thì đi theo con trỏ
+ if(phoc.on&&e.pointerType==='mouse'&&y>HZ+96&&!(V.gate&&Math.abs(x-V.gate.x)<V.gate.w/2&&y<V.gate.y+6&&y>V.gate.y-V.gate.h)){const d=drops.find(d=>d.m===S.map&&Math.hypot(d.x-x,d.y-y)<26);if(d)take(d);if(!phoc.trung(x,y)){phoc.di(x,y);dat={id:e.pointerId,sx,y,n:e.buttons};try{cv.setPointerCapture(e.pointerId)}catch{}}return}
  if(S.map==='resto'&&!house.on&&quan.arranging&&quan.grab(x,y)){mvT=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch{}return}
  {const o=house.on?house.stainAt(sx,y):S.map==='resto'?quan.messAt(x,y):null;if(o){wipe={o,in:house.on,id:e.pointerId,sx,x,y,t:0,cx:CX};o.p=o.p||0;try{cv.setPointerCapture(e.pointerId)}catch{}return}}{const w=!house.editing&&wishAt(x,y);if(w)return giveWish(w)}if(house.on){house.move(x,y);if(house.editing)try{cv.setPointerCapture(e.pointerId)}catch{}return house.down(x,y)}try{cv.setPointerCapture(e.pointerId)}catch{}
  const d=drops.find(d=>d.m===S.map&&Math.hypot(d.x-x,d.y-y)<26);if(d)take(d);if(S.map==='resto'&&!house.on){if(!d){if(wide())pan={id:e.pointerId,sx,x,y,cx:CX,on:false,fn:()=>quan.hit(x,y),px:sx,pt:performance.now(),v:0};else quan.hit(x,y)}return}
@@ -570,7 +572,10 @@ function tap(x,y){
  if(tool!=='hand')tip({soap:'Giữ và chà lên người bé để tắm',food:'Chạm vào bé để cho ăn',sapling:'Chạm vào ô đất trống để trồng'}[tool]);else select(null)}
 /** Bé đang được nhấc đi theo ngón tay. */
 function carry(g){const x=g.sx+CX,y=g.sy,p=g.p;g.home=S.map==='farm'&&house.over(g.sx,y);house.hover(g.home);const q=yard(),fy=clamp(y+66,HZ+34,H-10);setXY(p.s,x,fy);p.z=Math.max(6,p.y-(y+66)+6)}
+let dat=null; // đang giữ chuột dắt bé trong phố chung
+const thaDat=e=>{if(dat?.id===e.pointerId)dat=null};cv.addEventListener('pointerup',thaDat);cv.addEventListener('pointercancel',thaDat);
 cv.addEventListener('pointermove',e=>{
+ if(dat){if(e.pointerId!==dat.id||!e.buttons){dat=null}else{const[sx,y]=pos(e);if(Math.hypot(sx-dat.sx,y-dat.y)>12){dat.sx=sx;dat.y=y;phoc.di(sx+CX,y,true)}return}}
  if(kho.dang){const[sx,y]=pos(e);if(kho.keo(e,sx,y))return}const[sx,y]=pos(e);if(gat){if(e.pointerId===gat.id)gatMove(sx,y);return}if(mvT!==null){if(e.pointerId===mvT){if(wide()){if(sx<36)camX(CX-7);else if(sx>VW-36)camX(CX+7)}quan.drag(sx+CX,y)}return}
  if(wipe){if(e.pointerId!==wipe.id)return;const d=Math.hypot(sx-wipe.sx,y-wipe.y);if(d>58){const g=wipe;wipe=null;if(!g.in&&wide())pan={id:g.id,sx,x:g.x,y,cx:CX,on:true,done:true,px:sx,pt:performance.now(),v:0}}return}if(house.on){cv.style.cursor=house.move(sx,y)?'pointer':'default';return}
  if(pan){if(e.pointerId!==pan.id)return;const n=performance.now(),dx=sx-pan.sx;if(!pan.on&&Math.hypot(dx,y-pan.y)>10){pan.on=true;pan.sx=sx;pan.px=sx;pan.pt=n;return}
@@ -748,7 +753,7 @@ $('db').addEventListener('change',e=>panels.change(e.target.dataset,e.target.val
 // Nút xoay ngang, dọc: chỉ trên điện thoại. Artifact dùng khung.js; trang web dùng xoay.html, trang đó chứa game trong một khung rồi xoay khung đó
 {const b=$('turnB'),up=(()=>{try{return parent!==window&&parent.xoayMan||null}catch{return null}})(),lie=()=>innerWidth>innerHeight,label=()=>{if(!b)return;const n=lie()?'dọc':'ngang';b.classList.toggle('lie',lie());b.setAttribute('aria-label','Xoay màn hình '+n);b.title='Xoay '+n};
  if(b&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600)&&(up||(window.claude?duocKhung():parent===window))){b.hidden=false;label();addEventListener('resize',label);
-  b.onclick=()=>{const m=lie()?'doc':'ngang';SFX.coin();if(up)return up(m);save(true);if(window.claude){dead=true;clearTimeout(tt);try{speak.src?.stop()}catch{}juke.halt();acts.stop();return vaoKhung(m)}try{localStorage.setItem('thu-nong-trai-xoay',m)}catch{return}location.replace('xoay.html?v=1225180104'+'?t='+Date.now())}}}
+  b.onclick=()=>{const m=lie()?'doc':'ngang';SFX.coin();if(up)return up(m);save(true);if(window.claude){dead=true;clearTimeout(tt);try{speak.src?.stop()}catch{}juke.halt();acts.stop();return vaoKhung(m)}try{localStorage.setItem('thu-nong-trai-xoay',m)}catch{return}location.replace('xoay.html?v=1225181537'+'?t='+Date.now())}}}
 $('gift').onclick=()=>{S.g.box='starter';openBox()};$('shopB').onclick=()=>open('shop');$('questB').onclick=()=>open('quest');$('helpB').onclick=()=>open('help');$('muteB').onclick=()=>{S.mute=!S.mute;if(S.mute)try{speak.src?.stop()}catch{}ui();save()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});addEventListener('pagehide',()=>save(true));
 

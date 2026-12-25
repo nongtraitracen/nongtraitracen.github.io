@@ -1,7 +1,7 @@
 // CHỢ: mở cả ngày. Chỉ bạn đi được, dẫn theo tối đa 3 bé. Hàng đổi mỗi ngày.
-import {CROPS,TREES,ALL} from './crops.js?v=1225180104';
-import {INGR,DISH,FOOD,DFAV} from './cook.js?v=1225180104';
-import {FURN} from './furniture.js?v=1225180104';
+import {CROPS,TREES,ALL} from './crops.js?v=1225181537';
+import {INGR,DISH,FOOD,DFAV} from './cook.js?v=1225181537';
+import {FURN} from './furniture.js?v=1225181537';
 export const OPEN=0,CLOSE=24,MAXGO=3; // giờ mở chợ trong game: cả ngày
 const HELLO=['Đông vui ghê!','Mùi gì thơm quá!','Mình xách giỏ cho!','Đi chợ thích thật!','Nhìn kìa, nhiều đồ quá!'];
 const seeded=n=>{let s=(n*48271+11)%2147483647||7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<4;i++)r();return r};

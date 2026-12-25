@@ -1,11 +1,11 @@
 // ĐƯỜNG MẠNG cho phố chung, dùng Firebase Realtime Database (gói miễn phí). Luật bảo mật: nguon/database.rules.json
 // pho/<mã>/tt {chu, luc} | pho/<mã>/ng/<uid> {n tên, p bé, x, y (0..1), ev 'kiểu:giá trị:số'} | qua/<uid>/<id> {tu, n, k}
 // Thử trên máy không cần Firebase: đặt localStorage pho-gia = 1, các thẻ cùng trình duyệt sẽ thấy nhau.
-import {preload,current,signIn,ungdung} from './cloud.js?v=1225180104';
+import {preload,current,signIn,ungdung} from './cloud.js?v=1225181537';
 const URL_='https://nongtraitracen-default-rtdb.asia-southeast1.firebasedatabase.app',LIB='https://www.gstatic.com/firebasejs/12.8.0/firebase-database.js';
 const may=location.hostname==='localhost',gia=may&&(()=>{try{return localStorage.getItem('pho-gia')==='1'}catch{return false}})();
-/** Đang chạy thử nên trên web chỉ mở ở trang thu/. Xong thì bỏ điều kiện thu/. */
-export const coMang=!window.claude&&(may||location.hostname==='nongtraitracen.github.io'&&location.pathname.startsWith('/thu/'));
+/** Có trên web và trên máy; artifact chặn mạng ngoài nên không có. */
+export const coMang=!window.claude&&(may||location.hostname==='nongtraitracen.github.io');
 const loi=(m,k)=>Object.assign(Error(m),{k});
 let db=null,D=null;
 async function noi(){if(D)return;await preload();const m=await import(LIB);db=m.getDatabase(ungdung(),URL_);D=m}

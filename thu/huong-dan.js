@@ -1,6 +1,6 @@
 // HƯỚNG DẪN TỪNG BƯỚC cho tài khoản mới, bỏ qua được bất cứ lúc nào. S.hd: số bước đang làm, -1 là đã xong hoặc đã bỏ qua.
 // Mỗi bước: t tiêu đề, s lời dẫn (chuỗi hoặc hàm), map khu phải đứng (''= ở đâu cũng được), at() chỗ cần chạm {x,y,r} theo toạ độ map hoặc {el}, ev việc báo qua note() là xong, ok() điều kiện xong, info chỉ đọc rồi bấm Tiếp, vao khu cần ghé: vào rồi ra lại là xong bước, trong() lời dẫn và chỗ chỉ khi đang ở trong khu đó.
-import {coMang} from './mang.js?v=1225180104';
+import {coMang} from './mang.js?v=1225181537';
 export const THUONG=50;
 export function createHuongDan(H){
  const S=()=>H.S,first=()=>H.pets.find(p=>p.s.m===S().map&&p.st!=='grab')||null,O=()=>H.OM.farm,plots=()=>S().plots;let base=null,xem=0,ghe=0,cho='',ox=0,oy=0,since=0,stuck=0,called=0; // since: lúc vào bước này; stuck: lúc hết chỗ để chạm; called: lần gọi bé về gần nhất; ghe: đã vào khu của bước này; xem: đã mở một quầy chợ; cho, ox, oy: dấu và toạ độ chỗ đặt thẻ hiện tại

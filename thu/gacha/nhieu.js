@@ -1,10 +1,10 @@
 // MỞ NHIỀU HÒM MỘT LÚC: rương nổ một lần, các thẻ úp hiện ra, chạm từng thẻ để lật hoặc Lật hết. Thẻ Độc nhất úp y như Bí ẩn, vào Vòng quay Bí ẩn mới biết.
-import {h} from './dom.js?v=1225180104';
-import {confetti,celebrate} from './effects.js?v=1225180104';
-import {chestEl,playChest} from './chest.js?v=1225180104';
-import {cardEl,setSoundOn,reelEl,spin} from './open.js?v=1225180104';
-import {unlockSound,playOpen,playTick,playReveal,playSecretStart,revealHit} from './sound.js?v=1225180104';
-import {RNAME,RARITIES,SELL} from './cases.js?v=1225180104';
+import {h} from './dom.js?v=1225181537';
+import {confetti,celebrate} from './effects.js?v=1225181537';
+import {chestEl,playChest} from './chest.js?v=1225181537';
+import {cardEl,setSoundOn,reelEl,spin} from './open.js?v=1225181537';
+import {unlockSound,playOpen,playTick,playReveal,playSecretStart,revealHit} from './sound.js?v=1225181537';
+import {RNAME,RARITIES,SELL} from './cases.js?v=1225181537';
 const motionOn=()=>!!globalThis.gsap&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),rank=r=>RARITIES.indexOf(r);
 /** Cỡ thẻ lớn nhất để n thẻ nằm gọn trong w x hh, tối đa 170px. lb: chiều cao dòng chữ dưới thẻ. */

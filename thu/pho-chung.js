@@ -1,8 +1,8 @@
 // PHỐ CHUNG: gặp bạn bè ở Thành phố. Mỗi người một bé đại diện, vào cùng phố bằng mã. Đường mạng ở mang.js.
 // Chỉ gửi điểm đến, tên, bé và lời chào; xu, đồ đạc vẫn ở nông trại từng người. S.pc: {d ngày, g số quà đã tặng, n số quà đã nhận}
-import {FOOD,DISH,INGR} from './cook.js?v=1225180104';
-import {ALL} from './crops.js?v=1225180104';
-import {coMang,ai,san,vaoPho} from './mang.js?v=1225180104';
+import {FOOD,DISH,INGR} from './cook.js?v=1225181537';
+import {ALL} from './crops.js?v=1225181537';
+import {coMang,ai,san,vaoPho} from './mang.js?v=1225181537';
 const CX_=['f_hao','heart','f_vui','f_buon','f_gian','f_met'],CXN=['Hào hứng','Yêu quá','Vui','Buồn','Dỗi','Buồn ngủ'];
 export const NOI=['Chào cả nhà!','Ra đài phun nước chơi đi!','Đi ăn ở quán không?','Đua một trận nhé?','Bé của bạn xinh ghê!','Hôm nay hái được nhiều lắm!','Đợi mình chút nha!','Cảm ơn nhiều nhé!','Haha, vui quá!','Đi theo mình nè!','Mình về nông trại đây!','Hẹn gặp lại nha!'];
 const TANG=5,NHAN=15,KEY='pho-chung',CHU='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -47,7 +47,7 @@ export function createPho(G,X){
  /* ---------- Chạm ---------- */
  const tren=(x,y)=>[...nguoi.values()].filter(e=>e!==me).sort((a,b)=>b.y-a.y).find(e=>{const[a,b]=px(e);return Math.abs(x-a)<38&&y<b+10&&y>b-140});
  function trung(x,y){if(!on)return false;$('.pc-noi').hidden=true;const e=tren(x,y);the(e?e.id:null);return!!e}
- function di(x,y){if(!on||!me)return false;const v=X.vung();if(y<v.y0-30)return true;let[a,b]=[cl(x,v.x0,v.x1),cl(y,v.y0,v.y1)];for(let i=0;i<14&&X.chan(a,b);i++)b=cl(b+9,v.y0,v.y1);[me.tx,me.ty]=tile(a,b);choDi=[me.tx,me.ty];G.fx({m:'city',k:'ring',x:a,y:b,vx:0,vy:0,l:.35,s:1});G.lookAt({get x(){return me?px(me)[0]:0}});return true}
+ function di(x,y,im){if(!on||!me)return false;const v=X.vung();if(y<v.y0-30)return true;let[a,b]=[cl(x,v.x0,v.x1),cl(y,v.y0,v.y1)];for(let i=0;i<14&&X.chan(a,b);i++)b=cl(b+9,v.y0,v.y1);[me.tx,me.ty]=tile(a,b);choDi=[me.tx,me.ty];if(!im)G.fx({m:'city',k:'ring',x:a,y:b,vx:0,vy:0,l:.35,s:1});G.lookAt({get x(){return me?px(me)[0]:0}});return true}
  function the(id){chon=id;const b=$('.pc-the'),e=id&&nguoi.get(id);b.hidden=!e;if(e)b.innerHTML=`<span class="ac-face" style="${G.face(e.p)}"></span><p><strong>${esc(e.n)}</strong><br>${esc(G.name(e.p))}</p><button data-pcc="chao">Chào</button><button data-pcc="qua">Tặng quà</button><button data-pcc="x" aria-label="Đóng">×</button>`}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;G.SFX.pat();if(D.pc==='sanh')G.open('pho');else if(D.pc==='noi')$('.pc-noi').hidden=!$('.pc-noi').hidden;else if(D.pce)gui('cx',D.pce);else if(D.pcn){if(gui('noi',D.pcn))$('.pc-noi').hidden=true}
   else if(D.pcc==='x')the(null);else if(D.pcc==='qua')G.open('phoqua');else if(D.pcc==='chao'){const q=nguoi.get(chon);if(q&&gui('chao',chon)){me.line=`Chào ${q.n}!`;me.lt=3;tim(q)}the(null)}});

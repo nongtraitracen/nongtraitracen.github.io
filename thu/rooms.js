@@ -1,6 +1,6 @@
 // CÁC PHÒNG: mở theo cấp nhà, giường ngủ, đồ đạc và khay trang trí.
-import {FURN,WALLS,FLOORS,ROOMS} from './furniture.js?v=1225180104';
-import {THEMES,themeItems,autoItems,lack,roomPic} from './goi-y.js?v=1225180104';
+import {FURN,WALLS,FLOORS,ROOMS} from './furniture.js?v=1225181537';
+import {THEMES,themeItems,autoItems,lack,roomPic} from './goi-y.js?v=1225181537';
 // [số bé ở được, giá nâng lên cấp này, phòng mở thêm]
 export const LEVELS=[[4,0,['hall','kitchen']],[6,200,['tea']],[8,450,['read','game']],[10,800,[]],[12,1500,['cinema']],[14,2200,['bath']],[16,3200,['sun']],[20,4800,[]],[24,6500,['lib']],[28,8500,['star']]];
 /** Số bé ở được khi nhà đủ cấp. */

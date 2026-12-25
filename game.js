@@ -544,6 +544,8 @@ function stroke(p,x,y){const n=performance.now();if(!p||p.st==='sleep'||p.st==='
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
  if(!ready||trip&&trip.t<HOP+.15)return;const[sx,y]=pos(e),x=house.on?sx:sx+CX;goal=null;glide=0;if(kho.xuong(e,sx,x,y))return;
+ // chơi chung bằng chuột (nút nào cũng được): bấm xuống là đi ngay, giữ thì đi theo con trỏ
+ if(phoc.on&&e.pointerType==='mouse'&&y>HZ+96&&!(V.gate&&Math.abs(x-V.gate.x)<V.gate.w/2&&y<V.gate.y+6&&y>V.gate.y-V.gate.h)){const d=drops.find(d=>d.m===S.map&&Math.hypot(d.x-x,d.y-y)<26);if(d)take(d);if(!phoc.trung(x,y)){phoc.di(x,y);dat={id:e.pointerId,sx,y,n:e.buttons};try{cv.setPointerCapture(e.pointerId)}catch{}}return}
  if(S.map==='resto'&&!house.on&&quan.arranging&&quan.grab(x,y)){mvT=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch{}return}
  {const o=house.on?house.stainAt(sx,y):S.map==='resto'?quan.messAt(x,y):null;if(o){wipe={o,in:house.on,id:e.pointerId,sx,x,y,t:0,cx:CX};o.p=o.p||0;try{cv.setPointerCapture(e.pointerId)}catch{}return}}{const w=!house.editing&&wishAt(x,y);if(w)return giveWish(w)}if(house.on){house.move(x,y);if(house.editing)try{cv.setPointerCapture(e.pointerId)}catch{}return house.down(x,y)}try{cv.setPointerCapture(e.pointerId)}catch{}
  const d=drops.find(d=>d.m===S.map&&Math.hypot(d.x-x,d.y-y)<26);if(d)take(d);if(S.map==='resto'&&!house.on){if(!d){if(wide())pan={id:e.pointerId,sx,x,y,cx:CX,on:false,fn:()=>quan.hit(x,y),px:sx,pt:performance.now(),v:0};else quan.hit(x,y)}return}
@@ -570,7 +572,10 @@ function tap(x,y){
  if(tool!=='hand')tip({soap:'Giữ và chà lên người bé để tắm',food:'Chạm vào bé để cho ăn',sapling:'Chạm vào ô đất trống để trồng'}[tool]);else select(null)}
 /** Bé đang được nhấc đi theo ngón tay. */
 function carry(g){const x=g.sx+CX,y=g.sy,p=g.p;g.home=S.map==='farm'&&house.over(g.sx,y);house.hover(g.home);const q=yard(),fy=clamp(y+66,HZ+34,H-10);setXY(p.s,x,fy);p.z=Math.max(6,p.y-(y+66)+6)}
+let dat=null; // đang giữ chuột dắt bé trong phố chung
+const thaDat=e=>{if(dat?.id===e.pointerId)dat=null};cv.addEventListener('pointerup',thaDat);cv.addEventListener('pointercancel',thaDat);
 cv.addEventListener('pointermove',e=>{
+ if(dat){if(e.pointerId!==dat.id||!e.buttons){dat=null}else{const[sx,y]=pos(e);if(Math.hypot(sx-dat.sx,y-dat.y)>12){dat.sx=sx;dat.y=y;phoc.di(sx+CX,y,true)}return}}
  if(kho.dang){const[sx,y]=pos(e);if(kho.keo(e,sx,y))return}const[sx,y]=pos(e);if(gat){if(e.pointerId===gat.id)gatMove(sx,y);return}if(mvT!==null){if(e.pointerId===mvT){if(wide()){if(sx<36)camX(CX-7);else if(sx>VW-36)camX(CX+7)}quan.drag(sx+CX,y)}return}
  if(wipe){if(e.pointerId!==wipe.id)return;const d=Math.hypot(sx-wipe.sx,y-wipe.y);if(d>58){const g=wipe;wipe=null;if(!g.in&&wide())pan={id:g.id,sx,x:g.x,y,cx:CX,on:true,done:true,px:sx,pt:performance.now(),v:0}}return}if(house.on){cv.style.cursor=house.move(sx,y)?'pointer':'default';return}
  if(pan){if(e.pointerId!==pan.id)return;const n=performance.now(),dx=sx-pan.sx;if(!pan.on&&Math.hypot(dx,y-pan.y)>10){pan.on=true;pan.sx=sx;pan.px=sx;pan.pt=n;return}

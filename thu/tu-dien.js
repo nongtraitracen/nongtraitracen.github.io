@@ -1,9 +1,9 @@
 // TỪ ĐIỂN CHIBI: danh sách có lọc theo tác phẩm và độ hiếm; trang riêng của từng bé có hoạt động, giọng, nội tại, món thích, quan hệ.
-import {RARITIES,RNAME} from './gacha/cases.js?v=1225180104';
-import {tagsHtml,dots,jobOf,JOBS} from './noi-tai.js?v=1225180104';
-import {BONDS} from './bonds.js?v=1225180104';
-import {FEEL} from './cam-xuc.js?v=1225180104';
-import {DFAV,FOOD} from './cook.js?v=1225180104';
+import {RARITIES,RNAME} from './gacha/cases.js?v=1225181537';
+import {tagsHtml,dots,jobOf,JOBS} from './noi-tai.js?v=1225181537';
+import {BONDS} from './bonds.js?v=1225181537';
+import {FEEL} from './cam-xuc.js?v=1225181537';
+import {DFAV,FOOD} from './cook.js?v=1225181537';
 const ACTS=[['idle','Đứng chơi'],['walkD','Đi bộ'],['runR','Chạy'],['happy','Vui mừng'],['smile','Mỉm cười'],['grab','Bị nhấc'],['sleep','Ngủ']];
 export function createDex(G){
  let game='',rare='',act='idle',tag=-1,at=0,raf=0,last=0;

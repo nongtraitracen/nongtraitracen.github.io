@@ -1,4 +1,4 @@
-import {createPlayer,askTitle,ytId,thumb,saveFile,dropFile} from './player.js?v=1225180104';
+import {createPlayer,askTitle,ytId,thumb,saveFile,dropFile} from './player.js?v=1225181537';
 // UMA JUKEBOX: màn hình yêu cầu bài hát, danh sách bài, hàng chờ, lịch sử. Chỉ phát tiếng, hiện ảnh bìa của video.
 // Lưu trong S.juke: vol, loop (0 không lặp, 1 lặp một bài, 2 lặp cả danh sách), songs [{n,url,file,k,auto}] (k: số lần được khen, file: mã file nhạc trong trình duyệt, auto: chờ lấy tên thật), now {n,by,at,t,like}, q [{n,by}], h [{n,by,at}], lk [{n,by,at}], on (nghe yêu cầu của các bé).
 // last {n,by,pos,at}: bài đang nghe dở lúc tắt game (chỉ nhớ một bài), lần sau vào thì hỏi nghe tiếp từ giây pos. now.pos: đang nghe tới giây mấy.

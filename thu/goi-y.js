@@ -1,5 +1,5 @@
 // GỢI Ý CHO NGƯỜI LƯỜI: phối màu sẵn (son.js dùng), xếp đồ trong phòng (rooms.js dùng), xếp bàn quán (quan.js dùng TABLES).
-import {FURN,WALLS,FLOORS,ROOMS} from './furniture.js?v=1225180104';
+import {FURN,WALLS,FLOORS,ROOMS} from './furniture.js?v=1225181537';
 /** Phối màu sẵn: số màu theo thứ tự trong son.js. quan có thêm bộ bàn ghế ở cuối; phong là [tường, sàn] theo WALLS, FLOORS. */
 export const MIXES={
  home:[['Cổ tích',1,3,4],['Biển xanh',2,1,7],['Đồng quê',0,2,2],['Nắng vàng',4,6,1],['Mộng mơ',5,4,6],['Tuyết trắng',7,7,3]],

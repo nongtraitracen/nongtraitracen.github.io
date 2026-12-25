@@ -1,7 +1,7 @@
 // NHÀ HÀNG, phần lớn dần: nâng cấp, sao của quán, sao của món, công thức ẩn, chuyện khách kể, sân khấu và mèo.
 // S.quan.up {bep,ban,bien,deco,phuc,san,vip,meo: cấp} | known [món ẩn đã tìm ra] | dx {món: điểm, đủ điểm thì lên sao} | tries số lần nấu thử
-import {DISH,FOOD,INGR,RAW} from './cook.js?v=1225180104';
-import {ALL} from './crops.js?v=1225180104';
+import {DISH,FOOD,INGR,RAW} from './cook.js?v=1225181537';
+import {ALL} from './crops.js?v=1225181537';
 const TAU=6.2832;
 /** Mỗi món nâng cấp: c giá từng cấp, s số sao quán cần có cho từng cấp, d(cấp) tác dụng ở cấp đó. */
 export const UPS={

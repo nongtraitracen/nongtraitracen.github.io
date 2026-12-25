@@ -1,12 +1,12 @@
 // CUỘC ĐUA Ở TRƯỜNG ĐUA: chọn bé đua, các bé còn lại làm khán giả và đoán cùng người chơi, xem đua, trao cúp. Xu là tiền ảo trong game.
 // S.dua: n số trận | w{bé: số lần nhất} | s{bé: số lần chạy} | cups{bé: số Cúp ngày} | cup ngày đã đua cúp | dat, trung số lần cược, trúng | loi{x,id,n} lần lời nhất | do{b,cup}: cược của trận đang chạy dở, mở lại game thì hoàn
 // Công bằng: tỉ lệ ăn sinh ra từ chính xác suất dùng để bốc người thắng (tyLe, thuTu). Đường chạy trên màn hình chỉ vẽ lại kết quả đã bốc.
-import {MAPS} from './maps.js?v=1225180104';
-import {farmOf} from './noi-tai.js?v=1225180104';
-import {feelOf,annoy} from './cam-xuc.js?v=1225180104';
-import {keyOf} from './social.js?v=1225180104';
-import {BONDS} from './bonds.js?v=1225180104';
-import {celebrate} from './gacha/effects.js?v=1225180104';
+import {MAPS} from './maps.js?v=1225181537';
+import {farmOf} from './noi-tai.js?v=1225181537';
+import {feelOf,annoy} from './cam-xuc.js?v=1225181537';
+import {keyOf} from './social.js?v=1225181537';
+import {BONDS} from './bonds.js?v=1225181537';
+import {celebrate} from './gacha/effects.js?v=1225181537';
 const TAU=Math.PI*2,FONT='"Baloo 2",sans-serif',cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const em=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},so=o=>o.toFixed(1).replace('.',',');
 const track=MAPS.find(m=>m.id==='track');

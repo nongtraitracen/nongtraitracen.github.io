@@ -3,16 +3,16 @@
 // staff: [bé nấu, bé bưng, bé tiếp khách]. Tác dụng của từng thẻ nội tại nằm trong noi-tai.js, các cờ được xử lý ở phần Các bé.
 // Nâng cấp, sao, công thức ẩn, lời khách nằm ở quan-them.js. my: việc người chơi nhận (all,nau,bung,khach,don).
 // run: {day,staff,ev,shows,show,t,closing,amb,st:{g,m,tip,good,sad,hi,d:{món:số phần}}}. Khách và bàn chỉ sống trong bộ nhớ.
-import {DISH,FOOD,INGR} from './cook.js?v=1225180104';
-import {ALL} from './crops.js?v=1225180104';
-import {quanOf,jobOf,nofood,JOBS,dots} from './noi-tai.js?v=1225180104';
-import {FEEL,feelOf} from './cam-xuc.js?v=1225180104';
-import {BONDS} from './bonds.js?v=1225180104';
-import {UPS,lv,potsOf,sizeOf,seatsOf,floorsOf,extraOf,giaBan,FLOORS,dishStar,dishNext,quanStar,starNeed,points,stars,HID,known,nameIng,MIX,mix,hint,OOPS,TALKS,ASKS,cat,stage,spot as beam,screenBack} from './quan-them.js?v=1225180104';
-import {vet,KINDS} from './vet.js?v=1225180104';
-import {TABLES} from './goi-y.js?v=1225180104';
-import {createKhach,fixKhach,BOOK,KD,SITU,EV3} from './quan-khach.js?v=1225180104';
-import {till,GUESTS,guest,table,plant,pot,chair,sink,rug,chan,timCho,coBan} from './quan-map.js?v=1225180104';
+import {DISH,FOOD,INGR} from './cook.js?v=1225181537';
+import {ALL} from './crops.js?v=1225181537';
+import {quanOf,jobOf,nofood,JOBS,dots} from './noi-tai.js?v=1225181537';
+import {FEEL,feelOf} from './cam-xuc.js?v=1225181537';
+import {BONDS} from './bonds.js?v=1225181537';
+import {UPS,lv,potsOf,sizeOf,seatsOf,floorsOf,extraOf,giaBan,FLOORS,dishStar,dishNext,quanStar,starNeed,points,stars,HID,known,nameIng,MIX,mix,hint,OOPS,TALKS,ASKS,cat,stage,spot as beam,screenBack} from './quan-them.js?v=1225181537';
+import {vet,KINDS} from './vet.js?v=1225181537';
+import {TABLES} from './goi-y.js?v=1225181537';
+import {createKhach,fixKhach,BOOK,KD,SITU,EV3} from './quan-khach.js?v=1225181537';
+import {till,GUESTS,guest,table,plant,pot,chair,sink,rug,chan,timCho,coBan} from './quan-map.js?v=1225181537';
 /** Thay ca: sức dưới TIRED là mệt, bé vào thay tự động cần sức từ REST. */
 export const TIRED=40,REST=45;
 /** Độ sạch cần có để vào ca, mức tự đi rửa trong ca, và mức cả đội phải giữ để khách cho thêm. */

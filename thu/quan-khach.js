@@ -1,9 +1,9 @@
 // NHÀ HÀNG, ĐỢT 3: kiểu khách (vội, sành ăn, đi nhóm, nhà phê bình), sổ khách quen, tình huống bất ngờ, việc tuần. Luật bán hàng nằm ở quan.js.
 // S.quan: kq {số khách trong GUESTS: {v lượt ghé, h điểm thân, g số quà đã nhận}} | rev [{d ngày, s sao}] bài phê bình | fame điểm danh tiếng | tuan {w tuần, L:[{k,n,m,d}], all}
-import {GUESTS,guest} from './quan-map.js?v=1225180104';
-import {DISH,FOOD,INGR} from './cook.js?v=1225180104';
-import {FURN} from './furniture.js?v=1225180104';
-import {sizeOf,stars,known} from './quan-them.js?v=1225180104';
+import {GUESTS,guest} from './quan-map.js?v=1225181537';
+import {DISH,FOOD,INGR} from './cook.js?v=1225181537';
+import {FURN} from './furniture.js?v=1225181537';
+import {sizeOf,stars,known} from './quan-them.js?v=1225181537';
 /** Kiểu khách: nhãn, màu, cách phục vụ. */
 export const KD={voi:{n:'Vội',c:'#d9483f',say:'Bưng món nhanh thì khách cho thêm gấp đôi. Đợi lâu là khách về trước.',hi:['Mình còn chuyến xe, nhanh giúp nhé!','Mười phút nữa mình họp rồi!']},sanh:{n:'Sành ăn',c:'#7b4fb8',say:'Gọi món đắt nhất. Nấu khéo thì khách trả thêm 60%.',hi:['Để tôi xem tay nghề của quán nào.','Món nào ngon nhất, mang ra đây!']},nhom:{n:'Đi nhóm',c:'#2f8f6a',say:'2 hoặc 3 người vào cùng lúc. Lo đủ cho cả nhóm thì được thưởng thêm 15%.',hi:['Cả hội mình tới rồi đây!','Ngồi gần nhau nhé!']},phe:{n:'Phê bình',c:'#b8860b',say:'Hiếm gặp, chỉ ghé quán từ 2 sao. Chấm theo món nấu khéo, không khí ấm cúng, sàn sạch và khách được chăm tốt.',hi:['Hừm, để xem quán này thế nào.','Tôi chỉ ghé ăn thôi, cứ tự nhiên.']}};
 /** 12 khách quen, cùng thứ tự với GUESTS. fav: món ruột, gift: món đồ tặng khi thân nhất, st: chuyện kể ở 1, 3, 5 tim. */

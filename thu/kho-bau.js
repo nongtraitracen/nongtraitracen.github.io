@@ -3,9 +3,9 @@
 //  be{bat các bé tự đào, d ngày, n số món cả nhóm đã tìm trong ngày, m{bé: số món}, L[danh sách [bé, món, mới, ngày]], moi số món chưa xem} | ai{món: bé tìm thấy đầu tiên}
 //  don{d,k,m,ten,xong} khách hỏi mua của ngày d | ch chuỗi trúng | n số lần đào | hd đã xem lời chỉ
 // Món mới: được thưởng xu bằng giá bán rồi nằm luôn trong sổ. Chỉ bản dư mới bán được, nên không lỡ tay bán mất sổ.
-import {farmOf} from './noi-tai.js?v=1225180104';
-import {RNAME} from './gacha/cases.js?v=1225180104';
-import {celebrate} from './gacha/effects.js?v=1225180104';
+import {farmOf} from './noi-tai.js?v=1225181537';
+import {RNAME} from './gacha/cases.js?v=1225181537';
+import {celebrate} from './gacha/effects.js?v=1225181537';
 const TAU=6.2832,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 export const XENG=10,HOI=90; // số xẻng tối đa, giây hồi một xẻng
 /** Tỉ lệ từng bậc trên 1000 lần trúng, khi chưa có may mắn. */

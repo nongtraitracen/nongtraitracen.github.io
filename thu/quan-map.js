@@ -1,6 +1,6 @@
 // NHÀ HÀNG, phần hình: bố cục, cảnh nền, bàn ghế, bếp và khách. Luật chơi nằm ở quan.js.
 // Khách vẽ bằng mã theo GUESTS; sau này có ảnh thật thì thay trong guest().
-import {deco} from './quan-them.js?v=1225180104';
+import {deco} from './quan-them.js?v=1225181537';
 const TAU=6.2832,FONT='"Baloo 2",sans-serif';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};

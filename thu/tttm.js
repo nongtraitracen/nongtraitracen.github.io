@@ -1,7 +1,7 @@
 // TRUNG TÂM THƯƠNG MẠI: map 'mall' (vào từ thành phố) và cửa hàng nội thất. Đồ cho nhà nằm ở furniture.js, món chỉ bán ở đây có mall:1.
 // Bộ bàn ghế đèn cho nhà hàng: SETS, chỉ đổi hình. S.quan.bo là bộ đang dùng (''=bộ gốc), S.quan.bos là các bộ đã mua.
-import {FURN} from './furniture.js?v=1225180104';
-import {guest,GUESTS,table,chair,lantern} from './quan-map.js?v=1225180104';
+import {FURN} from './furniture.js?v=1225181537';
+import {guest,GUESTS,table,chair,lantern} from './quan-map.js?v=1225181537';
 const TAU=6.2832,FONT='"Baloo 2",sans-serif';
 const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
 const rr=(g,x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};

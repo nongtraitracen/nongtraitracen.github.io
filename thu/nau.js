@@ -1,10 +1,10 @@
 // NẤU ĂN BẰNG TAY: minigame ở phòng Bếp. Mỗi món 3 bước (CONG trong nau-mon.js), mỗi bước chấm Tuyệt, Tốt, Tạm rồi ra 1 đến 3 sao.
 // S.nau: sao{món: sao cao nhất} | lan{món: số lần nấu xong} | hd{mon,k}: thẻ món mới, loại bước đã xem | hoc[món]: vé học miễn phí của món vừa sáng tạo | do: món đang nấu dở
 // Không bao giờ hỏng món. Bàn bếp vẽ trong ô ảo 400 x 340, gốc ở giữa; mọi bước dùng toạ độ này nên cỡ màn hình nào cũng như nhau.
-import {CONG,HD,ve,KT} from './nau-mon.js?v=1225180104';
-import {DISH,DFAV,canCook} from './cook.js?v=1225180104';
-import {jobOf,nofood} from './noi-tai.js?v=1225180104';
-import {celebrate} from './gacha/effects.js?v=1225180104';
+import {CONG,HD,ve,KT} from './nau-mon.js?v=1225181537';
+import {DISH,DFAV,canCook} from './cook.js?v=1225181537';
+import {jobOf,nofood} from './noi-tai.js?v=1225181537';
+import {celebrate} from './gacha/effects.js?v=1225181537';
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ids=s=>[].concat(s.i??[]).filter(Boolean),TAU=Math.PI*2;
 const XANH='#3fae49',DO='#ee5a4a',VANG='#ffc93c',MUC='#14381f';
 /** Ba mức chấm, và cách ra sao: Tuyệt 2 điểm, Tốt 1, Tạm 0. */

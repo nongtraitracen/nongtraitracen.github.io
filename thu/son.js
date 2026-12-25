@@ -1,13 +1,13 @@
 // SƠN NHÀ và SƠN QUÁN: bảng màu, bảng chọn có xem thử, tiền sơn. S.son = {home:{phần: số màu}, quan:{...}, own:{'home.tuong':[số màu đã mua]},
 // kieu: id kiểu nhà đang dùng, kieus: [id đã mua], mau: {id: màu sơn lần trước của kiểu đó}} (các kiểu ở nha-skin.js)
 // Màu số 0 là màu gốc. pho.js và quan-map.js nhận màu qua tham số C (homeC, quanC); không truyền thì vẽ màu gốc.
-import {bistroArt} from './pho.js?v=1225180104';
-import {SKINS,skinOf} from './nha-skin.js?v=1225180104';
-import {quan as quanMap} from './quan-map.js?v=1225180104';
-import {FURN,WALLS,FLOORS} from './furniture.js?v=1225180104';
-import {openRooms,nameOf} from './rooms.js?v=1225180104';
-import {MIXES,roomPic} from './goi-y.js?v=1225180104';
-import {SETS} from './tttm.js?v=1225180104';
+import {bistroArt} from './pho.js?v=1225181537';
+import {SKINS,skinOf} from './nha-skin.js?v=1225181537';
+import {quan as quanMap} from './quan-map.js?v=1225181537';
+import {FURN,WALLS,FLOORS} from './furniture.js?v=1225181537';
+import {openRooms,nameOf} from './rooms.js?v=1225181537';
+import {MIXES,roomPic} from './goi-y.js?v=1225181537';
+import {SETS} from './tttm.js?v=1225181537';
 const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
 /** Trộn màu a với b theo tỉ lệ k. */
 export const mix=(a,b,k)=>{const x=hex(a),y=hex(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};

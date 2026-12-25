@@ -1,5 +1,5 @@
 // VẾT BẨN trên sàn. vet(g,k) vẽ một vết nhìn từ trên xuống, tâm (0,0), rộng khoảng 80. Trong quán: quan.js (mess). Trong nhà: S.rooms[id].ban=[{x,z,k,t}], toạ độ như đồ đạc.
-import {FURN} from './furniture.js?v=1225180104';
+import {FURN} from './furniture.js?v=1225181537';
 const TAU=6.2832,el=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
 const KIND=[['#5d3a1e','#93633a','#c99a68'],['#a8321f','#dc5a38','#ffa27c'],['#4a3626','#6f5540','#957a60'],['#4d8a3c','#86bd58','#c5e596']]; // trà đổ, sốt, bùn, sinh tố
 export const KINDS=KIND.length;

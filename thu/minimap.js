@@ -1,6 +1,6 @@
 // MINI MAP: bản nhỏ ở góc sân và bản lớn trong <dialog>. Kiểu dáng nằm ở minimap.css.
 // createMinimap({root,maps,pets,onGo,onBuy}) -> {update(state),open(),close(),el,dlg}
-import {nhaMini} from './maps.js?v=1225180104';
+import {nhaMini} from './maps.js?v=1225181537';
 const SVG=(k,c='')=>`<svg class="mm-i ${c}" viewBox="0 0 32 32" aria-hidden="true">${P[k]}</svg>`;
 const P={
  left:'<path d="M20 6 10 16l10 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
