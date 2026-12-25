@@ -41,7 +41,10 @@ export function createAccounts(host){
 
  /* ---- Lưu ---- */
  function save(S,force){if(!acc||!S)return;
-  if(!find(acc.id))return kick('Tài khoản này đã bị xoá ở nơi khác.');
+  if(!find(acc.id)){const a=all().find(a=>a.id===acc.id);if(!a)return kick('Tài khoản này đã bị xoá ở nơi khác.');
+   // vẫn còn, chỉ là thẻ khác vừa gắn nó với Google: lưu nốt phần đang chơi rồi mời đăng nhập, đừng báo là bị xoá
+   if(a.at<=acc.at){wr(slot(a.id),JSON.stringify(S));store({...a,at:Date.now(),sum:host.sum(S)})}
+   return kick(a.own?'Nông trại này đã được gắn với một tài khoản Google. Bấm Đăng nhập bằng Google để chơi tiếp, không mất gì cả.':'Trang này không có tài khoản admin.')}
   const t=Date.now();acc.un=(acc.un||0)+Math.min(10,Math.max(0,t-acc.at)/1000);acc.at=t;acc.sum=host.sum(S);wr(slot(acc.id),JSON.stringify(S));store(acc);dirty=true;
   if(synced&&(force||Date.now()-last>PUSH))push(acc.id)}
  function push(id){if(!col||!synced||(canGoogle&&id==='admin'))return;if(acc?.id===id){dirty=false;last=Date.now()}
