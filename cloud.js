@@ -22,3 +22,5 @@ export async function box(uid){await preload();fs??=await import(LIB+'firestore.
   /** ok(bản đang có trên mạng) trả về false thì không ghi; khi đó put trả về bản đó. Mất mạng thì báo lỗi chứ không xếp hàng ghi đè về sau. */
   put(id,o,ok){const r=fs.doc(col,id);return fs.runTransaction(db,async t=>{const s=await t.get(r),d=s.exists()?s.data():null;if(d&&!ok(d))return d;t.set(r,o);return null})},
   watch(cb,err){return fs.onSnapshot(col,{includeMetadataChanges:true},q=>{if(!q.metadata.fromCache&&!q.metadata.hasPendingWrites)cb(q.docs)},err)}}}
+/** Ứng dụng Firebase đã mở, cho mang.js dùng chung đăng nhập. */
+export const ungdung=()=>app;

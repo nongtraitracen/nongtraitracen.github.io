@@ -1,0 +1,217 @@
+/* Chép từ css/style.css của web học tiếng Anh: thẻ, dải quay, rương. */
+/* ---------- Điểm, hòm thẻ, bộ sưu tập ---------- */
+:root {
+  --r-common: #9aa6b8;
+  --r-rare: #22c3b0;
+  --r-epic: #a855f7;
+  --r-legendary: #f97316;
+  --r-mythic: #ec4899;
+  --r-secret: #e9edf2; /* Bí ẩn: đen trắng */
+  --gold: #f5c542; /* màu vàng của điểm và vạch giữa vòng quay */
+  --r-chibi: #ffbe0b;
+}
+.rarity-common { --rc: var(--r-common); }
+.rarity-rare { --rc: var(--r-rare); }
+.rarity-epic { --rc: var(--r-epic); }
+.rarity-legendary { --rc: var(--r-legendary); }
+.rarity-mythic { --rc: var(--r-mythic); }
+.rarity-secret { --rc: var(--r-secret); }
+.rarity-chibi { --rc: var(--r-chibi); }
+.tcard {
+  --w: 120px;
+  width: var(--w);
+  aspect-ratio: 3 / 4;
+  flex: none;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  align-items: center;
+  justify-items: center;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 2px solid var(--rc, var(--line));
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--rc) 28%, transparent), transparent 70%),
+    var(--card);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 25%, transparent), 0 6px 18px color-mix(in srgb, var(--rc) 22%, transparent);
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+.tcard-sm { --w: 120px; }
+.tcard-md { --w: 140px; }
+.tcard-lg { --w: 200px; }
+.tcard-xl { --w: 260px; }
+.tcard-art { display: grid; place-items: center; width: 100%; height: 100%; }
+.tcard-emoji { font-size: calc(var(--w) * 0.42); line-height: 1; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25)); }
+.tcard-img { width: 100%; height: 100%; object-fit: contain; }
+.tcard-name { font-weight: 800; font-size: calc(var(--w) * 0.11); line-height: 1.2; }
+.tcard-sub { font-size: calc(var(--w) * 0.085); color: var(--muted); }
+.tcard.locked { filter: grayscale(1); opacity: 0.35; }
+/* Thần thoại: viền cầu vồng chạy vòng quanh. */
+.tcard.rarity-mythic { border-color: transparent; background:
+  radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--rc) 25%, transparent), transparent 70%) padding-box,
+  linear-gradient(var(--card), var(--card)) padding-box,
+  conic-gradient(from var(--spin, 0deg), #f43f5e, #f59e0b, #22c55e, #06b6d4, #8b5cf6, #f43f5e) border-box; animation: mythic-spin 4s linear infinite; }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes mythic-spin { to { --spin: 360deg; } }
+/* Bí ẩn và ô ???: vàng ánh kim có vệt sáng lướt qua. */
+.tcard.rarity-secret { background:
+  radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.22), transparent 70%),
+  linear-gradient(160deg, #2a2b2e, #040405); color: #ffffff; border-color: #f5f7fa; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 6px 22px rgba(255, 255, 255, .22); }
+.tcard.rarity-secret .tcard-sub { color: #c9ced6; }
+.tcard.mystery .tcard-art { font-size: calc(var(--w) * 0.3); font-weight: 900; letter-spacing: 0.05em; color: #ffffff; text-shadow: 0 0 18px rgba(255, 255, 255, 0.75); }
+.tcard.rarity-secret::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.4) 50%, transparent 65%);
+  transform: translateX(-120%); animation: gold-sheen 2.8s ease-in-out infinite;
+}
+@keyframes gold-sheen { 60%, 100% { transform: translateX(120%); } }
+
+.case-stage { margin-top: 14px; }
+.case-status { font-weight: 700; text-align: center; margin-bottom: 8px; }
+.secret-title { color: var(--r-secret); font-size: 1.2rem; text-shadow: 0 0 14px rgba(255, 255, 255, 0.45); }
+.reel-window {
+  position: relative; overflow: hidden; border-radius: var(--radius); padding: 14px 0;
+  background: var(--sunken); border: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.reel-window.secret { background: linear-gradient(160deg, #1c1d20, #000); border-color: #f5f7fa; }
+.reel-strip { display: flex; gap: 10px; width: max-content; will-change: transform; }
+.reel-marker { position: absolute; top: 4px; bottom: 4px; left: 50%; width: 3px; transform: translateX(-50%); background: var(--gold); border-radius: 3px; box-shadow: 0 0 12px var(--gold); }
+.tcard.winner { box-shadow: 0 0 0 3px var(--rc), 0 0 28px var(--rc); }
+.case-result { text-align: center; display: grid; justify-items: center; gap: 8px; padding: 18px; border-radius: var(--radius-lg);
+  background: radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, var(--rc) 22%, transparent), transparent 70%); animation: pop 0.4s ease both; }
+.case-result .actions { justify-content: center; }
+.case-rarity { font-weight: 900; font-size: 1.3rem; color: var(--rc); letter-spacing: 0.04em; text-transform: uppercase; margin: 0; }
+.case-got { margin: 0; font-size: 1.1rem; }
+.odds-row { margin-bottom: 14px; }
+.odds-head { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.rarity-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rc); display: inline-block; box-shadow: 0 0 8px var(--rc); }
+.card-row { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; }
+
+/* Quay phóng to giữa màn hình */
+.case-overlay {
+  width: min(1100px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--text);
+  padding: 28px 20px 22px;
+  box-shadow: var(--shadow-hover);
+  overflow: auto;
+  animation: pop 0.25s ease both;
+}
+:root[data-theme="dark"] .case-overlay { background: #0f1524; }
+.case-overlay::backdrop { background: rgba(4, 7, 14, 0.78); backdrop-filter: blur(4px); }
+.case-overlay .case-stage { margin-top: 0; }
+.case-overlay .case-status { font-size: 1.3rem; margin-bottom: 14px; }
+.case-overlay .reel-window { padding: 22px 0; }
+.case-overlay .reel-marker { width: 4px; }
+.case-overlay .case-result { padding: 10px 10px 4px; }
+.case-overlay .case-rarity { font-size: 1.7rem; }
+.case-overlay .case-got { font-size: 1.25rem; }
+.overlay-close { position: absolute; top: 10px; right: 10px; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 1.1rem; z-index: 2; }
+.case-overlay.spinning .overlay-close { visibility: hidden; }
+.switch-field { margin-top: 12px; }
+
+/* Hoạt cảnh mở rương (chest.js) */
+.chest-stage { position: relative; display: grid; place-items: center; min-height: 190px; overflow: visible; }
+.chest-stage.big { min-height: 300px; }
+.chest-stage > * { grid-area: 1 / 1; }
+.chest { --c1: #ffe08a; --c2: #b7791f; --band: #6b4410; position: relative; width: 130px; height: 104px; will-change: transform; }
+.chest-stage.big .chest { width: 190px; height: 152px; }
+.chest.theme-teal { --c1: #6ff5dc; --c2: #128a77; --band: #0b4a41; }
+.chest.theme-blue { --c1: #8fd8ff; --c2: #1d5fa8; --band: #0c2f57; }
+.chest-body, .chest-lid {
+  position: absolute; left: 0; right: 0;
+  background: linear-gradient(160deg, var(--c1), var(--c2));
+  border: 3px solid var(--band);
+  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .18), 0 10px 26px rgba(0, 0, 0, .35);
+}
+.chest-body { bottom: 0; height: 60%; border-radius: 6px 6px 14px 14px; }
+.chest-lid { top: 0; height: 44%; border-radius: 40px 40px 6px 6px; transform-origin: 8% 100%; z-index: 2; }
+/* hai dải kim loại dọc trên thân và nắp */
+.chest-body::before, .chest-body::after, .chest-lid::before, .chest-lid::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 11%; background: var(--band); opacity: .85;
+}
+.chest-body::before, .chest-lid::before { left: 16%; }
+.chest-body::after, .chest-lid::after { right: 16%; }
+.chest-lock {
+  position: absolute; left: 50%; top: 38%; width: 22%; height: 24%; margin-left: -11%; z-index: 3;
+  border-radius: 6px; background: linear-gradient(160deg, #fff3c4, #e0a92e); border: 3px solid #6b4410;
+  display: grid; place-items: center;
+}
+.chest-lock span { width: 18%; height: 42%; background: #3b2a0b; border-radius: 4px 4px 2px 2px; }
+.chest-light {
+  position: absolute; left: 6%; right: 6%; top: 40%; height: 10%; z-index: 1; border-radius: 50%;
+  background: #fff8d6; box-shadow: 0 0 24px 10px rgba(255, 240, 170, .9), 0 0 60px 24px rgba(255, 220, 120, .55);
+  opacity: 0;
+}
+.chest-glow {
+  width: 260px; height: 260px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 236, 160, .75), rgba(255, 200, 80, .25) 45%, transparent 70%);
+}
+.chest-stage.big .chest-glow { width: 380px; height: 380px; }
+.chest-flash { width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(255, 255, 255, .6) 50%, transparent 72%); opacity: 0; pointer-events: none; z-index: 4; }
+/* Lúc rương lắc và nổ: không để khung phóng to hiện thanh cuộn; trong trang thì cắt phần tràn ra ngoài */
+.case-overlay.spinning { overflow: hidden; }
+.chest-stage:not(.big) { overflow: hidden; }
+.case-stage { position: relative; }
+/* quầng sáng và chớp sáng không chiếm chỗ (để rương cao đúng bằng vòng quay) */
+.chest-glow, .chest-flash { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+/* Trúng ô ???: bản sao nổi lên để rung lắc, và lớp chớp sáng (chest.js playSecretHit) */
+.tcard.secret-hit { pointer-events: none; box-shadow: 0 0 30px rgba(255, 255, 255, .85), 0 0 0 3px #ffffff; }
+.secret-flash { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, .95), rgba(200, 205, 214, .45) 35%, transparent 70%); }
+.case-overlay .secret-flash { position: absolute; }
+
+/* Mở nhiều hòm (nhieu.js): thẻ úp, lật, kết quả */
+.case-overlay.many { padding: 18px 14px 16px; }
+.many .case-status { margin: 4px 44px 12px; }
+.mc-grid { display: flex; flex-wrap: wrap; gap: var(--g, 10px); justify-content: center; margin: 0 auto; min-height: 100px; }
+.mc-grid > * { width: var(--w); flex: none; }
+.mc-grid .tcard { --w: inherit; width: 100%; padding: 6px 4px; }
+.mc-grid .tcard-name { font-size: max(10.5px, calc(var(--w) * .1)); line-height: 1.1; overflow-wrap: break-word; }
+.mc-grid .tcard-art { min-height: 0; }
+.mc { aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; perspective: 700px; border-radius: 14px; cursor: pointer; min-height: 0; }
+.mc-in { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.mc.open { cursor: default; }
+.mc.open .mc-in { transform: rotateY(180deg); }
+.mc-back, .mc-front { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 14px; }
+.mc-front { transform: rotateY(180deg); color: var(--text); }
+.mc-back { --c1: #ffe08a; --c2: #b7791f; display: grid; place-items: center; font-size: calc(var(--w) * .42); font-weight: 900; color: #fffbe6; text-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  background: linear-gradient(160deg, var(--c1), var(--c2)); border: 3px solid rgba(255, 255, 255, .65); box-shadow: 0 5px 14px rgba(0, 0, 0, .28); }
+.mc.theme-teal .mc-back { --c1: #6ff5dc; --c2: #128a77; }
+.mc.glow:not(.open) .mc-back { border-color: var(--rc); animation: mc-glow 1s ease-in-out infinite alternate; }
+.mc.glow.rarity-secret:not(.open) .mc-back, .mc.glow.rarity-chibi:not(.open) .mc-back { background: linear-gradient(160deg, #2a2b2e, #040405); }
+@keyframes mc-glow { from { box-shadow: 0 0 6px 1px var(--rc); } to { box-shadow: 0 0 20px 6px var(--rc); } }
+.mc.shake .mc-in { animation: mc-shake .09s linear 8 alternate; }
+.mc.open.shake .mc-in { animation: none; }
+@keyframes mc-shake { from { transform: rotate(-3deg); } to { transform: rotate(3deg) scale(1.05); } }
+.mc:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.mc-r { display: grid; gap: 3px; }
+.mc-t { font-size: 13px; line-height: 18px; text-align: center; color: #d5ead2; white-space: nowrap; }
+.mc-t.moi { font-weight: 800; color: #fff; background: #d92e67; border-radius: 9px; }
+.mc-big { position: absolute; inset: -6px; z-index: 5; display: grid; align-content: center; justify-items: center; gap: 10px; border-radius: 18px; background: rgba(10, 12, 20, .93); color: #fff; cursor: pointer; }
+.many .actions { margin-top: 12px; }
+@media (max-height: 500px) { .mc-t { font-size: 10.5px; } .case-overlay.many { padding: 8px 12px; } .many .case-status { margin: 0 44px 6px; font-size: 1.05rem; } .many .case-stage .actions { margin-top: 7px; } .case-overlay.many .actions button { height: 44px; } }
+@media (max-width: 480px) { .mc-t { font-size: 12px; } .case-overlay.many .actions button { flex: 1 1 40%; padding: 0 8px; font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .mc-in { transition: none; } .mc.glow .mc-back, .mc.shake .mc-in { animation: none !important; } }
+.mc-big > .reel-window { width: 100%; min-width: 0; } .mc-big { grid-template-columns: minmax(0, 1fr); }
+
+/* Màu Vòng quay Bí ẩn: tím đậm ánh vàng */
+.reel-window.secret { background: radial-gradient(90% 130% at 50% 50%, #7a2fd0, #2b0f5c 62%, #170636); border: 2px solid #f5c542; box-shadow: 0 0 26px rgba(168, 85, 247, .55), inset 0 0 22px rgba(245, 197, 66, .22); }
+.reel-window.secret .reel-marker { background: #fff3c4; box-shadow: 0 0 14px #f5c542; }
+.case-status.secret-title { color: #ffd968; text-shadow: 0 0 14px rgba(168, 85, 247, .9); }
+.mc-big { background: radial-gradient(90% 80% at 50% 50%, rgba(58, 20, 115, .97), rgba(16, 6, 38, .97)); }
+/* Viền thẻ ??? của Độc nhất: vàng kim xen đỏ ruby chạy vòng quanh, khác hẳn viền trắng của Bí ẩn */
+.reel-window.secret .tcard.mystery, .mc-big.rarity-chibi .tcard.mystery { border: 5px solid transparent;
+  background: linear-gradient(160deg, #a3123a, #5c0620 60%, #2e0212) padding-box, conic-gradient(from var(--spin, 0deg), #ffd21f, #fff7c2, #ff9d00, #e0113c, #ff4d6d, #e0113c, #ffd21f) border-box;
+  box-shadow: 0 0 22px rgba(255, 60, 80, .85), 0 0 6px 2px rgba(255, 210, 31, .8); color: #ffe9a8; animation: mythic-spin 2.4s linear infinite; }
+.reel-window.secret .tcard.mystery .tcard-art, .mc-big.rarity-chibi .tcard.mystery .tcard-art { color: #ffe07a; text-shadow: 0 0 16px rgba(255, 190, 40, .9); }
+@media (prefers-reduced-motion: reduce) { .reel-window.secret .tcard.mystery, .mc-big.rarity-chibi .tcard.mystery { animation: none; } }
+/* máy cầm ngang: thẻ vừa mở đứng bên trái, chữ và nút bên phải, khỏi phải cuộn */
+@media(max-height:440px) and (orientation:landscape){.case-result{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:28px;row-gap:6px}.case-result>*{grid-column:2;margin:0}.case-result>:nth-child(2){grid-column:1;grid-row:1/9}}

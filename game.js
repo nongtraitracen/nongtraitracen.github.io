@@ -13,6 +13,7 @@ import {createJuke,fixJuke} from './juke.js';
 import {garden as gardenMap,market as marketMap} from './places.js';
 import {FOOD,RAW,DISH,INGR,DFAV,FICON,canCook} from './cook.js';
 import {createNau,fixNau} from './nau.js';
+import {createPho} from './pho-chung.js';
 import {createDua,fixDua} from './dua.js';
 import {createChores} from './chores.js';
 import {createMarket} from './market.js';
@@ -121,7 +122,7 @@ const VOHAN=999999;
 function adminUp(){Object.defineProperty(S,'coins',{get:()=>VOHAN,set(){},enumerable:true,configurable:true});S.pen=LEVELS.length-1;S.up.trough=BAN.length-1;S.solo=Math.max(S.solo||0,DU/2);for(const id in PETS)if(!S.g.ever.includes(id)){S.g.ever.push(id);S.pets.unshift(newPet(id,.5,.5,[80,85,80,90]))}
  while(S.g.rest.length&&S.pets.length<room())S.pets.push(Object.assign(S.g.rest.shift(),{m:'farm',u:rnd(.2,.8),v:rnd(.2,.9)}));while(S.pets.length>room())S.g.rest.push(S.pets.pop());fixRooms(S)}
 /** Dọn sân cũ rồi dựng lại sân theo S hiện tại. */
-function swap(){house.reset();juke.close();decor.close();market.reset();quan.reset();son.reset();chores.reset();kho.reset();social.reset();cur='hall';document.body.classList.remove('atmarket','atquan');veil=null;drops=[];fx=[];ball=null;sel=null;digging=false;digAt=-1;gat=null;pets=S.pets.map(mk);pets.forEach(p=>load(p.id));view0();tool='hand';juke.recall();ui()}
+function swap(){house.reset();juke.close();decor.close();market.reset();quan.reset();son.reset();chores.reset();kho.reset();phoc.reset();social.reset();cur='hall';document.body.classList.remove('atmarket','atquan');veil=null;drops=[];fx=[];ball=null;sel=null;digging=false;digAt=-1;gat=null;pets=S.pets.map(mk);pets.forEach(p=>load(p.id));view0();tool='hand';juke.recall();ui()}
 /** Bổ sung phần nhiều map và trồng cây cho bản lưu mới hoặc cũ. */
 function start0(d){S=d;S.hd??=-1;vang=S.luc?Math.max(0,(Date.now()-S.luc)/1000):0;
  const ids=MAPS.map(m=>m.id);S.maps=['farm','garden','city',...(S.maps||[]).filter(i=>!['farm','garden','city'].includes(i)&&ids.includes(i))];if(!S.maps.includes(S.map))S.map='farm';
@@ -131,7 +132,7 @@ const mapOf=id=>id==='market'?marketMap:id==='resto'?quanMap:id==='mall'?mallMap
 /** Lượt miễn phí chỉ dùng cho Hòm Đồng cỏ. */
 /** Tài khoản admin mở hòm nào cũng miễn phí, không giới hạn. */
 const coAdmin=(location.hostname!=='nongtraitracen.github.io'||location.pathname.startsWith('/thu/'))&&!!(window.claude?.use||(()=>{try{return localStorage.getItem('nong-trai-admin')==='1'}catch{return false}})()); // trang web chính không có admin
-const boss=()=>coAdmin&&acts?.id==='admin',isFree=b=>boss()||S.g.free>0&&b.id==='starter';
+const boss=()=>acts?.id==='admin',isFree=b=>boss()||S.g.free>0&&b.id==='starter';
 const level=p=>1+Math.floor(Math.sqrt(p.xp/12)),need=l=>12*(l-1)**2;
 const cap=()=>BAN[banC()][0],room=()=>PENS[S.pen][0];
 const night=()=>{const h=S.t/60;return h<5||h>=20?1:h<6.500?(6.500-h)/1.500:h>=18?(h-18)/2:0};
@@ -379,7 +380,7 @@ function think(p){const s=p.s.s,d=PETS[p.id];
  const crowd={};for(const q of pets)crowd[q.s.m]=(crowd[q.s.m]||0)+1;
  const ctx={map:p.s.m,open:S.maps.filter(m=>m===p.s.m||conCho(m)),stats:s,night:night(),crowd,since:p.since,rng:R,others:crowd[p.s.m]-1,sp:S.trees.filter(t=>t.k).length};
  const to=wander(p.id,ctx);if(to&&to!==p.s.m&&S.maps.includes(to))return travel(p,to);act(p,choose(p.id,ctx)||{act:'walk'})}
-const here=()=>pets.filter(p=>p.s.m===S.map&&(S.map!=='resto'||(p.qf||0)===quan.floor));
+const here=()=>pets.filter(p=>p.s.m===S.map&&(S.map!=='resto'||(p.qf||0)===quan.floor)&&!phoc.on); // chơi chung thì phố chỉ có các bé đại diện
 function step(p,dt){
  const s=p.s.s,d=PETS[p.id],zz=p.st==='sleep';p.at+=dt;p.cool=(p.cool||0)-dt;p.foam=Math.max(0,p.foam-dt);p.since+=dt;if(p.lineT>0)p.lineT-=dt;if(p.eff)p.eff.forEach((v,i)=>gain(p,i,v*dt));
  feelTick(p,dt,talk);const nt=farmOf(p.id),fe=FEEL[feelOf(p)],full=pets.filter(q=>q!==p&&q.s.m===p.s.m&&q.s.r===p.s.r).length,nr=[nt.hunger??1,(nt.dirt??1)*vet.dirt(p),(nt.bored??1)*(full<1?nt.quiet??1:full>4?nt.party??1:1),nt.tire??1];
@@ -475,6 +476,7 @@ const G={get S(){return S},get pets(){return pets},get OM(){return OM},hid,get r
  show:showMap,open:v=>open(v),closeDlg(){if($('dlg').open)$('dlg').close()},redraw(){memo.db='';panel(true)},row:(...a)=>row(...a),buy:(...a)=>buy(...a),stallName:id=>OM.market.stalls.find(s=>s.id===id).n,
  exportCode:()=>'NTT1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S)))),readCode(t){try{const d=JSON.parse(decodeURIComponent(escape(atob(t.replace(/^NTT1\./,'').replace(/\s+/g,'')))));return valid(d)?d:null}catch{return null}},importSave(d){d.rs=RS;$('dlg').close();start0(d);swap();save(true);tip('Đã nhập nông trại từ mã sao lưu')}};
 const kho=createKho(G,{cv,drops:()=>drops,cam:()=>({CX,VW,W,H,HZ,Z}),camX:x=>{goal=null;glide=0;camX(x)},hand(){tool='hand';digging=false;mouse=null;sel=null;ui()}});
+const phoc=createPho(G,{ten:()=>acts.ten,vung:()=>({x0:46,x1:W-46,y0:HZ+118,y1:H-(PHONE.matches?96:92)}),chan:(x,y)=>blocked(x,y,'city')});
 const nau=createNau(G),gon=createGon({sfx:SFX,house,mute:()=>S.mute}),dex=createDex(G),quan=createQuan(G),son=createSon(G),dua=createDua(G),vet=createVet(G),tttm=createTttm(G),guide=createHuongDan({get S(){return S},get pets(){return pets},get OM(){return OM},get tool(){return tool},get small(){return PHONE.matches},touch:touchUi,house,mapName:id=>mapOf(id).n,show:id=>{if(quan.on)quan.leave();if(market.on)market.leave();if(S.map!==id)showMap(id)},enter:()=>enterRoom('hall'),look:x=>camTo(()=>x),xy(x,y){const b=cv.getBoundingClientRect();return[(x-CX)*Z+b.left,y*Z+b.top,Z]},/* gọi một bé về sân cho bước cần có bé */goi(){const L=pets.filter(p=>!p.sk&&!p.outing&&!['resto','market'].includes(p.s.m)),p=L.find(p=>p.s.m!=='house')||L[0];if(!p)return;if(p.s.m==='house')return comeOut(p);leaveJob(p);p.s.m='farm';p.since=0;p.then=null;p.z=p.vz=0;setXY(p.s,W-40,yard().y0+60);walk(p,O.barn.x+Math.min(260,W*.3),yard().y0+90,true)},dongBang:()=>$('dlg').close(),hand(){tool='hand';digging=false;ui()},unfold:()=>fold(false),/* bé đứng che chỗ cần chạm thì đi ra chỗ khác */away(x,y,r){for(const p of here())if(['idle','move','happy'].includes(p.st)&&Math.abs(p.x-x)<r+44&&p.y>y-r-10&&p.y<y+r+130&&!(p.st==='move'&&p.fast))walk(p,clamp(x-240,60,W-60),clamp(p.y+30,yard().y0+30,yard().y1),true)},busy:()=>!ready||!!veil||!!document.querySelector('dialog[open],.case-overlay')||!!trip||house.on&&!house.hall||decor.on,tip:m=>tip(m),save:f=>save(f),sfx:SFX,ui:()=>ui()}),chores=createChores(G),market=createMarket(G),social=createSocial(G),panels=createPanels(G),decor=createDecor(G);
 
 /* ---------- Vòng lặp ---------- */
@@ -482,7 +484,7 @@ let slow=1; // các bé đói, bẩn chậm hơn một nửa khi bạn không nh
 let last=0,acc=0,T=0,shellT=8;
 function tick(dt){hetNghe();if(gat){if(!gat.mep)gat.lau=0;else if((gat.lau=(gat.lau||0)+dt)>.3){camX(CX+gat.mep*180*dt);gatMove(...gat.cuoi)}}
  T+=dt;S.t+=dt*flow()*(market.on?.5:quan.speed);if(S.t>=1440){S.t-=1440;S.day++;S.q=newQuests();tip(`Ngày ${S.day}. Có việc mới trong danh sách`)}
- for(const p of pets)step(p,dt);gian(dt);tuNau(dt);chores.tick(dt);market.tick();quan.tick(dt);social.tick(dt);vet.tick(dt);kho.tick(dt);
+ for(const p of pets)step(p,dt);gian(dt);tuNau(dt);chores.tick(dt);market.tick();quan.tick(dt);social.tick(dt);vet.tick(dt);kho.tick(dt);phoc.tick(dt);phoc.hud();
  if(S.pot&&(S.pot.t+=dt)>=DISH[S.pot.k].time){const k=S.pot.k;S.pot=null;stash(k,1);SFX.up();tip(`Nấu xong ${DISH[k].n.toLowerCase()}, đã cất vào tủ lạnh`);save()}
  for(const p of S.plots)tickPlot(p,dt);for(const p of S.trees)tickTree(p,dt);
  if(S.maps.includes('beach')&&(shellT-=dt)<0){shellT=rnd(18,34);if(drops.filter(d=>d.k).length<5){const[x,y]=spot('beach');drops.push({k:'shell',m:'beach',x,y,n:2+(R()*4|0),z:0,v:0,l:0})}}
@@ -502,7 +504,7 @@ function draw(){
  if(farm){if(S.up.tree)L.push([O.tree.y,()=>drawDecor('tree')]);if(S.up.flowers)L.push([O.flowers.y,()=>drawDecor('flowers')]);if(S.up.lamp)O.lamp.forEach(o=>L.push([o.y,()=>drawLamp(o)]))}
  for(const d of drops)if(d.m===S.map)L.push([d.y,()=>{ell(c,d.x,d.y+9,10,4,'#1f5a2a55');ic(d.k||'coin',d.x,d.y-d.z-2,28)}]);
  if(ball&&!(ball.by))L.push([ball.y,()=>{ell(c,ball.x,ball.y,11,4,'#1f5a2a55');ic('ball',ball.x,ball.y-12-ball.z,28)}]);
- if(S.map==='track'){const b=dua.bang(c,t);if(b)L.push(b)}if(S.map==='resto')L.push(...quan.draws(c,t,calm));if(S.map==='city'&&S.quan.till>0)L.push([99998,()=>bubble(V.rest.x+132,V.rest.y-88,'coin',1.1,t)]);
+ if(S.map==='track'){const b=dua.bang(c,t);if(b)L.push(b)}if(S.map==='resto')L.push(...quan.draws(c,t,calm));if(phoc.on)L.push(...phoc.draws(c,t));if(S.map==='city'&&S.quan.till>0)L.push([99998,()=>bubble(V.rest.x+132,V.rest.y-88,'coin',1.1,t)]);
  for(const p of here())if(p.st!=='grab'&&!hid(p.id))L.push([p.y,()=>{drawPet(p,t);if(ball?.by===p)ic('ball',p.x,p.y-40,28)}]);
  L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
  const n=S.map==='resto'||S.map==='mall'?0:night()*(S.map==='city'?.5:1);if(n>0){c.fillStyle=`rgba(22,28,92,${.46*n})`;c.fillRect(0,0,W,H);const lights=farm?[[O.barn.x,O.barn.y-30,90]]:M.lights(V);if(farm&&S.up.lamp)O.lamp.forEach(o=>lights.push([o.x+22,o.y-70,140]));c.globalCompositeOperation='lighter';for(const[x,y,r]of lights){const g=c.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,`rgba(255,196,96,${.42*n})`);g.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}c.globalCompositeOperation='source-over';
@@ -558,8 +560,10 @@ function tap(x,y){
  if(S.map==='farm'&&house.over(x-CX,y))return goIn();
  if(S.map==='market'){market.hit(x,y);return}if(S.map==='mall'){tttm.hit(x,y);return}if(S.map==='track'&&dua.trung(x,y))return dua.mo();
  if(S.map==='farm'&&Math.abs(x-O.sign.x)<70&&y>O.sign.y-108&&y<O.sign.y-30)return goMap(y<O.sign.y-70?'garden':'city');
+ if(phoc.on&&phoc.trung(x,y))return;
  if(S.map==='city'){const on=o=>Math.abs(x-o.x)<o.w/2&&y<o.y+12&&y>o.y-(o.h||150);if(on(V.rest))return quan.enter();if(on(V.hall))return open('trip');if(on(V.shops[1]))return tttm.enter();if(V.shops.some(on))return tip('Tiệm này sắp mở, chờ thêm chút nhé')}
  if(V.gate&&Math.abs(x-V.gate.x)<V.gate.w/2&&y<V.gate.y+6&&y>V.gate.y-V.gate.h)return goMap('farm');
+ if(phoc.on&&phoc.di(x,y))return;
  const i=plantAt(x,y);if(i>=0)return V.plots?garden(i):grove(i);
  if(S.map==='farm'&&Math.abs(x-O.trough.x)<82*banW()&&Math.abs(y-O.trough.y+22)<38)return open('table');
  if(tool==='ball'){if(y<HZ+40)return;const q=yard();return throwBall(clamp(x,q.x0,q.x1),clamp(y,q.y0,q.y1))}
@@ -681,7 +685,7 @@ function sell(k,n){n=Math.min(n,stock(k));if(k==='carrot')S.food.carrot-=n;else 
 const buy=(k,cost,off)=>off?`<button class="buy" disabled>${off}</button>`:`<button class="buy" data-b="${k}" ${S.coins<cost?'disabled':''}>${svg('coin')}${cost}</button>`;
 const row=(pic,t,d,b)=>`<div class="row"><div class="pic${pic[0]==='@'?' face':''}" ${pic[0]==='@'?`style="${face(pic.slice(1))}"`:''}>${pic[0]==='@'?'':svg(pic)}</div><p><strong>${t}</strong><br>${d}</p>${b}</div>`;
 function panel(force){
- if(view==='data'&&!force&&memo.db)return;let h='';const px=panels.view(view)||son.view(view)||tttm.view(view)||kho.view(view);if(px){$('dt').textContent=px.t;h=guide.loi(view)+px.h}
+ if(view==='data'&&!force&&memo.db)return;let h='';const px=panels.view(view)||son.view(view)||tttm.view(view)||kho.view(view)||phoc.view(view);if(px){$('dt').textContent=px.t;h=guide.loi(view)+px.h}
  if(view==='shop'){$('dt').textContent=`Cửa hàng, bạn có ${S.coins} xu`;const nx=PENS[S.pen+1];
   const st=Object.keys(S.store).filter(k=>S.store[k]>0&&ALL[k]),sum=st.reduce((a,k)=>a+S.store[k]*ALL[k].sell,0);
   h=(guide.shop&&stock('carrot')?'<div class="hd-ban"><img src="nguoi-hd.webp" alt=""><p><strong>Bấm nút Bán hết đang sáng</strong><br>để đổi cà rốt lấy xu nhé.</p></div>':'')+'<h3>Bán nông sản</h3>'+(st.length>1?`<div class="acts"><button class="buy big" data-sc="*">Bán hết trừ cà rốt ${svg('coin')}${sum}</button></div>`:'')+['carrot',...st].map(k=>{const n=stock(k);return row(k,`${ALL[k].n} (có ${n})`,`Mỗi cái ${ALL[k].sell} xu`,`<div class="two"><button class="buy alt" data-sc="${k}" data-n="1" ${n?'':'disabled'}>Bán 1</button><button class="buy" data-sc="${k}" ${n?'':'disabled'}>Bán hết ${svg('coin')}${n*ALL[k].sell}</button></div>`)}).join('')+'<p>Đồ ăn, nguyên liệu và hạt giống mua ở chợ, mở cả ngày.</p>';
@@ -721,7 +725,7 @@ function openLot(n){const box=CASES.find(c=>c.id===S.g.box)||CASES[0],cost=boss(
   onOpen(){veil=null;ui()},sell(L){let g=0;for(const i of L)if(S.g.dup[i]>0){S.g.dup[i]--;g+=SELL[PETS[i].r]}S.coins+=g;SFX.coin();save(true);ui();return g},
   price:()=>S.coins>=cost?`Mở tiếp ${n} hòm, ${cost?cost+' xu':'miễn phí'}`:null,short:()=>`Còn thiếu ${cost-S.coins} xu`,onClose(){veil=null;save();ui()}})}
 $('db').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
- if(!('v'in D)&&(son.click(D)||kho.click(D)||tttm.click(D)||panels.click(D)))return;if(D.v){view=D.v;panels.open();panel(true);$('dlg').scrollTop=0;return}if(D.c){S.g.box=D.c;return panel()}if('open'in D)return openBox(+D.open||1);
+ if(!('v'in D)&&(son.click(D)||kho.click(D)||phoc.click(D)||tttm.click(D)||panels.click(D)))return;if(D.v){view=D.v;panels.open();panel(true);$('dlg').scrollTop=0;return}if(D.c){S.g.box=D.c;return panel()}if('open'in D)return openBox(+D.open||1);
  if(D.sc){const got=(D.sc==='*'?Object.keys(S.store).filter(k=>ALL[k]):[D.sc]).reduce((a,k)=>a+sell(k,D.n?1:1e9),0);if(!got)return;SFX.coin();save();ui();return tip(`Bán được ${got} xu`)}
  if(D.ep||'epx'in D){if(!boss())return;const L=S.g.ep??=[];if('epx'in D)L.length=0;else if(L.length<10)L.push(D.ep);else return tip('Chọn tối đa 10 bé.');SFX.coin();save();return ui()}
  if('giu'in D){S.g.giu=!S.g.giu;save();return ui()}
@@ -755,14 +759,14 @@ async function boot(){
  await Promise.all(all);layout();gian(0,true);camHome();juke.recall();mini=createMinimap({root:$('stage'),maps:MAPS,pets:PETS,onGo:id=>{mini.close();goMap(id)},onBuy:buyMap,more:[['Nhà hàng','pot',()=>{mini.close();quan.enter()}],['Đi chợ','basket',()=>{mini.close();open('trip')}],['TTTM','bag',()=>{mini.close();if(!market.on)tttm.enter()}]].map(([n,k,f])=>[svg(k)+n,f])});sel=null;ready=true;last=performance.now();$('load').hidden=true;ui();
  if(!S.pets.length)hello();else if(!S.tip&&S.hd<0){S.tip=1;tip(HOWTO)}
  setTimeout(hoiAfk,900);
- window.farm={guide,nau,kho,vet,dex,quan,son,tttm,chores,market,social,panels,decor,showMap,enterRoom,setRoom,bedtime,toTable,feed,takeFood,stash,catchUp,open,get cur(){return cur},house,juke,goHome,comeOut,goIn,goMap,buyMap,travel,act,get OM(){return OM},get drops(){return drops},get S(){return S},get pets(){return pets},tick,get O(){return O},get Z(){return Z},get cam(){return{CX,VW,W,H}},camX}}
+ window.farm={guide,nau,phoc,kho,vet,dex,quan,son,tttm,chores,market,social,panels,decor,showMap,enterRoom,setRoom,bedtime,toTable,feed,takeFood,stash,catchUp,open,get cur(){return cur},house,juke,goHome,comeOut,goIn,goMap,buyMap,travel,act,get OM(){return OM},get drops(){return drops},get S(){return S},get pets(){return pets},tick,get O(){return O},get Z(){return Z},get cam(){return{CX,VW,W,H}},camX}}
 const hot=window.claude?.hot;
 /** Bản lưu đầy đủ để thử tính năng, chỉ bật trên artifact. */
 function adminSave(){const d=fresh();d.hd=-1;d.coins=99999;d.pen=LEVELS.length-1;d.solo=DU/2;d.tip=1;d.maps=MAPS.map(m=>m.id);d.t=6.2*60;
  d.pets=Object.keys(PETS).reverse().map(id=>Object.assign(newPet(id,rnd(.2,.8),rnd(.2,.9),[80,85,80,90]),{xp:12*81}));d.g.ever=Object.keys(PETS);d.g.opened=1;
  for(const k in FOOD)d.food[k]=DISH[k]?.hid?0:20;d.store={};for(const k of[...Object.keys(ALL),...Object.keys(INGR)])if(k!=='carrot')d.store[k]=30;d.seeds={};for(const k in ALL)if(k!=='carrot')d.seeds[k]=10;
  for(const k in UP)d.up[k]=1;d.furn={};for(const k in FURN)d.furn[k]=FURN[k].mall?0:2;d.styles={w:WALLS.map((_,i)=>i),f:FLOORS.map((_,i)=>i)};return d}
-acts=createAccounts({admin:coAdmin?adminSave:null,faces:Object.keys(PETS).map(id=>({id,n:PETS[id].n,rare:RARITIES.indexOf(PETS[id].r)>=RARITIES.indexOf('secret')})),valid,fresh,play,flush:()=>save(),help:()=>open('help'),
+acts=createAccounts({admin:coAdmin?adminSave:null,adminG:adminSave,faces:Object.keys(PETS).map(id=>({id,n:PETS[id].n,rare:RARITIES.indexOf(PETS[id].r)>=RARITIES.indexOf('secret')})),valid,fresh,play,flush:()=>save(),help:()=>open('help'),
  sum:d=>`Ngày ${d.day}, ${d.coins} xu, ${d.pets.length+(d.g?.rest?.length||0)} bé`,close(){if($('dlg').open)$('dlg').close();mini?.close()}});
 hot?.snapshot?.(()=>!dead&&acts.id&&S?{id:acts.id,s:S,at:Date.now()}:{});
 const start=h=>acts.start(h);

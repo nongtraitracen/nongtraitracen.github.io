@@ -17,19 +17,24 @@ async function hash(id,pin){const b=await crypto.subtle.digest('SHA-256',new Tex
 
 /** host: {faces:[{id,n,rare}] (rare: cấp Bí ẩn trở lên, chỉ chọn được khi đã có bé đó), valid(save), fresh(), sum(save), play(save), close(), help()} */
 const GI='<svg viewBox="0 0 48 48" aria-hidden="true" style="background:#fff;border-radius:50%;padding:3px;width:24px;height:24px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+/** Người Google được mở tài khoản Admin trên trang web. Chỉ ghi mã băm, không ghi địa chỉ thư vì kho mã là công khai. Đây là khoá cho vui, không phải bảo mật. */
+const QUYEN=['d100f1a6b480518a7117972c1d15b5d6de87a9506b519e81e132f5c1e8b22fe8'];
+const bam=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccounts(host){
+ let quyen=false;const ad=()=>host.admin||(quyen?host.adminG:null);
+ const xetQuyen=async()=>{const u=me,h=u?.mail?await bam('nongtrai:'+u.mail.trim().toLowerCase()):'';if(u===me)quyen=QUYEN.includes(h);return quyen};
  const hasCloud=!!window.claude?.use,DEV=rd(LIST+'-may')||rid(),SID=canGoogle?DEV+':'+rid():rid();if(canGoogle)wr(LIST+'-may',DEV);
  const sameDev=by=>by===SID||(canGoogle&&String(by).startsWith(DEV+':'));
  let me=canGoogle?parse(rd(GU)):null,off=null,busyG=false; // me: {id,mail} người Google đang đăng nhập
  let acc=null,base=0,col=null,synced=false,dirty=false,last=0,chain=Promise.resolve(),mode=hasCloud||me?'wait':'local',view='list',pickId=null,note='',faceSel=host.faces[0].id;
  const all=()=>{const l=parse(rd(LIST));return Array.isArray(l)?l.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string'):[]};
  /** Chỉ thấy tài khoản chung của máy và tài khoản của người Google đang đăng nhập. */
- const list=()=>all().filter(a=>(!a.own||a.own===me?.id)&&(a.id!=='admin'||host.admin));
+ const list=()=>all().filter(a=>(!a.own||a.own===me?.id)&&(a.id!=='admin'||ad()));
  const find=id=>list().find(a=>a.id===id);
  const patch=(id,o)=>{const a=all().find(a=>a.id===id);if(!a)return;store(Object.assign(a,o));if(acc?.id===id)Object.assign(acc,o)};
  const store=a=>{const l=all(),i=l.findIndex(b=>b.id===a.id);i<0?l.push(a):l[i]=a;wr(LIST,JSON.stringify(l))};
  const drop=id=>{wr(LIST,JSON.stringify(all().filter(a=>a.id!==id)));rm(slot(id));if(rd(CUR)===id)rm(CUR);if(here.get()===id)here.set()};
- const old=d=>!(d?.rs>=RS),renew=id=>{const d=id==='admin'&&host.admin?host.admin():host.fresh();d.lai=1;return d};
+ const old=d=>!(d?.rs>=RS),renew=id=>{const d=id==='admin'&&ad()?ad()():host.fresh();d.lai=1;return d};
  /** Xoá bản lưu cũ của mọi tài khoản trên máy này. Giữ nguyên dấu giờ để bản mới hơn ở máy khác vẫn được nhận. */
  const wipe=()=>{if(old(parse(rd(KEY))))rm(KEY);for(const a of all()){const d=parse(rd(slot(a.id)));if(d&&old(d)){const n=renew(a.id);wr(slot(a.id),JSON.stringify(n));a.sum=host.sum(n);store(a)}}};
  const legacy=()=>{const d=parse(rd(KEY));return host.valid(d)?d:null};
@@ -93,10 +98,10 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
  async function google(){if(busyG)return; // bấm lại trong lúc cửa sổ Google còn treo thì mở cửa sổ mới
   let u;try{u=await signIn()}catch(e){if(e.message&&!busyG){note=e.message;if(dlg.open)draw()}return}
   if(busyG)return;busyG=true;try{
-  if(me&&me.id!==u.id)hide();me=u;wr(GU,JSON.stringify(u));note='Đang lấy nông trại của bạn…';if(dlg.open)draw();
+  if(me&&me.id!==u.id)hide();me=u;wr(GU,JSON.stringify(u));note='Đang lấy nông trại của bạn…';await xetQuyen();if(dlg.open)draw();
   try{await link();note=''}catch{note='Đã đăng nhập nhưng chưa nối được mạng, game sẽ tự thử lại.';setMode('late');setTimeout(()=>{if(me&&!col)resume()},15000)}
   if(dlg.open)show('list',note)}finally{busyG=false}}
- const hide=()=>{off?.();off=null;col=null;synced=false;if(acc?.own){acc=null;here.set();host.close()}me=null;rm(GU)};
+ const hide=()=>{off?.();off=null;col=null;synced=false;if(acc?.own||acc?.id==='admin'&&!host.admin){acc=null;here.set();host.close()}me=null;quyen=false;rm(GU)};
  async function logout(){if(busyG)return;busyG=true;try{if(acc){host.flush();push(acc.id)}await Promise.race([chain,new Promise(r=>setTimeout(r,6000))]);hide();setMode('local');signOut().catch(()=>{});show('list','Đã đăng xuất. Đăng nhập lại Google là thấy nông trại của bạn.')}finally{busyG=false}}
  addEventListener('storage',e=>{if(acc&&e.key===slot(acc.id)&&e.newValue)kick('Tài khoản này vừa được mở ở thẻ khác. Bấm Chơi để chơi tiếp ở đây.')});
 
@@ -129,12 +134,12 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
   if(view==='pin'&&a){t=`Chào ${a.name}`;h=`<form novalidate>${pinBox('Nhập mã 4 số')}${err}<div class="acts"><button class="buy big">Vào chơi</button><button type="button" class="buy alt" data-back>Quay lại</button></div></form>`}
   if(view==='del'&&a){t=`Xoá ${a.name}?`;h=`<form novalidate><p>Toàn bộ xu, chibi, map và cây của ${esc(a.name)} sẽ mất, không lấy lại được.</p>${a.pin?pinBox('Nhập mã 4 số để xoá'):''}${err}<div class="acts"><button class="buy big">Xoá hẳn</button><button type="button" class="buy alt" data-back>Giữ lại</button></div></form>`}
   if(view==='list'||view==='new')h+=gBox();
-  if(host.admin&&(view==='list'||view==='new'))h+=`<div class="ac-admin"><p><strong>Tài khoản admin</strong><br>Để thử tính năng: đủ mọi bé, mở hết map và phòng, nhiều xu, mở hòm miễn phí không giới hạn. Tách riêng với các tài khoản khác.</p><button type="button" class="buy alt" data-admin>${find('admin')?'Vào admin':'Tạo admin'}</button>${find('admin')?'<button type="button" class="buy alt" data-admin="new">Làm mới</button>':''}</div>`;
+  if(ad()&&(view==='list'||view==='new'))h+=`<div class="ac-admin"><p><strong>Tài khoản admin</strong><br>Để thử tính năng: đủ mọi bé, mở hết map và phòng, nhiều xu, mở hòm miễn phí không giới hạn. Tách riêng với các tài khoản khác.</p><button type="button" class="buy alt" data-admin>${find('admin')?'Vào admin':'Tạo admin'}</button>${find('admin')?'<button type="button" class="buy alt" data-admin="new">Làm mới</button>':''}</div>`;
   dlg.innerHTML=`<header><h2 id="whoT">${esc(t)}</h2>${acc?'<button class="x" data-x aria-label="Đóng">×</button>':''}</header><div class="body">${h}<p class="ac-where">${where()}</p></div>`}
  const fail=m=>{note=m;const e=dlg.querySelector('.ac-err');if(e)e.textContent=m};
  dlg.addEventListener('change',e=>{if(e.target.name==='face')faceSel=e.target.value});
  dlg.addEventListener('click',e=>{if(e.target===dlg&&acc)return dlg.close();const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if('x'in D)dlg.close();else if('admin'in D){if(acc?.id==='admin'&&D.admin!=='new')return dlg.close();if(acc?.id==='admin')acc=null;else leave();if(!find('admin')||D.admin==='new'||!host.valid(parse(rd(slot('admin'))))){const d=host.admin();wr(slot('admin'),JSON.stringify(d));store({id:'admin',name:'Admin',face:host.faces[0].id,pin:'',at:Date.now(),sum:host.sum(d)})}play('admin')}else if(D.go)enter(D.go);else if('google'in D)google();else if('out'in D)logout();else if('new'in D)show('new');else if('face'in D){host.flush();show('face')}else if('back'in D)show('list');else if('help'in D){dlg.close();host.help()}else if(D.del){pickId=D.del;show('del')}});
+  if('x'in D)dlg.close();else if('admin'in D){if(acc?.id==='admin'&&D.admin!=='new')return dlg.close();if(acc?.id==='admin')acc=null;else leave();if(!find('admin')||D.admin==='new'||!host.valid(parse(rd(slot('admin'))))){const d=ad()();wr(slot('admin'),JSON.stringify(d));store({id:'admin',name:'Admin',face:host.faces[0].id,pin:'',at:Date.now(),sum:host.sum(d)})}play('admin')}else if(D.go)enter(D.go);else if('google'in D)google();else if('out'in D)logout();else if('new'in D)show('new');else if('face'in D){host.flush();show('face')}else if('back'in D)show('list');else if('help'in D){dlg.close();host.help()}else if(D.del){pickId=D.del;show('del')}});
  let busy=false;
  dlg.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;try{const F=e.target.elements,pin=F.pin?.value.trim()||'';
   if(view==='new'){const name=F.name.value.trim().replace(/\s+/g,' ');
@@ -153,11 +158,11 @@ if(cur&&a)kicked='Tài khoản này vừa được mở ở nơi khác. Bấm Ch
  const btn=document.getElementById('accB');btn.onclick=()=>show('list');
  function badge(){btn.hidden=!acc;if(!acc)return;btn.querySelector('.ac-face').style.backgroundImage=`url(pets/${acc.face}-face.webp)`;btn.querySelector('.ac-name').textContent=acc.name;btn.setAttribute('aria-label',`Tài khoản ${acc.name}, bấm để đổi`)}
 
- return{save,dlg,get id(){return acc?.id??null},
+ return{save,dlg,get id(){return acc?.id??null},get ten(){return acc?.name||''},
   /** Ngừng hẳn ở trang này vì game chạy tiếp trong khung xoay (khung.js). */
   stop(){acc=null;col=null;synced=false},
   /** Vào thẳng tài khoản chơi gần nhất, hoặc hiện màn hình chọn. h: trạng thái trang giữ lại khi artifact có bản mới. */
-  async start(h){if(host.valid(h))wr(KEY,JSON.stringify(h));
+  async start(h){if(me)await xetQuyen().catch(()=>{});if(host.valid(h))wr(KEY,JSON.stringify(h));
    else if(h?.id&&find(h.id)&&host.valid(h.s)){wr(slot(h.id),JSON.stringify(h.s));const a=find(h.id);a.at=Math.max(a.at,h.at||0);store(a)}
    wipe();if(hasCloud){const c=connect().catch(()=>setMode('local'));await Promise.race([c,new Promise(r=>setTimeout(r,5000))])}
    else if(me){const c=resume();await Promise.race([c,new Promise(r=>setTimeout(r,4000))])}
