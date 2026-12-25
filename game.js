@@ -121,7 +121,7 @@ const VOHAN=999999;
 function adminUp(){Object.defineProperty(S,'coins',{get:()=>VOHAN,set(){},enumerable:true,configurable:true});S.pen=LEVELS.length-1;S.up.trough=BAN.length-1;S.solo=Math.max(S.solo||0,DU/2);for(const id in PETS)if(!S.g.ever.includes(id)){S.g.ever.push(id);S.pets.unshift(newPet(id,.5,.5,[80,85,80,90]))}
  while(S.g.rest.length&&S.pets.length<room())S.pets.push(Object.assign(S.g.rest.shift(),{m:'farm',u:rnd(.2,.8),v:rnd(.2,.9)}));while(S.pets.length>room())S.g.rest.push(S.pets.pop());fixRooms(S)}
 /** Dọn sân cũ rồi dựng lại sân theo S hiện tại. */
-function swap(){house.reset();juke.close();decor.close();market.reset();quan.reset();son.reset();chores.reset();kho.reset();social.reset();cur='hall';document.body.classList.remove('atmarket','atquan');veil=null;drops=[];fx=[];ball=null;sel=null;digging=false;digAt=-1;pets=S.pets.map(mk);pets.forEach(p=>load(p.id));view0();tool='hand';juke.recall();ui()}
+function swap(){house.reset();juke.close();decor.close();market.reset();quan.reset();son.reset();chores.reset();kho.reset();social.reset();cur='hall';document.body.classList.remove('atmarket','atquan');veil=null;drops=[];fx=[];ball=null;sel=null;digging=false;digAt=-1;gat=null;pets=S.pets.map(mk);pets.forEach(p=>load(p.id));view0();tool='hand';juke.recall();ui()}
 /** Bổ sung phần nhiều map và trồng cây cho bản lưu mới hoặc cũ. */
 function start0(d){S=d;S.hd??=-1;vang=S.luc?Math.max(0,(Date.now()-S.luc)/1000):0;
  const ids=MAPS.map(m=>m.id);S.maps=['farm','garden','city',...(S.maps||[]).filter(i=>!['farm','garden','city'].includes(i)&&ids.includes(i))];if(!S.maps.includes(S.map))S.map='farm';
@@ -480,7 +480,7 @@ const nau=createNau(G),gon=createGon({sfx:SFX,house,mute:()=>S.mute}),dex=create
 /* ---------- Vòng lặp ---------- */
 let slow=1; // các bé đói, bẩn chậm hơn một nửa khi bạn không nhìn
 let last=0,acc=0,T=0,shellT=8;
-function tick(dt){hetNghe();
+function tick(dt){hetNghe();if(gat){if(!gat.mep)gat.lau=0;else if((gat.lau=(gat.lau||0)+dt)>.3){camX(CX+gat.mep*180*dt);gatMove(...gat.cuoi)}}
  T+=dt;S.t+=dt*flow()*(market.on?.5:quan.speed);if(S.t>=1440){S.t-=1440;S.day++;S.q=newQuests();tip(`Ngày ${S.day}. Có việc mới trong danh sách`)}
  for(const p of pets)step(p,dt);gian(dt);tuNau(dt);chores.tick(dt);market.tick();quan.tick(dt);social.tick(dt);vet.tick(dt);kho.tick(dt);
  if(S.pot&&(S.pot.t+=dt)>=DISH[S.pot.k].time){const k=S.pot.k;S.pot=null;stash(k,1);SFX.up();tip(`Nấu xong ${DISH[k].n.toLowerCase()}, đã cất vào tủ lạnh`);save()}
@@ -508,7 +508,7 @@ function draw(){
  const n=S.map==='resto'||S.map==='mall'?0:night()*(S.map==='city'?.5:1);if(n>0){c.fillStyle=`rgba(22,28,92,${.46*n})`;c.fillRect(0,0,W,H);const lights=farm?[[O.barn.x,O.barn.y-30,90]]:M.lights(V);if(farm&&S.up.lamp)O.lamp.forEach(o=>lights.push([o.x+22,o.y-70,140]));c.globalCompositeOperation='lighter';for(const[x,y,r]of lights){const g=c.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,`rgba(255,196,96,${.42*n})`);g.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}c.globalCompositeOperation='source-over';
   c.fillStyle='#fff';for(let i=0;i<34;i++){c.globalAlpha=n*(.35+.6*((i*37%10)/10));c.fillRect((i*197.300)%W,(i*61.700)%(HZ*.6),2.200,2.200)}c.globalAlpha=1}
  for(const p of pets)if(p.st==='grab')drawPet(p,t);
- for(const f of fx){if(f.m&&f.m!==S.map)continue;c.globalAlpha=Math.min(1,f.l*2);if(f.txt){c.font='800 20px "Baloo 2",sans-serif';c.textAlign='center';c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#14381f';c.strokeText(f.txt,f.x,f.y);c.fillStyle='#ffe08a';c.fillText(f.txt,f.x,f.y)}else ic(f.k,f.x,f.y,f.s)}c.globalAlpha=1;
+ for(const f of fx){if(f.m&&f.m!==S.map)continue;c.globalAlpha=Math.min(1,f.l*2);if(f.txt){c.font='800 20px "Baloo 2",sans-serif';c.textAlign='center';c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#14381f';c.strokeText(f.txt,f.x,f.y);c.fillStyle='#ffe08a';c.fillText(f.txt,f.x,f.y)}else if(f.k==='ring'){const q=1-f.l/.35;c.strokeStyle='#fff6b8';c.lineWidth=5*(1-q)+1;c.beginPath();c.ellipse(f.x,f.y,34+q*18,15+q*8,0,0,7);c.stroke()}else ic(f.k,f.x,f.y,f.s)}c.globalAlpha=1;
  if(drag?.timer&&!drag.on&&!drag.rub&&!drag.held){const q=(performance.now()-drag.t0)/HOLD;if(q>.25){c.lineWidth=6;c.lineCap='round';c.strokeStyle='#14381f66';c.beginPath();c.arc(drag.x,drag.y,24,0,7);c.stroke();c.strokeStyle='#ffc93c';c.beginPath();c.arc(drag.x,drag.y,24,-1.571,-1.571+6.283*Math.min(1,q));c.stroke()}}
  kho.tren(c);
  if(mouse&&tool!=='hand'&&!drag&&!house.on)ic(cursorIcon(),mouse[0]+14,mouse[1]+10,34);
@@ -548,6 +548,8 @@ cv.addEventListener('pointerdown',e=>{
  const p=!d&&hit(x,y);
  if(p&&tool!=='ball'&&!(tool==='sapling'&&plantAt(x,y)>=0)){if(tool==='food'){if(wide()&&e.pointerType!=='mouse'){pan={id:e.pointerId,sx,x,y,cx:CX,on:false,fn:()=>feed(p,food),px:sx,pt:performance.now(),v:0};return}return feed(p,food)}const g=drag={p,x,y,sx,sy:y,on:false,soap:tool==='soap',touch:e.pointerType!=='mouse',head:e.pointerType!=='mouse'&&headAt(x,y)===p,t0:performance.now()};rub=null;if(g.soap){wash(p,5);SFX.splash();return}
   if(p.st==='move'){p.then=null;go(p,'idle',1.500)}g.id=e.pointerId;g.t0=e.timeStamp;g.timer=setTimeout(()=>{if(drag!==g||g.on||g.rub)return;g.held=true;SFX.pat();voice(p.id,'tap',true);select(p.id)},HOLD);return}
+ // chạm trúng ô trồng: vuốt tiếp là làm luôn các ô đi qua, nhấc tay ngay thì như chạm thường
+ if(!d&&!p){const i=plantAt(x,y);if(gatDuoc(i)){gat={id:e.pointerId,sx,x,y,x0:x,y0:y,on:false,i:-1,gieo:tool==='sapling'||oSt(i)==='empty',n:{},xu:0,het:false,touch:e.pointerType!=='mouse',mep:0};return}}
  // map rộng hơn màn hình: chờ nhấc tay mới biết là chạm hay vuốt
  if(wide()){pan={id:e.pointerId,sx,x,y,cx:CX,on:false,done:!!d,px:sx,pt:performance.now(),v:0};return}
  if(!d)tap(x,y)});
@@ -565,7 +567,7 @@ function tap(x,y){
 /** Bé đang được nhấc đi theo ngón tay. */
 function carry(g){const x=g.sx+CX,y=g.sy,p=g.p;g.home=S.map==='farm'&&house.over(g.sx,y);house.hover(g.home);const q=yard(),fy=clamp(y+66,HZ+34,H-10);setXY(p.s,x,fy);p.z=Math.max(6,p.y-(y+66)+6)}
 cv.addEventListener('pointermove',e=>{
- if(kho.dang){const[sx,y]=pos(e);if(kho.keo(e,sx,y))return}const[sx,y]=pos(e);if(mvT!==null){if(e.pointerId===mvT){if(wide()){if(sx<36)camX(CX-7);else if(sx>VW-36)camX(CX+7)}quan.drag(sx+CX,y)}return}
+ if(kho.dang){const[sx,y]=pos(e);if(kho.keo(e,sx,y))return}const[sx,y]=pos(e);if(gat){if(e.pointerId===gat.id)gatMove(sx,y);return}if(mvT!==null){if(e.pointerId===mvT){if(wide()){if(sx<36)camX(CX-7);else if(sx>VW-36)camX(CX+7)}quan.drag(sx+CX,y)}return}
  if(wipe){if(e.pointerId!==wipe.id)return;const d=Math.hypot(sx-wipe.sx,y-wipe.y);if(d>58){const g=wipe;wipe=null;if(!g.in&&wide())pan={id:g.id,sx,x:g.x,y,cx:CX,on:true,done:true,px:sx,pt:performance.now(),v:0}}return}if(house.on){cv.style.cursor=house.move(sx,y)?'pointer':'default';return}
  if(pan){if(e.pointerId!==pan.id)return;const n=performance.now(),dx=sx-pan.sx;if(!pan.on&&Math.hypot(dx,y-pan.y)>10){pan.on=true;pan.sx=sx;pan.px=sx;pan.pt=n;return}
   if(pan.on){camX(pan.cx-dx);const dt=(n-pan.pt)/1000;if(dt>.008){pan.v=pan.v*.4+(pan.px-sx)/dt*.6;pan.px=sx;pan.pt=n}}return}
@@ -580,6 +582,7 @@ cv.addEventListener('pointermove',e=>{
  if(drag.on){drag.sx=sx;drag.sy=y;carry(drag)}});
 const lift=e=>{if(!pan||e.pointerId!==pan.id)return;const g=pan;pan=null;if(g.on)glide=calm||performance.now()-g.pt>90?0:clamp(g.v,-1600,1600);else if(e.type==='pointerup'&&!g.done&&!house.on)g.fn?g.fn():tap(g.x,g.y)};
 const unwipe=e=>{if(mvT!==null&&e.pointerId===mvT){mvT=null;quan.put();return}if(!wipe||e.pointerId!==wipe.id)return;const g=wipe;wipe=null;if(e.type!=='pointerup'||g.t>.3)return;if(g.in)house.down(g.sx,g.y);else quan.hit(g.x,g.y)};cv.addEventListener('pointerup',unwipe);cv.addEventListener('pointercancel',unwipe);
+cv.addEventListener('pointerup',e=>{if(gat?.id===e.pointerId)gatXong(true)});cv.addEventListener('pointercancel',e=>{if(gat?.id===e.pointerId)gatXong(false)});
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 cv.addEventListener('wheel',e=>{if(house.on||!wide())return;goal=null;camX(CX+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/Z)},{passive:true});
 const end=()=>{if(!drag)return;const{p,on,soap,held,rub:r,timer,home,touch}=drag;drag=null;clearTimeout(timer);if(soap)return;if(on&&home){house.hover(false);if(roomy()){goHome(p);SFX.pat();return tip(`${PETS[p.id].n} vào nhà chơi`)}tip('Trong nhà đang đông, chờ có bé ra đã nhé')}if(on){go(p,'idle',1);p.vz=-1}else if(held||r)return;else if(p.st==='sleep')pat(p);else if(touch){const n=performance.now();if(!(n-(p.last||0)<500)){p.last=n;pat(p)}}else tip(HOWTO)};
@@ -607,8 +610,20 @@ function grove(i){const t=S.trees[i],o=V.spots[i],st=treeState(t),d=TREES[S.sap]
  else if(st==='dry'){waterTree(t);pour(o)}
  else tip(t.g<1?`Cây ${TREES[t.k].n.toLowerCase()} đang lớn, đã được ${Math.floor(t.g*100)}%`:'Cây đang ra quả, đợi thêm chút nhé');save();ui()}
 
+/* ---------- Vuốt qua nhiều ô để trồng, tưới, hái ---------- */
+let gat=null; // {id, sx,y chỗ chạm đầu, x,y chỗ vừa qua, on đã vuốt, i ô vừa làm, gieo có được gieo không, n{việc: số ô}, xu, het hết tiền giống}
+const oSt=i=>V.plots?state(S.plots[i]):treeState(S.trees[i]);
+/** Bắt đầu vuốt từ ô i được không: ô đang có việc, hoặc đang cầm hạt giống. */
+const gatDuoc=i=>i>=0&&!(digging&&tool==='sapling')&&(tool==='sapling'||oSt(i)==='ripe'||oSt(i)==='dry'||oSt(i)==='empty'&&!!V.plots);
+function gatO(i){const g=gat;if(i<0||i===g.i)return;g.i=i;const st=oSt(i);if(st==='grow'||st==='empty'&&(!g.gieo||g.het))return;const xu=S.coins,q=st==='empty'?1:st==='ripe'?(V.plots?CROPS[S.plots[i].k||'carrot'].yield:S.trees[i].n):1;
+ imTip=true;try{V.plots?garden(i):grove(i)}finally{imTip=false}if(oSt(i)===st){if(st==='empty')g.het=true;return}g.n[st]=(g.n[st]||0)+q;g.xu+=Math.max(0,xu-S.coins);fx.push({m:S.map,k:'ring',x:(V.plots||V.spots)[i].x,y:(V.plots||V.spots)[i].y-6,vx:0,vy:0,l:.35,s:1})}
+function gatMove(sx,y){const g=gat,x=sx+CX;if(!g.on){if(Math.hypot(sx-g.sx,y-g.y0)<12)return;g.on=true;goal=null;glide=0}
+ const m=Math.max(1,Math.ceil(Math.hypot(x-g.x,y-g.y)/9));for(let k=1;k<=m;k++)gatO(plantAt(g.x+(x-g.x)*k/m,g.y+(y-g.y)*k/m));g.x=x;g.y=y;mouse=[x,y];g.mep=wide()?sx<36?-1:sx>VW-36?1:0:0;g.cuoi=[sx,y]}
+function gatXong(ok){const g=gat;gat=null;if(g.touch)mouse=null;if(!g.on)return ok&&tap(g.x0,g.y0);const n=g.n,L=[];if(n.ripe)L.push(`hái ${n.ripe} phần`);if(n.empty)L.push(`trồng ${n.empty} ${V.plots?'ô '+CROPS[S.seed].n.toLowerCase():'cây '+TREES[S.sap].n.toLowerCase()}${g.xu?`, hết ${g.xu} xu`:''}`);if(n.dry)L.push(`tưới ${n.dry} ${V.plots?'ô':'cây'}`);
+ if(L.length)tip('Đã '+L.join(', ')+(g.het?'. Hết xu mua giống rồi':n.empty?'. Vuốt lượt nữa để tưới':''));else if(g.het)tip('Chưa đủ xu mua giống này')}
+
 /* ---------- Giao diện ---------- */
-let tt;function tip(m){$('tip').textContent=m;$('tip').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('tip').classList.remove('on'),3200)}
+let tt,imTip=false;function tip(m){if(imTip)return;$('tip').textContent=m;$('tip').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('tip').classList.remove('on'),3200)}
 /** Khuôn mặt bé làm nền cho nút, ô. Từ Thần thoại trở lên có viền chạy vòng, mỗi bậc một màu: Thần thoại cầu vồng, Bí ẩn đen trắng, Độc nhất vàng kim và đỏ ruby. */
 const LAP={mythic:['#ff4d7d,#ffc93c,#7be08a,#4fd0f0,#b18cff,#ff4d7d','lap-glow',3],secret:['#0b0b0d,#fff,#0b0b0d 25%,#fff,#0b0b0d 50%,#fff,#0b0b0d 75%,#fff,#0b0b0d','lap-white',4],chibi:['#ffd21f,#fff7c2,#ff9d00,#c4122f,#ffd21f 50%,#fff7c2,#ff9d00,#c4122f,#ffd21f','lap-gold',2.2]};
 const face=id=>{const r=LAP[PETS[id].r];return r?`background:url(pets/${id}-face.webp) center/cover padding-box,linear-gradient(#cfe8b5,#cfe8b5) padding-box,conic-gradient(from var(--spin,0deg),${r[0]}) border-box;border:${PETS[id].r==='chibi'?4:3}px solid transparent;animation:mythic-spin ${r[2]}s linear infinite,${r[1]} 1.1s ease-in-out infinite alternate`:`background-image:url(pets/${id}-face.webp)`};
@@ -656,7 +671,7 @@ $('foldB').onclick=()=>fold(!S.fold);$('strip').onclick=e=>{const b=e.target.clo
  r.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true)}
 function buyMap(id){const m=mapOf(id);if(!m||S.maps.includes(id)||S.coins<m.price)return;S.coins-=m.price;S.maps.push(id);SFX.up();mini.close();goMap(id);save(true);tip(`Đã mở ${m.n}. ${m.say}`);ui()}
 $('pets').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('add'in b.dataset)return open('chest');if('dex'in b.dataset)return dex.open();const id=b.dataset.p,q=S.pets.find(p=>p.id===id);if(q&&quan.lost()?.id===id)return tip(`${PETS[id].n} đang trốn ở đâu đó. Đi các khu tìm thử xem`);if(q&&q.m==='resto'){tip(`${PETS[id].n} đang làm ở ${S.quan.n}`);return select(sel===id?null:id)}if(q&&q.m!=='house'&&q.m!=='market'&&q.m!==S.map){goMap(q.m);select(id);return follow(id)}select(sel===id?null:id);if(sel)follow(id)};
-$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.t;if(tool==='food'&&!S.food[food])food=Object.keys(FOOD).find(k=>S.food[k])||food;ui();const m={food:'Chọn món rồi chạm vào bé',soap:'Giữ và chà lên người bé để tắm',ball:'Chạm vào sân để ném bóng',sapling:fit()?'Chọn giống rồi chạm vào ô đất trống':'Chỗ này không trồng được. Hãy sang Khu vườn hoặc Vườn cây'}[tool];digging=false;digAt=-1;if(m)tip(m);$('tools').querySelector(`[data-t=${tool}]`).focus({preventScroll:true})};
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.t;if(tool==='food'&&!S.food[food])food=Object.keys(FOOD).find(k=>S.food[k])||food;ui();const m={food:'Chọn món rồi chạm vào bé',soap:'Giữ và chà lên người bé để tắm',ball:'Chạm vào sân để ném bóng',sapling:fit()?'Chọn giống rồi chạm, hoặc vuốt qua nhiều ô để trồng':'Chỗ này không trồng được. Hãy sang Khu vườn hoặc Vườn cây'}[tool];digging=false;digAt=-1;if(m)tip(m);$('tools').querySelector(`[data-t=${tool}]`).focus({preventScroll:true})};
 $('foods').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if('dig'in D){digging=!digging;digAt=-1;tip('Chạm vào cây muốn nhổ')}else if('help'in D){S.help=!S.help;tip(S.help?'Các bé sẽ tự tưới, hái và trồng cà rốt':'Các bé thôi làm vườn, để bạn tự chăm');save()}else if(D.k){digging=false;if(V.plots)S.seed=D.k;else S.sap=D.k;const d=ALL[D.k],q=CROPS[D.k]||TREES[D.k];tip(`${d.n}: bán ${d.sell} xu. ${q.say||''}`)}else food=D.f;ui()};
 $('card').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('close'in b.dataset)return select(null);if('dex'in b.dataset)return dex.open(sel);if('hear'in b.dataset){if(S.mute)return tip('Đang tắt tiếng. Bấm loa ở góc trên để bật');const n=VOICE[sel].c.length;hearN=(hearN+1)%n;tip(`Câu ${hearN+1} trên ${n}`);return speak(sel,hearN)}const p=pets.find(p=>p.id===sel);if(!p||p.st==='grab')return;if(p.s.m==='market')return tip('Bé đang đi chợ cùng bạn');const i=+b.dataset.s;
  if(i===0){const f=[p.wish?.k,DFAV[p.id],PETS[p.id].fav,...Object.keys(FOOD)].find(k=>S.food[k]>0||(RAW[k]&&S.store[k]>0));f?feed(p,f):feed(p,'carrot')}else if(i===1)p.s.s[1]>=98?tip('Bé đang sạch bong'):toBath(p);else if(i===2)pat(p);else p.st==='sleep'?pat(p):p.s.s[3]>=96?tip('Bé đang rất khoẻ'):toBed(p);ui()};
