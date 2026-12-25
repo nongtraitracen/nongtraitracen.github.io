@@ -14,10 +14,10 @@ export function rollRarity(rng,pityHit,w){
  const pool=(pityHit?['epic','legendary','mythic']:RARITIES.slice(0,6)).filter(r=>w[r]>0);
  let x=rng()*pool.reduce((s,r)=>s+w[r],0);for(const r of pool){x-=w[r];if(x<0)return r}return pool.at(-1)}
 /** Mở hòm: g là phần lưu {pity,opened}. Trả về { rarity, id, reel, win, reel2?, win2? } */
-export function openCase(box,pets,g,rng=Math.random){
+export function openCase(box,pets,g,rng=Math.random,ep){ // ep: admin chọn sẵn bé này
  const pity=g.pity[box.id]||0;let rarity=rollRarity(rng,!box.luck&&pity>=PITY-1,box.w);
- if(rarity==='secret'&&rng()<box.chance)rarity='chibi';
- const id=pick(byR(pets,rarity),rng);g.pity[box.id]=RARITIES.indexOf(rarity)>=2?0:pity+1;g.opened++;
+ if(rarity==='secret'&&rng()<box.chance)rarity='chibi';if(ep)rarity=pets[ep].r;
+ const id=ep||pick(byR(pets,rarity),rng);g.pity[box.id]=RARITIES.indexOf(rarity)>=2?0:pity+1;g.opened++;
  const reel=Array.from({length:40},()=>pick(byR(pets,rollRarity(rng,false,box.w)),rng));reel[32]=id;const out={rarity,id,reel,win:32};
  if(RARITIES.indexOf(rarity)>4){out.reel2=Array.from({length:30},()=>pick(byR(pets,rng()<.18?'chibi':'secret'),rng));out.reel2[24]=id;out.win2=24}
  return out}

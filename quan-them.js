@@ -7,19 +7,23 @@ const TAU=6.2832;
 export const UPS={
  rong:{n:'Mở rộng quán',i:'house',c:[1500,3500,7000],s:[2,3,4],d:l=>[`Sảnh rộng gấp rưỡi, thêm 2 bàn, thêm 1 nồi, tối đa 4 bé làm`,`Có tầng 2 với 2 bàn, thêm 1 nồi, tối đa 5 bé làm`,`Có sân thượng ngắm phố với 2 bàn, tối đa 6 bé làm`][l-1]},
  bep:{n:'Bếp',i:'pot',c:[220,480,950,1900],s:[1,1,2,3],d:l=>`Nấu nhanh hơn ${l*12}%${l>=2?', thêm 1 nồi':''}`},
- ban:{n:'Bàn ghế',i:'dine',c:[320,800,1700,1200,1500,1900,2400],s:[1,2,2,3,3,4,4],z:[0,0,0,2,2,3,3],d:l=>l<4?`Sảnh có thêm ${l} bàn`:l<6?`Tầng 2 có thêm ${l-3} bàn`:`Sân thượng có thêm ${l-5} bàn`},
  bien:{n:'Mặt tiền',i:'lamp',c:[240,560,1150,2200],s:[1,2,3,4],d:l=>`Khách ghé đều hơn ${l*7}%, mặt quán ngoài phố đẹp hơn`},
  deco:{n:'Trang trí',i:'flowers',c:[200,450,900,1700],s:[1,1,2,3],d:l=>`Quán ấm cúng hơn ${l*6} điểm`},
  phuc:{n:'Đồng phục và giày êm',i:'bagc',c:[220,520,1100],s:[1,2,3],d:l=>`Các bé làm nhanh hơn ${l*6}%, đỡ mệt hơn`},
  san:{n:'Sân khấu',i:'mic',c:[500,1100,2200],s:[2,3,4],d:l=>`Mỗi ca ${l>2?'hai lần':'một lần'} mời một bé lên diễn, khách trả thêm ${20+l*10}%`},
  meo:{n:'Mèo của quán',i:'cat',c:[600],s:[2],d:()=>'Vuốt ve thì quán ấm lên, thỉnh thoảng mèo tha đồ về'},
+ dem:{n:'Quản lý ca đêm',i:'moon',c:[900,2600],s:[2,3],d:l=>`Lúc bạn tắt game, quán tích xu được tối đa ${[8,12][l-1]} giờ, sau 4 giờ đầu thì kiếm chậm lại`},
  vip:{n:'Phòng riêng',i:'gift',c:[1600],s:[4],d:()=>'Một bàn có bình phong, khách ngồi đó trả thêm 35%'}};
-export const lv=(S,k)=>S.quan?.up?.[k]||0,sizeOf=S=>lv(S,'rong'),seatsOf=S=>3+sizeOf(S),FLOORS=['Tầng 1','Tầng 2','Sân thượng'],floorsOf=S=>Math.max(1,sizeOf(S)),tablesOf=S=>{const z=sizeOf(S),b=lv(S,'ban');return[3+Math.min(3,b)+(z?2:0),z>1?2+Math.max(0,Math.min(2,b-3)):0,z>2?2+Math.max(0,b-5):0]},potsOf=S=>2+(lv(S,'bep')>=2)+(sizeOf(S)>0)+(sizeOf(S)>1);
+export const lv=(S,k)=>S.quan?.up?.[k]||0,sizeOf=S=>lv(S,'rong'),seatsOf=S=>3+sizeOf(S),FLOORS=['Tầng 1','Tầng 2','Sân thượng'],floorsOf=S=>Math.max(1,sizeOf(S)),/** Số bàn mỗi tầng: S.quan.ban. Không giới hạn theo cấp, chỉ giới hạn theo chỗ trống trên sàn. S.quan.kho: bàn đang cất. */
+ tablesOf=S=>{const n=floorsOf(S);return(S.quan?.ban||[3,0,0]).map((b,f)=>f<n?b:0)},
+ /** Số bàn mua thêm so với bàn có sẵn khi mở rộng; giá bàn kế tiếp tăng dần theo số này. */
+ extraOf=S=>Math.max(0,(S.quan?.ban||[3]).reduce((a,b)=>a+b,0)+(S.quan?.kho||0)-3-2*sizeOf(S)),giaBan=S=>300+220*extraOf(S),
+ potsOf=S=>2+(lv(S,'bep')>=2)+(sizeOf(S)>0)+(sizeOf(S)>1);
 const STEP=[0,5,15,34,72];
 /** Sao của món: bán được 1 điểm, nấu khéo thêm 1 điểm. */
 export const dishStar=(S,k)=>{const v=S.quan?.dx?.[k]||0;let i=0;while(i<4&&v>=STEP[i+1])i++;return i+1},dishNext=(S,k)=>{const n=dishStar(S,k);return n>4?0:STEP[n]-(S.quan?.dx?.[k]||0)};
 const GATE=[0,6,16,30,48];
-export const points=S=>{const q=S.quan||{};return Object.values(q.up||{}).reduce((a,b)=>a+b,0)*2+(q.known?.length||0)+Math.floor(Object.keys(q.dx||{}).reduce((a,k)=>a+dishStar(S,k)-1,0)/2)+Math.floor((q.hist?.g||0)/25)+Math.min(12,q.fame||0)};
+export const points=S=>{const q=S.quan||{};return Object.values(q.up||{}).reduce((a,b)=>a+b,0)*2+Math.min(7,extraOf(S))*2+(q.known?.length||0)+Math.floor(Object.keys(q.dx||{}).reduce((a,k)=>a+dishStar(S,k)-1,0)/2)+Math.floor((q.hist?.g||0)/25)+Math.min(12,q.fame||0)};
 export const quanStar=S=>{const p=points(S);let i=0;while(i<4&&p>=GATE[i+1])i++;return i+1},starNeed=S=>{const n=quanStar(S);return n>4?null:[points(S)-GATE[n-1],GATE[n]-GATE[n-1]]};
 export const stars=n=>`<span class="q-st" aria-label="${n} trên 5 sao">${'★'.repeat(n)}<u>${'★'.repeat(5-n)}</u></span>`;
 

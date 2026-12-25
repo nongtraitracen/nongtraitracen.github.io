@@ -69,17 +69,29 @@ export function guest(c,G,o){const{t=0,calm,walk,sit,eat,happy,sad,dir=0}=o,k=G.
  c.restore()}
 
 const NIGHT=(a,b,n)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=p(a),y=p(b);return`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*n)).join()})`};
+/** Vì sao bàn a (tầng a.f, bán kính a.r) không đứng được ở (a.x,a.y): 'do' vướng đồ, 'ban' sát bàn khác, '' là được. T: các bàn đã đặt, k: độ khít (1 là thường). */
+export function chan(o,a,T,san,tang,k=1){const st=o.stairs[a.f],B=a.f?[[o.lift.x,o.lift.y,70+a.r,54]]:[[o.sink.x,o.sink.y,28+a.r,46],[o.till.x,o.till.y,34+a.r,48],[o.gate.x,o.gate.y,46+a.r*.6,62],...o.plants.map(p=>[p.x,p.y,16+a.r,34]),...(san?[[o.stage.x,o.stage.y,o.stage.r+a.r*1.15+6,62]]:[])];if(tang>1)B.push([st.x,st.y,40+a.r*.6,62]);
+ if(T.some(t=>t!==a&&t.f===a.f&&((t.x-a.x)/((t.r+a.r)*1.06*k))**2+((t.y-a.y)/(62*k))**2<1))return'ban';return B.some(([x,y,p,q])=>((x-a.x)/p)**2+((y-a.y)/q)**2<1)?'do':''}
+/** Chỗ trống thoáng nhất cho bàn a, hoặc null nếu tầng đó hết chỗ. */
+export function timCho(o,a,T,san,tang,k=1){let best=null,far=-1;const L=T.filter(t=>t!==a&&t.f===a.f);for(let y=o.HZ+165;y<=o.low;y+=9)for(let x=a.r+8;x<=o.W-a.r-8;x+=12){if(chan(o,{f:a.f,r:a.r,x,y},L,san,tang,k))continue;const d=L.length?Math.min(...L.map(t=>Math.hypot((t.x-x)/1.7,(t.y-y)*1.1))):-Math.abs(x-o.W/2);if(!best||d>far){far=d;best=[x,y]}}return best}
+/** Bán kính bàn: càng nhiều bàn thì bàn càng nhỏ. */
+export const coBan=(o,f,n)=>o.nar?n>8?39:n>4?44:!f&&o.big?46:50:n>8?45:n>4||!f&&o.big?50:56;
 export const quan={id:'resto',n:'Nhà hàng',price:0,say:'Quán nhỏ ấm cúng.',
  /** nar: điện thoại dọc. big: đã mở rộng (rong gấp rưỡi, lướt ngang). T: số bàn mỗi tầng. fl: tầng đang xem.
   * Bàn của mọi tầng nằm chung một mảng tables, mỗi bàn có f là số tầng. */
- layout({W,H,HZ,nar:nq,big=false,T=[3,0,0],pots:np=2,fl=0,xep={}}){const nar=nq??W<620,D=H-HZ,P=(x,f)=>({x:W*x,y:HZ+D*f}),cy=HZ+84,x0=14,x1=W*(big?nar?.64:.5:nar?.71:.6),cw=x1-x0,at=f=>x0+cw*f;
+ layout({W,H,HZ,nar:nq,big=false,T=[3,0,0],pots:np=2,fl=0,xep={},san=0,tang=1}){const nar=nq??W<620,D=H-HZ,P=(x,f)=>({x:W*x,y:HZ+D*f}),cy=HZ+84,x0=14,x1=W*(big?nar?.64:.5:nar?.71:.6),cw=x1-x0,at=f=>x0+cw*f;
   const AT=nar?{3:[[.27,.52],[.72,.66],[.28,.88]],4:[[.26,.52],[.74,.6],[.26,.84],[.74,.93]],5:[[.25,.49],[.75,.55],[.25,.73],[.75,.79],[.25,.97]],6:[[.25,.48],[.75,.52],[.25,.72],[.75,.76],[.25,.96],[.75,.985]]}:{3:[[.2,.74],[.5,.86],[.8,.74]],4:[[.14,.7],[.38,.87],[.62,.7],[.86,.87]],5:[[.11,.7],[.305,.88],[.5,.7],[.695,.88],[.89,.7]],6:[[.1,.66],[.26,.94],[.42,.66],[.58,.94],[.74,.66],[.9,.94]]};
   const BIG=nar?[[.15,.52],[.5,.58],[.85,.52],[.15,.75],[.85,.75],[.5,.81],[.3,.98],[.7,.98]]:[[.08,.68],[.2,.94],[.32,.68],[.44,.94],[.56,.68],[.68,.94],[.8,.68],[.92,.94]],UP=nar?[[.2,.5],[.66,.56],[.34,.86],[.82,.9]]:[[.17,.56],[.4,.88],[.6,.56],[.83,.88]];
-  const tables=[];T.forEach((n,f)=>{const L=f?UP:big?BIG:AT[Math.max(3,Math.min(6,n))];for(let i=0;i<n;i++){const[x,y]=L[i];const p=xep[(nar?'d':'n')+(big?1:0)]?.[f+'.'+i],r=f?nar?50:56:nar?(big?46:n>4?44:50):n>4?50:56;tables.push({i:tables.length,j:i,f,x:p?cl(W*p[0],r+8,W-r-8):W*x,y:p?cl(HZ+D*p[1],HZ+165,H-18):HZ+D*y,r})}});
+  const tables=[],key=(nar?'d':'n')+(big?1:0);
+  /** Đặt bàn: bàn đã xếp tay trước, rồi tới chỗ mặc định; chỗ nào đụng bàn khác thì tìm chỗ trống, màn hình chật thì cho khít hơn. */
+  const dat=o=>{T.forEach((n,f)=>{const L=f?UP:big?BIG:AT[Math.max(3,Math.min(6,n))],r=coBan(o,f,n),A=Array.from({length:n},(_,j)=>({j,f,r,p:xep[key]?.[f+'.'+j]})),done=[];
+    for(const a of[...A.filter(a=>a.p),...A.filter(a=>!a.p)]){const q=L[a.j],w=a.p?[cl(W*a.p[0],r+8,W-r-8),cl(HZ+D*a.p[1],HZ+165,H-18)]:q&&n<=L.length?[W*q[0],HZ+D*q[1]]:null;if(w)[a.x,a.y]=w;
+     if(!w||chan(o,a,done,0,1,.8)==='ban'){let s=null;for(const k of[1,.82,.66,.5]){a.r=r*Math.max(.8,k);s=timCho(o,a,done,san,tang,k);if(s)break}[a.x,a.y]=s||w||[W*(.2+.6*Math.random()),HZ+D*.8]}done.push(a)}
+    for(const a of A)tables.push({i:tables.length,j:a.j,f,x:a.x,y:a.y,r:a.r})});return o};
   const pf=np<3?[.17,.42]:np<4?[.11,.285,.46]:np<5?[.08,.22,.36,.5]:[.07,.19,.31,.43,.55],sf=np>4?[.7,.82,.94]:[.64,.79,.94],st={x:W*(big?nar?.745:.75:.7),y:HZ+44,w:78};
-  return{W,HZ,key:(nar?'d':'n')+(big?1:0),nar,big,fl,tall:D,low:H-18,counter:{x0,x1,y:cy,h:54},pots:pf.map(f=>({x:at(f),y:cy-54})),shelf:sf.map(f=>({x:at(f),y:cy-54})),cook:{y:HZ+47},front:cy+22,
+  return dat({W,HZ,key,nar,big,fl,tall:D,low:H-18,counter:{x0,x1,y:cy,h:54},pots:pf.map(f=>({x:at(f),y:cy-54})),shelf:sf.map(f=>({x:at(f),y:cy-54})),cook:{y:HZ+47},front:cy+22,
    sink:{x:big?nar?W*.05:W*.03+8:nar?Math.max(34,W*.09):W*.05,y:HZ+(nar?146:142)},till:big&&nar?{x:W*.57,y:HZ+138}:nar?{x:W*.655,y:HZ+136}:{x:big?W*.5+52:W*.955,y:HZ+(big?84:78)},stairs:[st,{x:W*(nar?.84:.86),y:HZ+44,w:78},{x:W*(nar?.84:.86),y:HZ+44,w:78}],lift:{x:W*(nar?.3:.2),y:HZ+40},
-   gate:{x:W*(big?nar?.91:.88:nar?.86:.83),y:HZ+44,w:86,h:130},tables,plants:big?nar?[P(.96,.36),P(.04,.64)]:[P(.025,.5),P(.975,.6)]:nar?[P(.93,.44),P(.06,.72)]:[P(.045,.56),P(.955,.58)],board:{x:at(big&&!nar?.3:.42),y:HZ-58},stage:big?nar?{x:W*.325,y:HZ+D*.385,r:36}:{x:W*.62,y:HZ+Math.min(118,D*.3),r:48}:nar?{x:W*.5,y:HZ+D*.375,r:36}:{x:W*.68,y:HZ+Math.min(118,D*.3),r:48},cat:nar?[P(.5,.68),P(.52,.9),P(.09,.36)]:[P(.35,.52),P(.93,.42),P(.03,.86)],k:cl(HZ/190,.85,1.15),solid:[],pond:null}},
+   gate:{x:W*(big?nar?.91:.88:nar?.86:.83),y:HZ+44,w:86,h:130},tables,plants:big?nar?[P(.96,.36),P(.04,.64)]:[P(.025,.5),P(.975,.6)]:nar?[P(.93,.44),P(.06,.72)]:[P(.045,.56),P(.955,.58)],board:{x:at(big&&!nar?.3:.42),y:HZ-58},stage:big?nar?{x:W*.325,y:HZ+D*.385,r:36}:{x:W*.62,y:HZ+Math.min(118,D*.3),r:48}:nar?{x:W*.5,y:HZ+D*.375,r:36}:{x:W*.68,y:HZ+Math.min(118,D*.3),r:48},cat:nar?[P(.5,.68),P(.52,.9),P(.09,.36)]:[P(.35,.52),P(.93,.42),P(.03,.86)],k:cl(HZ/190,.85,1.15),solid:[],pond:null})},
  paint(g,{W,H,HZ,O,n=0,son={}}){const b=HZ+34,D=H-b;if(O.fl)return paintUp(g,{W,H,HZ,O,n,son});const w=son.T||{a:'#ffe9c7',b:'#ffdcae',w:'#b87444',p:'#c98654',q:'#bd7a49',e:'#8a5230',d:'#7a4526'},F=son.F||['#d99a62','#c57f4b','#8a4f2a'];
   g.fillStyle=grad(g,0,b,w.a,w.b);g.fillRect(0,0,W,b);for(let x=0;x<W;x+=44){g.fillStyle='#ffffff33';g.fillRect(x,0,22,b)}
   rr(g,-4,0,W+8,14,0,'#8a5230');rr(g,-4,11,W+8,5,0,'#6b3d22');

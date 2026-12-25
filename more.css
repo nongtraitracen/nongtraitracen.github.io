@@ -215,9 +215,22 @@ html.xoay .sn-t{touch-action:none}
 /* Nút mở 1, 5, 10 hòm */
 .acts.mo .big{flex:1 0 auto;justify-content:center;padding:0 10px}
 @media(max-width:560px){.acts.mo{gap:8px}.acts.mo .alt{flex:1 0 100%;justify-content:center}.acts.mo .big{flex:1 1 0;min-width:0;height:64px;flex-wrap:wrap;gap:0 4px;align-content:center;font-size:16px;line-height:1.2;padding:0 4px}.acts.mo .big b{flex:1 0 100%;text-align:center}.acts.mo .big svg{width:17px;height:17px}}
+/* Ô hack chọn bé của admin */
+.ep{background:#2b0f5c;color:#fff;border:2px solid var(--gold);border-radius:16px;padding:10px 12px;margin:12px 0 6px}.ep p{margin:0 0 8px;line-height:1.35}.ep p strong{color:#ffd968}.ep p .buy{float:right;height:36px;margin-left:8px}.ep>div{display:flex;flex-wrap:wrap;gap:9px}.ep .fc{position:relative;width:48px;height:48px;padding:0;border-radius:50%;flex:none;cursor:pointer}.ep .fc[aria-pressed]{outline:3px solid #fff;outline-offset:2px}.ep .fc b{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--pink);color:#fff;font-size:14px;line-height:22px;text-align:center}
 /* Người hướng dẫn: đứng bên trái thẻ từng bước và đầu bảng Hướng dẫn */
 .hd-c{padding-left:148px;min-height:126px}.hd-ng{position:absolute;left:-8px;bottom:0;width:158px;pointer-events:none;border-bottom-left-radius:15px;animation:hd-gat 2.4s ease-in-out infinite;transform-origin:40% 100%}@keyframes hd-gat{0%,100%{rotate:0deg}50%{rotate:-2deg}}
 .hd-chao{display:flex;align-items:flex-end;gap:4px;border-bottom:3px solid var(--soft);margin-bottom:6px}.hd-chao img{width:170px;flex:none}.hd-chao p{position:relative;align-self:center;margin:0;background:var(--soft);border-radius:16px;padding:10px 14px;font-weight:700;line-height:1.3}.hd-chao p::before{content:"";position:absolute;left:-10px;top:50%;translate:0 -50%;border:7px solid transparent;border-right-color:var(--soft);border-left:0;border-right-width:11px}
 @media(max-width:480px){.hd-c{padding-left:112px;min-height:112px}.hd-ng{width:122px;left:-8px}.hd-chao img{width:128px}.hd-chao p{padding:8px 11px;font-size:15px}}
 @media(max-height:500px) and (orientation:landscape){.hd-c{padding-left:98px;min-height:0;width:min(380px,52%)}.hd-ng{width:106px}}
 @media(prefers-reduced-motion:reduce){.hd-ng{animation:none}}
+/* Hướng dẫn: nút Tiếp nổi bật, Bỏ qua chỉ là chữ nhỏ; lời chỉ trong Cửa hàng và nút bán đang sáng */
+.hd-c .hd-n{background:var(--pink);height:50px;padding:0 26px;font-size:19px;font-weight:800;border-radius:16px;animation:hd-moi 1s ease-in-out infinite alternate}.hd-n::after{content:"›";font-size:26px;line-height:1;margin:-3px 0 0 2px}.hd-c .hd-x{background:none;text-decoration:underline;text-underline-offset:3px;color:#4b6650;font-size:14px;padding:0 4px;text-align:left}
+@keyframes hd-moi{from{box-shadow:0 0 0 0 #f0487a99}to{box-shadow:0 0 0 9px #f0487a26;scale:1.05}}
+.hd-ban{display:flex;align-items:flex-end;gap:8px;background:#fff6d8;border:3px solid var(--gold);border-radius:18px;margin:4px 0 12px;padding:6px 12px 0 6px}.hd-ban img{width:112px;flex:none}.hd-ban p{align-self:center;margin:0 0 6px;line-height:1.35}.hd-ban strong{font-size:18px}
+.hd-ban~.row [data-sc=carrot]:not([data-n]){background:var(--pink);outline:4px solid var(--gold);outline-offset:2px;animation:hd-moi .8s ease-in-out infinite alternate}
+@media(max-height:500px) and (orientation:landscape){.hd-n{height:40px!important;font-size:16px;padding:0 18px}}
+@media(prefers-reduced-motion:reduce){.hd-n,.hd-ban~.row [data-sc=carrot]{animation:none!important}}
+/* Xếp bàn: nút Thêm bàn có giá tiền */
+.qb-a [data-q=them1]{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap}.qb-a [data-q=them1] svg{width:19px;height:19px;flex:none}
+@media(max-width:760px){#quanbar .qb-a:has([data-q=them1]){flex-wrap:wrap!important;flex:1 1 100%}.qb-a:has([data-q=them1]) button{flex:1 1 28%;padding:0 6px}.qb-a [data-q=them1],.qb-a [data-q=cat1]{flex:1 1 42%!important}}
+@media(max-height:500px) and (orientation:landscape){.qb-a [data-q=them1]{flex-wrap:wrap;height:auto!important;min-height:48px;gap:0 4px;line-height:1.1;padding:4px;white-space:normal}}

@@ -39,4 +39,5 @@ export const TABLES=[
  ['Thẳng hàng',(i,n,doc)=>{const c=doc?2:n<4?n:Math.ceil(n/2),r=Math.ceil(n/c),k=i%c,j=i/c|0,m=j===r-1&&n%c?n%c:c;return[(k+.5)/m,r<2?.5:.12+j/(r-1)*.88]}],
  ['Vòng tròn',(i,n)=>{const a=-Math.PI/2+i/n*Math.PI*2;return[.5+Math.cos(a)*.42,.52+Math.sin(a)*.48]}],
  ['Hai bên, chừa lối giữa',(i,n,doc)=>{const h=Math.ceil(n/2),s=i%2,j=i/2|0,e=doc||h<3?0:(j%2)*.2;return[s?1-.06-e:.06+e,h<2?.5:j/(h-1)]}],
+ ['Xếp dày',(i,n,doc)=>{const c=doc?n>8?3:2:Math.ceil(n/(n>6?3:2)),r=Math.ceil(n/c),k=i%c,j=i/c|0,m=j===r-1&&n%c?n%c:c;return[(k+.5)/m,r<2?.5:j/(r-1)]}],
  ['So le',(i,n,doc)=>doc?[i%2?.86:.14,n<2?.5:i/(n-1)]:[(i+.5)/n,i%2?1:.12]]];

@@ -1,8 +1,8 @@
-// CHỢ: mở 6 giờ tới 11 giờ trong game. Chỉ bạn đi được, dẫn theo tối đa 3 bé. Hàng đổi mỗi ngày.
+// CHỢ: mở cả ngày. Chỉ bạn đi được, dẫn theo tối đa 3 bé. Hàng đổi mỗi ngày.
 import {CROPS,TREES,ALL} from './crops.js';
 import {INGR,DISH,FOOD,DFAV} from './cook.js';
 import {FURN} from './furniture.js';
-export const OPEN=6,CLOSE=11,MAXGO=3;
+export const OPEN=0,CLOSE=24,MAXGO=3; // giờ mở chợ trong game: cả ngày
 const HELLO=['Đông vui ghê!','Mùi gì thơm quá!','Mình xách giỏ cho!','Đi chợ thích thật!','Nhìn kìa, nhiều đồ quá!'];
 const seeded=n=>{let s=(n*48271+11)%2147483647||7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<4;i++)r();return r};
 /** Lấy n món cho một ngày: đi lần lượt qua danh sách đã xáo, nên hôm sau khác hôm trước và món nào rồi cũng tới lượt. */
@@ -45,6 +45,6 @@ export function createMarket(G){
   const bag=t==='f'?S.food:t==='i'?S.store:t==='s'?S.seeds:S.furn;bag[k]=(bag[k]||0)+1;
   for(const p of mine())if(trip.wish[p.id]===key){delete trip.wish[p.id];p.wish=null;G.love(p,5);G.gain(p,2,22);G.say(p,'heart');G.talk(p,'Oa, cảm ơn bạn nhiều!');G.go(p,'happy',2.2);G.voice(p.id,'joy',true)}
   G.SFX.coin();G.save();return true}
- function tick(){if(trip&&(!isOpen()||trip.day!==G.S.day))leave('Chợ đóng cửa rồi, mình ra phố thôi')}
+ function tick(){if(trip&&trip.day!==G.S.day){trip.day=G.S.day;trip.wish={};G.tip('Sang ngày mới, chợ vừa đổi hàng')}}
  function hit(x,y){const M=G.OM.market,inn=o=>Math.abs(x-o.x)<o.w/2&&y<o.y+8&&y>o.y-o.h;if(inn(M.exit)){leave();return true}const i=M.stalls.findIndex(inn);if(i>=0){visit(i);return true}return false}
  return{isOpen,start,leave,idle,buy,tick,hit,sold,wants:key=>mine().filter(p=>trip?.wish[p.id]===key).map(p=>G.name(p.id)),get on(){return!!trip},reset(){trip=null}}}
