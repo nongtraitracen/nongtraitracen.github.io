@@ -215,3 +215,9 @@ html.xoay .sn-t{touch-action:none}
 /* Nút mở 1, 5, 10 hòm */
 .acts.mo .big{flex:1 0 auto;justify-content:center;padding:0 10px}
 @media(max-width:560px){.acts.mo{gap:8px}.acts.mo .alt{flex:1 0 100%;justify-content:center}.acts.mo .big{flex:1 1 0;min-width:0;height:64px;flex-wrap:wrap;gap:0 4px;align-content:center;font-size:16px;line-height:1.2;padding:0 4px}.acts.mo .big b{flex:1 0 100%;text-align:center}.acts.mo .big svg{width:17px;height:17px}}
+/* Người hướng dẫn: đứng bên trái thẻ từng bước và đầu bảng Hướng dẫn */
+.hd-c{padding-left:148px;min-height:126px}.hd-ng{position:absolute;left:-8px;bottom:0;width:158px;pointer-events:none;border-bottom-left-radius:15px;animation:hd-gat 2.4s ease-in-out infinite;transform-origin:40% 100%}@keyframes hd-gat{0%,100%{rotate:0deg}50%{rotate:-2deg}}
+.hd-chao{display:flex;align-items:flex-end;gap:4px;border-bottom:3px solid var(--soft);margin-bottom:6px}.hd-chao img{width:170px;flex:none}.hd-chao p{position:relative;align-self:center;margin:0;background:var(--soft);border-radius:16px;padding:10px 14px;font-weight:700;line-height:1.3}.hd-chao p::before{content:"";position:absolute;left:-10px;top:50%;translate:0 -50%;border:7px solid transparent;border-right-color:var(--soft);border-left:0;border-right-width:11px}
+@media(max-width:480px){.hd-c{padding-left:112px;min-height:112px}.hd-ng{width:122px;left:-8px}.hd-chao img{width:128px}.hd-chao p{padding:8px 11px;font-size:15px}}
+@media(max-height:500px) and (orientation:landscape){.hd-c{padding-left:98px;min-height:0;width:min(380px,52%)}.hd-ng{width:106px}}
+@media(prefers-reduced-motion:reduce){.hd-ng{animation:none}}

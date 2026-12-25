@@ -17,7 +17,7 @@ export function createHuongDan(H){
   {t:'Chợ và mua sắm',s:'Chợ sáng mở từ 6 tới 11 giờ, bán nguyên liệu và hạt giống. Toà TTTM bên cạnh bán bàn, ghế, đèn.',map:'city',info:1,at:()=>({x:H.OM.city.shops[1].x,y:H.OM.city.shops[1].y-70,r:84})},
   {t:'Nhận thêm bé',s:'Có đủ xu thì bấm rương vàng để mở hòm. Quyển sách bên cạnh là từ điển các bé.',map:'',info:1,at:()=>({el:'#pets .add'})},
   {t:'Xong rồi!',s:()=>`Tặng bạn ${THUONG} xu làm vốn. Muốn xem lại thì ${H.small?'bấm nút ☰ ở góc trên phải, chọn Hướng dẫn':'bấm dấu ? ở góc trên phải'}.`,map:'',info:1,end:1}];
- const el=document.createElement('div');el.id='hd';el.hidden=true;el.innerHTML='<i class="hd-r"></i><section class="hd-c" role="status" aria-label="Hướng dẫn"><header><b></b><small></small></header><p></p><footer><button class="hd-x">Bỏ qua hướng dẫn</button><button class="hd-n buy"></button></footer></section>';document.body.append(el);
+ const el=document.createElement('div');el.id='hd';el.hidden=true;el.innerHTML='<i class="hd-r"></i><section class="hd-c" role="status" aria-label="Hướng dẫn"><img class="hd-ng" src="nguoi-hd.webp" alt="Người hướng dẫn"><header><b></b><small></small></header><p></p><footer><button class="hd-x">Bỏ qua hướng dẫn</button><button class="hd-n buy"></button></footer></section>';document.body.append(el);
  const ring=el.firstChild,card=el.querySelector('.hd-c'),T=card.querySelector('b'),N=card.querySelector('small'),P=card.querySelector('p'),next=card.querySelector('.hd-n');let cur=-9,looked=0,seen=0; // looked: đã đưa màn hình tới đích nào
  const on=()=>!!S()&&S().hd>=0&&S().pets.length>0,set=(e,v)=>{if(e.textContent!==v)e.textContent=v};
  function go(i){const s=S();s.hd=i;H.hand();while(STEP[s.hd]?.skip?.())s.hd++;cur=-9;H.save()}
