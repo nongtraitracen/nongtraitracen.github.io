@@ -10,6 +10,7 @@ import * as CR from './casino-cr.js';
 import * as BIG from './casino-big.js';
 for(const[k,m]of Object.entries({vp:VP,tc:TC,cr:CR,big:BIG}))HD[k]=m.hd;
 export {boBai};
+export const CAPV=5; // cấp người chơi để được vào (người dùng yêu cầu 26/12/2026)
 export const MO=19,DONG=5.75,THUA=1500,CHIP=[10,50,100,200,500]; // DONG khớp lúc phố tắt đèn (night()>.5); THUA: mỗi đêm thua tối đa chừng này
 /* ---------- Luật: chỉ tính toán ---------- */
 export const moCua=t=>t>=MO*60||t<DONG*60,demNao=S=>S.t<DONG*60?S.day-1:S.day;
@@ -50,7 +51,7 @@ export function createCasino(G){
  const dem=()=>{const o=O(),d=demNao(S());if(o.dem!==d){o.dem=d;o.lo=0}return o};
  const tong=()=>Object.values(D.cuoc).reduce((a,b)=>a+b,0),$=s=>D.dlg.querySelector(s),hen=(f,t)=>{const d=D;return setTimeout(()=>{if(D===d)f()},t)};
  /** Vào cửa. */
- function enter(){if(!moCua(S().t)){G.SFX.no();const m=Math.floor(S().t);return G.tip(`Casino chỉ mở ban đêm, từ ${MO} giờ tới 5 giờ 45 sáng. Bây giờ là ${m/60|0}:${String(m%60).padStart(2,'0')}`)}G.closeDlg();dem();G.show('casino');const o=O();G.tip(o.bu?`Ván lần trước đã xong, bạn nhận ${SO(o.bu)} xu`:(q=>q?`Bạn còn một ván ${TEN[q]} đang chơi dở`:'Chạm vào bàn hoặc máy để chơi. Lướt sang phải còn khu VIP')(Object.keys(DO_).find(k=>o[DO_[k]])));delete o.bu}
+ function enter(){const c=G.cap?.lv?.()??CAPV;if(c<CAPV){G.SFX.no();return G.tip(`Casino chỉ cho người chơi cấp ${CAPV} trở lên. Bạn đang cấp ${c}, tự tay làm việc và chơi thêm để lên cấp nhé`)}if(!moCua(S().t)){G.SFX.no();const m=Math.floor(S().t);return G.tip(`Casino chỉ mở ban đêm, từ ${MO} giờ tới 5 giờ 45 sáng. Bây giờ là ${m/60|0}:${String(m%60).padStart(2,'0')}`)}G.closeDlg();dem();G.show('casino');const o=O();G.tip(o.bu?`Ván lần trước đã xong, bạn nhận ${SO(o.bu)} xu`:(q=>q?`Bạn còn một ván ${TEN[q]} đang chơi dở`:'Chạm vào bàn hoặc máy để chơi. Lướt sang phải còn khu VIP')(Object.keys(DO_).find(k=>o[DO_[k]])));delete o.bu}
  function hit(x,y){const o=G.OM.casino,on=q=>q&&Math.abs(x-q.x)<q.w/2+4&&y<q.y+14&&y>q.y-q.h;if(on(o.exit)){G.show('city');return}for(const k of['may','vp','big','rou','cr','bac','bj','tc'])if(on(o[k])){mo(k);const q=o[k];return[q.x+(k==='may'?-30*(o.k||1):0),q.y+16]}}
  /** Gọi mỗi nhịp: trời sáng thì đóng cửa, đang dở ván thì chờ xong. */
  function tick(){if(S().map!=='casino'||moCua(S().t)||D?.ban||dangDo())return;if(D)D.dlg.close();G.show('city');G.tip(`Trời sáng rồi, casino đóng cửa. Tối nay ${MO} giờ mở lại`)}
