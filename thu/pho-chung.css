@@ -11,11 +11,11 @@
 .pc-ma{display:grid;justify-items:center;gap:4px;background:var(--soft);border-radius:18px;padding:12px;text-align:center}.pc-ma p{margin:0}.pc-ma strong{font-size:40px;letter-spacing:.14em;line-height:1.1}
 .pc-q{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.pc-q button{display:grid;justify-items:center;gap:1px;background:var(--soft);border-radius:16px;padding:8px 4px;line-height:1.15}.pc-q svg{width:40px;height:40px}.pc-q button:disabled{opacity:.5}
 .phochung :is(#card,#foods,#ask){display:none!important}
-@media(max-width:760px) and (min-height:501px){.pc-bar{left:8px;right:8px;translate:none;bottom:8px;gap:4px;padding:5px}.pc-bar button{flex:1 1 0;width:auto;min-width:0;height:48px;border-radius:15px}.pc-bar svg{width:30px;height:30px}.pc-bar .pc-n{flex:1.5 1 0;padding:0 6px;justify-content:center;font-size:16px}.pc-n svg{display:none}.pc-ten{top:62px}.pc-noi,.pc-the{bottom:74px}.pc-2{grid-template-columns:1fr}#card:not([hidden])~#pc .pc-vao{display:none!important}}
-@media(max-height:500px) and (orientation:landscape){.pc-ten{top:52px;height:32px;font-size:14px}.pc-bar{bottom:6px;padding:4px}.pc-bar button{width:42px;height:42px;border-radius:14px}.pc-bar svg{width:28px;height:28px}.pc-noi,.pc-the{bottom:62px}.pc-noi button{min-height:38px;font-size:14px;padding:0 10px}.pc-vao{height:46px;bottom:8px;font-size:16px}}
+@media(max-width:760px) and (min-height:501px){.pc-bar{left:8px;right:8px;translate:none;bottom:8px;gap:4px;padding:5px}.pc-bar button{flex:1 1 0;width:auto;min-width:0;height:48px;border-radius:15px}.pc-bar svg{width:30px;height:30px}.pc-bar .pc-n{flex:1.5 1 0;padding:0 6px;justify-content:center;font-size:16px}.pc-n svg{display:none}.pc-ten{top:112px}.pc-noi,.pc-the{bottom:74px}.pc-2{grid-template-columns:1fr}#card:not([hidden])~#pc .pc-vao{display:none!important}}
+@media(max-height:500px) and (orientation:landscape){.pc-ten{top:52px;height:40px;font-size:14px}.pc-bar{bottom:6px;padding:4px}.pc-bar button{width:42px;height:42px;border-radius:14px}.pc-bar svg{width:28px;height:28px}.pc-noi,.pc-the{bottom:62px}.pc-noi button{min-height:40px;font-size:14px;padding:0 10px}.pc-vao{height:46px;bottom:8px;font-size:16px}}
 /* lời hỏi của bé đứng trên các nút Chơi chung, Tìm kho báu */
 body:has(#pc:not([hidden])) #ask,body:has(#kb:not([hidden])) #ask{bottom:84px}
 @media(max-height:500px) and (orientation:landscape){body:has(#pc:not([hidden])) #ask,body:has(#kb:not([hidden])) #ask{bottom:62px}}
 .phochung #stage #tip{top:120px}
-@media(max-width:760px){.phochung #stage #tip{top:112px}}
-@media(max-height:500px) and (orientation:landscape){.phochung #stage #tip{top:92px;left:50%;translate:-50% 0}}
+@media(max-width:760px){.phochung #stage #tip{top:160px}}
+@media(max-height:500px) and (orientation:landscape){.phochung #stage #tip{top:98px;left:50%;translate:-50% 0}}

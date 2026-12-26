@@ -1,10 +1,18 @@
 // QUAN HỆ GIỮA CÁC BÉ. Khoá là hai id xếp theo bảng chữ cái, nối bằng '|'. Nguồn ở nguon/quan-he.md
 // t: tên quan hệ | start: điểm thân ban đầu 10..40 | scenes: 3 cảnh, mỗi cảnh 2 tới 4 câu [id,câu], mỗi câu tối đa 34 ký tự
 export const BONDS={
+ 'ellen|miyabi':{t:'Người tu luyện, người ngủ đông',start:22,scenes:[
+  [['miyabi','Bạn ngủ đứng. Luyện lâu chưa?'],['ellen','Khò... hả? Luyện gì cơ?'],['miyabi','Quên cả mình đang luyện. Giỏi.']],
+  [['ellen','Kẹo này vị dưa lưới, ăn không?'],['miyabi','Ba phần dưa. Bảy phần đường.'],['ellen','Ăn thôi mà cũng chấm điểm...']],
+  [['miyabi','Một nhát là xong.'],['ellen','Một kéo là xong.'],['miyabi','Vậy còn nửa ngày. Luyện tiếp.'],['ellen','Không. Ngủ.']]]},
+ 'miyabi|oguri':{t:'Người đãi, người ăn hết',start:28,scenes:[
+  [['miyabi','Mình mua hết bánh của tiệm rồi.'],['oguri','Mình ăn hết bánh của tiệm rồi.'],['miyabi','Nhanh. Đáng nể.']],
+  [['oguri','Dưa này ngọt lắm.'],['miyabi','Bạn nếm được mấy phần dưa?'],['oguri','Mười phần. Mình ăn cả quả.']],
+  [['miyabi','Tô mì này cay. Là thử thách.'],['oguri','Thêm mười tô thử thách nữa nhé.'],['miyabi','...Mình còn phải luyện nhiều.']]]},
  'agnes|cafe':{t:'Bạn học kiêm đối thủ',start:32,scenes:[
   [['agnes','Cafe, thử lọ màu tím này nhé?'],['cafe','Không.'],['agnes','Còn lọ màu xanh thì sao?'],['cafe','Cũng không.']],
   [['cafe','Đêm qua bạn lại thức trắng.'],['agnes','Khoa học đâu có biết ngủ!'],['cafe','Đi ngủ. Ngay bây giờ.'],['agnes','...Vâng.']],
-  [['agnes','Trà này mới bỏ tám viên đường.'],['cafe','Cà phê của mình thì không cần.'],['agnes','Đắng thế mà uống được, lạ thật!']]]},
+  [['agnes','Trà này phải thật nhiều đường.'],['cafe','Cà phê của mình thì không cần.'],['agnes','Đắng thế mà uống được, lạ thật!']]]},
  'cafe|rice':{t:'Bạn leo núi',start:26,scenes:[
   [['cafe','Hôm nào mình lại leo núi nhé.'],['rice','Vâng! Mình sẽ nắm cơm mang theo.'],['cafe','Mình mang bình cà phê ấm.']],
   [['rice','Trời mưa, mình thấy buồn buồn...'],['cafe','Nhìn cửa kính này. Mình vẽ mèo.'],['rice','A, dễ thương quá!']],
@@ -46,7 +54,7 @@ export const BONDS={
   [['miku','Loa để góc này được không?'],['exusiai','Được! To hết cỡ luôn nhé!'],['miku','Cả vườn sẽ thức mất thôi!']],
   [['exusiai','Đơn giao gấp: một ca sĩ!'],['miku','Ký nhận ở đâu vậy?'],['exusiai','Ký lên bánh này nè!']]]},
  'koyuki|miku':{t:'Ca sĩ và fan hàng đầu',start:24,scenes:[
-  [['koyuki','Mình trúng vé hàng đầu, nihaha!'],['miku','Vậy bài này tặng bạn nhé!'],['koyuki','Số mình đỏ thật mà!']],
+  [['koyuki','Quay trăm lượt mới ra một vé!'],['miku','Vậy bài này tặng bạn nhé!'],['koyuki','Đáng lắm! Mai mình quay tiếp!']],
   [['miku','Ai đổi danh sách bài hát rồi?'],['koyuki','Đ-đâu phải mình đâu nha!'],['miku','Toàn bài bạn thích luôn đó.']],
   [['koyuki','Mật mã của mình là 3939 đó!'],['miku','Suỵt, nói ra mất rồi kìa!'],['koyuki','Ơ... thôi chết!']]]},
  'nuonuo|phibi':{t:'Bạn thân nhất',start:38,scenes:[
@@ -56,7 +64,7 @@ export const BONDS={
  'phibi|speaki':{t:'Nói mỗi bạn một kiểu',start:24,scenes:[
   [['phibi','Chupi chupi?'],['speaki','Em cũng thích bí ngô!'],['phibi','Chupi! Hiểu nhau ghê!']],
   [['speaki','Nhìn em nè, nhìn em nè!'],['phibi','Mình đang nhìn nè, chupi!'],['speaki','Cho em đội thử mũ đi mà!']],
-  [['speaki','Em cao bằng cái mũ rồi đó!'],['phibi','Chupi! Cao thêm nữa đi!'],['speaki','Mai em cao hơn cho coi!']]]},
+  [['speaki','Em là Phoebe nè, chupi!'],['phibi','Chupi! Giống như soi gương luôn!'],['speaki','Vậy bạn làm Speaki đi, tới lượt!']]]},
  'oguri|phibi':{t:'Bạn chia bánh',start:22,scenes:[
   [['phibi','Hôm nay là ngày bánh, chupi!'],['oguri','Mình ngửi thấy từ sáng rồi.'],['phibi','Vậy mình cắt đôi nha!']],
   [['oguri','Nửa của bạn... ăn chưa?'],['phibi','Chưa, bạn ăn nữa hả?'],['oguri','Mình chỉ hỏi thôi. Thật đó.']],
@@ -96,7 +104,7 @@ export const BONDS={
  'aris|koyuki':{t:'Bạn chơi game cùng trường',start:32,scenes:[
   [['koyuki','Mình biết mã gian lận đó!'],['aris','Anh hùng không gian lận đâu ạ!'],['koyuki','...Mã nhặt thêm kẹo thôi mà.']],
   [['aris','Koyuki là nghề đạo tặc ạ?'],['koyuki','Này! Là thiên tài mở khoá!'],['aris','Aris ghi vào sổ: đạo tặc giỏi.']],
-  [['koyuki','Rút thăm hộp này đi, may lắm!'],['aris','Aris được... một tờ giấy trắng!'],['koyuki','Hiếm đó! Mình toàn trúng to.']]]},
+  [['koyuki','Rút thăm hộp này đi, may lắm!'],['aris','Aris được... một tờ giấy trắng!'],['koyuki','Hiếm gì, mình toàn bốc trúng nó!']]]},
  'hikari|koyuki':{t:'Hội trốn việc',start:24,scenes:[
   [['koyuki','Giấu mình với, họ đang tìm!'],['hikari','Toa ba. Có gối đấy.'],['koyuki','Bạn chuẩn bị sẵn luôn hả?!']],
   [['hikari','Hôm nay bạn phải làm việc mà.'],['koyuki','Bạn cũng thế còn gì!'],['hikari','Suỵt. Hai ta chưa gặp nhau.']],
@@ -168,24 +176,62 @@ export const BONDS={
  'exusiai|malfoid':{t:'Hội bánh táo',start:26,scenes:[
   [['exusiai','Bánh táo mới ra lò đây!'],['malfoid','Hừm, tạm được thôi.'],['exusiai','Bạn ăn ba miếng rồi mà!']],
   [['malfoid','Táo xanh mới đúng kiểu.'],['exusiai','Táo đỏ ngọt hơn chứ!'],['malfoid','...Thì làm cả hai đi.']],
-  [['exusiai','Chừa cho bạn miếng to nè!'],['malfoid','M-mình có xin đâu!'],['exusiai','Mặt đỏ hơn táo rồi kìa!']]]}
+  [['exusiai','Chừa cho bạn miếng to nè!'],['malfoid','M-mình có xin đâu!'],['exusiai','Mặt đỏ hơn táo rồi kìa!']]]},
+ 'agnes|calstone':{t:'Hai kẻ mê tốc độ',start:26,scenes:[
+  [['agnes','Chiếu đèn thẳng vào đây giúp mình!'],['calstone','Ánh sáng đi thẳng. Mình rất ưng.'],['agnes','Trợ lý hợp nhất từ trước tới nay!']],
+  [['calstone','Giấc mơ của mình có lạ không?'],['agnes','Chạy nhanh nhất? Quá hợp lý!'],['calstone','Cảm ơn. Ta chạy thử luôn.']],
+  [['agnes','Uống lọ này là chạy nhanh hơn!'],['calstone','Mình phát sáng rồi.'],['agnes','Tuyệt! Chạy như tia sáng luôn!']]]},
+ 'agnes|goldship':{t:'Đồng đội tiếp sức',start:20,scenes:[
+  [['agnes','Uống thử lọ này đi, Gold Ship!'],['goldship','Ta uống rồi, từ hôm qua cơ!'],['agnes','Hôm qua mình đã pha đâu?!']],
+  [['goldship','Ta trộn mì xào vào lọ của bạn!'],['agnes','Ồ? Kết quả ra sao?'],['goldship','Nó biết sủi bọt và hơi mặn!']],
+  [['agnes','Nhịp tim bạn không theo quy luật.'],['goldship','Quy luật của ta đổi liên tục mà!'],['agnes','Đối tượng khó đo nhất sân này!']]]},
+ 'agnes|opera':{t:'Người trao dây, người về đích',start:22,scenes:[
+  [['opera','Trao dây cho mình, trao thật đẹp!'],['agnes','Mình trao theo góc tối ưu thôi.'],['opera','Tối ưu tức là đẹp! Mình hiểu mà!']],
+  [['agnes','Lọ này làm người ta phát sáng đấy.'],['opera','Mình sáng sẵn rồi, cần gì nữa?'],['agnes','Hừm... giả thuyết đáng kiểm tra.']],
+  [['opera','Đo xem mình rực rỡ cỡ nào đi!'],['agnes','Máy đo kêu tít tít rồi hỏng luôn.'],['opera','Đến máy cũng choáng ngợp mà!']]]},
+ 'cafe|goldship':{t:'Người kể ma và kẻ săn ma',start:20,scenes:[
+  [['goldship','Cafe! Dẫn ta đi xem ma với!'],['cafe','Bạn ấy đang đứng sau bạn đấy.'],['goldship','Đâu? Chào nhé, ăn mì không?']],
+  [['goldship','Hôm qua ta đi theo bạn cả buổi!'],['cafe','Hôm qua mình ở trong phòng mà.'],['goldship','...Thế ta đi theo ai?!']],
+  [['cafe','Kể bạn nghe chuyện hành lang nhé.'],['goldship','Kể đi! Ta không sợ... chút nào...'],['cafe','Bạn đang núp sau cái chảo kìa.']]]},
+ 'haru|opera':{t:'Ngôi sao và người tin sái cổ',start:28,scenes:[
+  [['opera','Mặt trời mọc là để ngắm mình đấy!'],['haru','Thật hả? Mặt trời siêng ghê!'],['opera','Bạn đúng là khán giả tuyệt vời!']],
+  [['haru','Mình về bét mà vẫn vẫy tay nè!'],['opera','Màn chào đẹp lắm, vỗ tay nào!'],['haru','Hihi, lần sau vẫy hai tay luôn!']],
+  [['haru','Quay đuôi là chạy nhanh hơn á?'],['opera','Dĩ nhiên! Và phải cười thật tươi!'],['haru','Mình quay chóng mặt luôn rồi...']]]},
+ 'miku|nuonuo':{t:'Ca sĩ gặp nhạc trưởng',start:26,scenes:[
+  [['miku','Sao giọng tụi mình giống ghê ta?'],['nuonuo','...Trùng hợp thôi.'],['miku','Nghe như mình hát bè với mình!']],
+  [['nuonuo','Hát lại. Từ nốt thứ ba.'],['miku','Lần thứ mười rồi đó!'],['nuonuo','...Lần này đẹp. Nghỉ ăn bánh.']],
+  [['miku','Sắp diễn rồi, tay mình run quá!'],['nuonuo','Nhìn tay mình. Đừng nhìn ai khác.'],['miku','Ừ! Có bạn giữ nhịp là yên tâm!']]]},
+ 'oguri|opera':{t:'Đàn chị và bá vương',start:24,scenes:[
+  [['opera','Đàn chị, hãy cho mình lời khuyên!'],['oguri','Ăn no rồi hãy chạy.'],['opera','Sâu sắc quá! Mình sẽ ghi vào kịch!']],
+  [['oguri','Bạn sáng thật. Như bát cơm mới.'],['opera','Lời khen đẹp nhất mình từng nghe!'],['oguri','Ừ. Giờ mình đói rồi.']],
+  [['opera','Mình muốn thắng chị một lần!'],['oguri','Được. Mình sẽ chạy hết sức.'],['opera','Vậy mới xứng làm màn kết chứ!']]]},
+ 'oguri|rice':{t:'Bạn cùng đội, bạn cùng cơm',start:24,scenes:[
+  [['rice','Mình... lỡ ăn hai bát rồi ạ.'],['oguri','Mình mười bát. Bạn cứ ăn tiếp.'],['rice','V-vậy cho mình thêm một bát ạ!']],
+  [['oguri','Tên bạn là gạo. Tên hay thật.'],['rice','Đ-đừng nhìn mình như bát cơm ạ!'],['oguri','Xin lỗi. Mình đang đói.']],
+  [['rice','Tại mình mà trời mưa mất rồi...'],['oguri','Mưa thì lúa tốt. Cảm ơn bạn.'],['rice','Ơ... hihi, vậy thì tốt quá ạ.']]]},
+ 'opera|staygold':{t:'Bá vương và kẻ về muộn',start:20,scenes:[
+  [['opera','Hôm nay ta lại so tài nhé!'],['staygold','Bạn cứ về trước. Mình tới sau.'],['opera','Mình sẽ giữ màn nhung chờ bạn!']],
+  [['staygold','Quà đây. Tượng gấu, ở xa lắm.'],['opera','Con gấu này cũng mê mình kìa!'],['staygold','Nó nhìn ai cũng thế thôi.']],
+  [['opera','Nghe giọng mình, bạn thấy gì?'],['staygold','Toàn lời thật. Lạ thế đấy.'],['opera','Vì mình đẹp thật mà!']]]}
 };
 
 // CHAT: câu mở lời chung | REPLY: câu đáp chung. Hợp với bất cứ bạn nào.
 export const CHAT={
+ miyabi:['Bạn có muốn luyện cùng không?','Đoán xem kẹo này mấy phần dưa.','Mình cao tính cả tai. Nhớ nhé.','Đừng nói mình ở đây. Đang có họp.'],
+ ellen:['Có kẹo mút không? Vị gì cũng được.','Oáp... nói đi, mình nghe.','Đổi ca với mình không?','Nhìn thôi, đừng sờ đuôi.'],
  haru:['Hôm nay mình vui lắm luôn á!','Lát nữa chạy cùng mình nha!','Trời đẹp thế này phải chạy thôi!','Mình vừa thấy bươm bướm to lắm!'],
- mambo:['Mình mới nghĩ ra điệu hát nè!','Hôm nay chơi kéo co không?','Bình thường mà vui ghê ha!','Có gì vui kể mình nghe với!'],
+ mambo:['Mình mới đặt tên cho cái ghế nè!','Hôm nay chơi kéo co không?','Bình thường mà vui ghê ha!','Có gì vui kể mình nghe với!'],
  doto:['Mình đứng đây có phiền không ạ?','Hôm nay mình mới ngã hai lần ạ!','Trời lạnh, choàng khăn chung nhé?','Mình muốn giúp gì đó cho bạn ạ.'],
- cafe:['Gió hôm nay êm thật.','Uống chút gì ấm không?','Bạn có nghe tiếng bước chân kia?','Mình biết một chuyện ma hay lắm.'],
+ cafe:['Nắng gắt quá. Vào bóng râm đi.','Uống chút gì ấm không?','Bạn có nghe tiếng bước chân kia?','Mình biết một chuyện ma hay lắm.'],
  agnes:['Bạn đến đúng lúc cần mẫu thử!','Mình có một giả thuyết mới đây.','Cho mình đo nhịp tim bạn nhé?','Trà phải thật ngọt mới ngon.'],
  rice:['M-mình nói chuyện chút được không?','Mình vừa thấy bông hoa xanh...','Mình đang đọc truyện tranh này.','Hôm nay bạn có vui không ạ?'],
  oguri:['Bạn ăn gì chưa?','Mình ngửi thấy mùi thơm đâu đây.','Lát nữa đi ăn chung nhé.','Mình vừa ăn. Giờ lại đói.'],
  goldship:['Này, làm thuyền viên của ta không?','Ta vừa đấu cờ với con cua!','Đố biết trong túi ta có gì!','Bí mật nhé: mây ăn được đấy!'],
  koyuki:['Nihaha, đoán xem mình vừa làm gì!','Chơi may rủi một ván không?','Suỵt, đừng nói mình ở đây nha!','Mình mở được mọi ổ khoá đó!'],
  exusiai:['Bánh táo mới ra lò đây!','Tối nay mở tiệc, tới nhé!','Mình vừa nghe bài này cháy lắm!','Có gì cần giao không nào?'],
- staygold:['Mình vừa đi xa về.','Bạn từng tới bên kia đồi chưa?','Đồng vàng này là giả đấy.','Chỗ này ngủ trưa được đấy.'],
- speaki:['Nhìn em nè, nhìn em nè!','Bạn chơi với em nha, nha?','Hôm nay em cao thêm rồi đó!','Em có kẹo quế, thơm lắm luôn!'],
- miku:['Bạn muốn nghe bài nào?','Mình vừa nghĩ ra điệu mới nè!','Ba chín là số may của mình đó!','Hát chung một đoạn không?'],
+ staygold:['Mình vừa đi xa về. Quà đây.','Bạn từng tới bên kia đồi chưa?','Đồng vàng này là giả đấy.','Chỗ này ngủ trưa được đấy.'],
+ speaki:['Nhìn em nè, nhìn em nè!','Suỵt, em đang giả làm người khác!','Đoán xem hôm nay em là ai nào!','Em có kẹo quế, thơm lắm luôn!'],
+ miku:['Đừng kể ai nha... ơ, lỡ nói rồi!','Mình vừa nghĩ ra điệu mới nè!','Ba chín là số may của mình đó!','Hát chung một đoạn không?'],
  phibi:['Phoebe chupi!','Bạn thấy đám mây kia chưa?','Mũ này cho bạn đội thử nè!','Hôm nay gió hiền ghê, chupi!'],
  nuonuo:['...Bạn đói không?','Bánh phải thật tròn.','Đừng ồn. Mình đang nghe gió.','Mình không buồn ngủ. Thật.'],
  calstone:['Từ đây tới đó là một đường thẳng.','Giày bạn dính bụi. Mình lau nhé.','Mình có thước. Bạn cần đo gì?','Hỏi thẳng nhé: bạn khoẻ không?'],
@@ -199,8 +245,10 @@ export const CHAT={
  malfoid:['Nhìn gì? Áo mình đẹp chứ gì!','Bạn được phép đứng cạnh mình đó.','Bố mình sẽ biết chuyện này!','Mình đâu có đợi bạn đâu nhé!']
 };
 export const REPLY={
- haru:['Oa, thích quá đi!','Hihi, nghe vui ghê á!','Thật hả? Tuyệt quá!','Có bạn ở đây là mình vui rồi!'],
- mambo:['Hay quá ta!','Nghe là muốn hát theo luôn!','Hây hây! Mình thích đó!','Có bạn nói chuyện là vui rồi!'],
+ miyabi:['Ừm. Mình sẽ suy ngẫm.','Lời hay. Như dưa chín.','Đã hiểu. Chắc là hiểu.','Vậy ta luyện thêm chút nữa.'],
+ ellen:['Ờ... nghe cũng hay.','Phiền ghê. Mà thôi, được.','Ừm... hả? Mình có ngủ đâu.','Rồi rồi, mình giúp cho lẹ.'],
+ haru:['Oa, thích quá đi!','Hihi, nghe vui ghê á!','Thật hả? Mình tin liền luôn á!','Có bạn ở đây là mình vui rồi!'],
+ mambo:['Ồ, mình cũng phải cố như vậy!','Nghe là muốn hát theo luôn!','Hây hây! Mình thích đó!','Có bạn nói chuyện là vui rồi!'],
  doto:['V-vâng ạ!','Bạn giỏi thật đó ạ.','Bạn nói chuyện với mình, vui quá!','Xin lỗi, mình hồi hộp quá ạ!'],
  cafe:['...Vậy à.','Nghe cũng thú vị.','Ừm. Mình đang nghe đây.','Bạn ấy cũng gật đầu kìa.'],
  agnes:['Ồ, thú vị thật đấy!','Để mình ghi lại đã.','Dữ liệu quý đây, nói tiếp đi!','Hừm, đáng nghiên cứu lắm!'],
@@ -210,12 +258,12 @@ export const REPLY={
  koyuki:['Nihaha, vui ghê!','Ơ, thật không đó?','Mình không làm gì đâu nha!','Hay đó, tính cả mình vào nha!'],
  exusiai:['Tuyệt, vậy phải mở tiệc thôi!','Chuẩn luôn, đập tay nào!','Haha, bạn vui tính ghê!','Để mình lấy bánh rồi nói tiếp!'],
  staygold:['Hừm. Cũng thú vị.','Ừ, sao cũng được.','Mình sẽ nhớ chuyện này trên đường.','Bạn cũng lạ thật đấy.'],
- speaki:['Em cũng thế, em cũng thế!','Oa! Em thích lắm!','Bạn khen em đi rồi nói tiếp!','Hì hì, em ngồi gần bạn nha!'],
+ speaki:['Em cũng thế, em cũng thế!','Oa! Em thích lắm!','Bạn khen em đi rồi nói tiếp!','Để em nói y chang cho bạn coi!'],
  miku:['Hay quá, viết thành bài hát nhé!','Nghe như có nhạc ấy!','Ừ ừ, kể tiếp đi!','Có bạn nghe là mình vui rồi!'],
  phibi:['Chupi!','Thật hả? Kể nữa đi, chupi!','Mình cũng nghĩ y như vậy!','Hì hì, bạn dễ thương ghê!'],
  nuonuo:['...Ừ.','Nghe cũng được.','Bạn nói tiếp đi.','...Hiểu rồi.'],
  calstone:['Rõ. Ngắn gọn, mình thích.','Đúng. Không có gì để thêm.','Khoan, câu này hơi vòng vo.','Mình đồng ý. Đồng ý thật.'],
- hikari:['Vâng, thông báo đã được ghi nhận.','Hừm, để chuyến sau mình tính nhé.','Nghe êm tai như tiếng đường ray.','Ừ, mình nghe. Mắt nhắm thôi mà.'],
+ hikari:['Ừaa, nghe rồi... xoa đầu mình đi.','Hừm, để chuyến sau mình tính nhé.','Nghe êm tai như tiếng đường ray.','Ừ, mình nghe. Mắt nhắm thôi mà.'],
  gummy:['Hay ghê! Vừa ăn vừa kể nha!','Hi hi, nghe mà ấm cả bụng!','Thế thì phải nấu món ăn mừng thôi!','Ừa ừa, mình hiểu bạn mà!'],
  dream:['Ra là vậy, thú vị thật đấy.','Mình sẽ giữ kín chuyện này nhé.','Bạn kể khéo quá, mình nghe nữa.','Ồ... mình đoán đúng một nửa rồi.'],
  tamamo:['Gì cơ?! Kể lại từ đầu coi!','Ha ha, bạn nói nghe được đó!','Thôi đi ông tướng, tin sao nổi!','Được, vụ này để mình lo cho!'],
@@ -226,8 +274,10 @@ export const REPLY={
 };
 // COMFORT: câu dỗ bạn đang buồn
 export const COMFORT={
+ miyabi:['Đứng sau mình. Có mình đây.','Nửa quả dưa này là của bạn.'],
+ ellen:['Kẹo cuối cùng đấy. Cho bạn.','Ngủ một giấc đi, mình canh cho.'],
  haru:['Đừng buồn, mình ở đây với bạn nè!','Nắm tay mình, chạy cho hết buồn!'],
- mambo:['Để mình hát cho bạn vui nha!','Mai sẽ khá hơn, mình tin đó!'],
+ mambo:['Hô với mình nào: cố lên, hây!','Mai sẽ khá hơn, mình tin đó!'],
  doto:['Mình ngồi cạnh bạn được không ạ?','Mình vụng, nhưng mình ôm bạn nhé.'],
  cafe:['Mình ngồi đây. Không cần nói gì.','Uống chút ấm đi, rồi sẽ ổn.'],
  agnes:['Kê đơn: một cái ôm, hai viên kẹo.','Buồn thì cứ buồn, mình trông cho.'],

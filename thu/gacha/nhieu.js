@@ -1,10 +1,10 @@
 // MỞ NHIỀU HÒM MỘT LÚC: rương nổ một lần, các thẻ úp hiện ra, chạm từng thẻ để lật hoặc Lật hết. Thẻ Độc nhất úp y như Bí ẩn, vào Vòng quay Bí ẩn mới biết.
-import {h} from './dom.js?v=1225181537';
-import {confetti,celebrate} from './effects.js?v=1225181537';
-import {chestEl,playChest} from './chest.js?v=1225181537';
-import {cardEl,setSoundOn,reelEl,spin} from './open.js?v=1225181537';
-import {unlockSound,playOpen,playTick,playReveal,playSecretStart,revealHit} from './sound.js?v=1225181537';
-import {RNAME,RARITIES,SELL} from './cases.js?v=1225181537';
+import {h} from './dom.js?v=1226154955';
+import {confetti,celebrate} from './effects.js?v=1226154955';
+import {chestEl,playChest} from './chest.js?v=1226154955';
+import {cardEl,setSoundOn,reelEl,spin} from './open.js?v=1226154955';
+import {unlockSound,playOpen,playTick,playReveal,playSecretStart,revealHit} from './sound.js?v=1226154955';
+import {RNAME,RARITIES,SELL} from './cases.js?v=1226154955';
 const motionOn=()=>!!globalThis.gsap&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),rank=r=>RARITIES.indexOf(r);
 /** Cỡ thẻ lớn nhất để n thẻ nằm gọn trong w x hh, tối đa 170px. lb: chiều cao dòng chữ dưới thẻ. */
@@ -25,7 +25,9 @@ export function openMany(o){
  const open=i=>{const c=cells[i];c.done=true;left--;c.classList.add('open');c.setAttribute('aria-label',`${o.pets[L[i].id].n}, ${RNAME[L[i].rarity]}`)};
  /** Bí ẩn và Độc nhất: quay Vòng quay Bí ẩn trước, trúng ô ??? mới lộ ra Độc nhất. */
  async function big(i){const r=L[i],z=innerWidth<560||innerHeight<520?'md':'lg',box=h('div',{class:'mc-big rarity-secret',role:'status'}),q=r.reel2.map(id=>cardEl(id,o.pets[id],{size:z,mystery:o.pets[id].r==='chibi'})),reel=reelEl(q);reel.windowEl.classList.add('secret');
-  box.append(h('p',{class:'case-status secret-title'},'Vòng quay Bí ẩn'),reel.windowEl);stage.append(box);playSecretStart();await wait(motionOn()?450:0);if(!live())return;await spin(reel.windowEl,reel.strip,r.win2,3.4);if(!live())return;q[r.win2].classList.add('winner');await wait(500);if(!live())return;
+  box.append(h('p',{class:'case-status secret-title'},'Vòng quay Bí ẩn'),reel.windowEl);const c=cells[i],nghi=playSecretStart(),cho=Math.max(1.3,nghi||0),no=1.180;/* thẻ rung mạnh dần theo ba tiếng còi, loé sáng đúng tiếng nổ, tiếng lắng rồi mới vào vòng quay */
+  if(motionOn()){c.classList.add('rung');gsap.fromTo(c,{scale:1},{scale:1.220,duration:no,ease:'power2.in'});const o_={k:0};gsap.to(o_,{k:1,duration:no,ease:'power1.in',onUpdate(){const m=2+o_.k*9;gsap.set(c,{x:(Math.random()-.5)*m*2,y:(Math.random()-.5)*m,rotation:(Math.random()-.5)*m*1.500})}});await wait(no*1000);if(!live())return;c.classList.add('loe');gsap.to(c,{x:0,y:0,rotation:0,scale:1.080,duration:.25,ease:'back.out(3)'});await wait((cho-no)*1000);if(!live())return;c.classList.remove('rung','loe');gsap.set(c,{clearProps:'all'})}else await wait(cho*1000);if(!live())return;
+  stage.append(box);await wait(motionOn()?250:0);if(!live())return;await spin(reel.windowEl,reel.strip,r.win2,3.4);if(!live())return;q[r.win2].classList.add('winner');await wait(500);if(!live())return;
   box.className=`mc-big rarity-${r.rarity}`;box.replaceChildren(h('p',{class:'case-rarity'},'???'),cardEl(r.id,o.pets[r.id],{size:z,mystery:true}));playReveal(r.rarity);
   if(motionOn())gsap.fromTo(box.children[1],{x:-3},{x:3,duration:.05,repeat:Math.round(revealHit(r.rarity)/.05),yoyo:true,ease:'none'});await wait(revealHit(r.rarity)*1000);if(!live())return;
   const card=cardEl(r.id,o.pets[r.id],{size:z});box.replaceChildren(h('p',{class:'case-rarity'},RNAME[r.rarity]),card,h('p',{class:'case-got'},'Bạn nhận được ',h('strong',{},o.pets[r.id].n)));if(motionOn())gsap.fromTo(card,{scale:.6},{scale:1,duration:.45,ease:'back.out(2)'});celebrate();

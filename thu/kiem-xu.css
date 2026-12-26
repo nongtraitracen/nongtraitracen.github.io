@@ -1,0 +1,26 @@
+/* Bảng Chỗ kiếm xu và Hàng ở sạp (kiem-xu.js) */
+.kx-dau{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--soft);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.kx-dau p{margin:0;line-height:1.3}.kx-dau strong{font-size:19px}.kx-dau .buy,.kx-n .buy{min-height:44px}
+.kx-o{display:grid;grid-template-columns:48px 1fr;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--soft)}
+.kx-o>svg{width:46px;height:46px;align-self:start}.kx-o h3{margin:0;font-size:18px;line-height:1.2}.kx-o p{margin:0;font-size:15px;line-height:1.3}
+.kx-o.tat{opacity:.62}
+.kx-h,.kx-n{grid-column:2}.kx-h{display:grid;gap:3px}.kx-h .prog{display:block;margin:4px 0 0}.kx-h .prog.day b{background:#f0a21c}.kx-h small{font-size:14px}
+.kx-n{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.kx-m{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.kx-m i,.kx-be i{width:34px;height:34px;border-radius:50%;background-color:#cfe8b5;background-size:cover;flex:none}
+.kx-be{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px}.kx-be li{display:flex;align-items:center;gap:8px;min-width:0}.kx-be span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-s{display:grid;grid-template-columns:52px 34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px solid var(--soft)}
+.kx-s>svg{width:34px;height:34px}.kx-s p{margin:0;font-size:15px;line-height:1.3}.kx-s strong{font-size:17px}.kx-s.tat>svg,.kx-s.tat p{opacity:.5}
+.kx-s em{font-style:normal;font-weight:700;white-space:nowrap}.kx-s .len{color:#23753a}.kx-s .xuong{color:#a8462a}
+.kx-b{width:52px;height:40px;padding:0;background:none;display:grid;place-items:center}.kx-b i{display:block;position:relative;width:48px;height:28px;border-radius:14px;background:#b9c4b0;transition:background .15s}
+.kx-b i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.kx-b[aria-checked=true] i{background:#2f8f46}.kx-b[aria-checked=true] i::after{transform:translateX(20px)}
+.kx-g{display:grid;grid-template-columns:40px 34px 40px;align-items:center;justify-items:center}.kx-g span{grid-column:1/-1;font-size:13px;line-height:1.1}
+.kx-g button{width:40px;height:40px;border-radius:12px;background:var(--soft);font-size:22px;font-weight:800;line-height:1}.kx-g button:disabled{opacity:.4}
+@media(max-width:480px){.kx-s{grid-template-columns:50px 28px 1fr auto;gap:7px}.kx-s>svg{width:28px;height:28px}.kx-dau .buy{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.kx-b i,.kx-b i::after{transition:none}}
+/* Nút Lấy hết xu, chỉ hiện khi có xu đang chờ */
+#layB{position:absolute;left:12px;top:120px;z-index:1;height:46px;border-radius:23px;background:var(--gold);padding:0 16px 0 9px;display:flex;align-items:center;gap:7px;font-weight:700;box-shadow:0 3px 0 #14381f33}#layB[hidden]{display:none}#layB svg{width:28px;height:28px}#layB:hover{filter:brightness(1.05)}#layB:active{transform:translateY(2px)}
+:is(.inhouse,.atmarket,.atquan,.phochung) #layB{display:none}
+#coins.nhay{display:inline-block;animation:laynhay .5s}@keyframes laynhay{40%{transform:scale(1.22)}}
+@media(max-width:760px){#layB{left:8px;top:114px;height:44px;font-size:14.5px;padding:0 13px 0 8px}}
+@media(max-height:500px) and (orientation:landscape){#layB{left:12px;top:64px;height:44px}}
+@media(prefers-reduced-motion:reduce){#coins.nhay{animation:none}}

@@ -1,7 +1,7 @@
 // KIỂU NHÀ ngoài sân (mua bằng xu trong bảng Sơn nhà). Mỗi kiểu: id, n tên, s một câu, price giá, c ba màu gốc (tường, mái, cửa) để hiện ở ô màu số 0,
 // v viền ngoài (cho ánh sáng khi rê chuột), art(g,{n,t,calm,C}) vẽ với chân giữa ở (0,0). n: 0 ngày, 1 đêm. C là màu sơn từ homeC (son.js), thiếu phần nào thì dùng màu riêng.
 // Khung cửa mọi kiểu phải ở -40..40, -66..2 vì house.js vẽ ánh đèn và phóng to đúng chỗ đó. Thêm kiểu mới: thêm một dòng ở SKINS.
-import {ell,rr,poly,line,grad,rng,leafy,bloom,roof,win,house} from './pho.js?v=1225181537';
+import {ell,rr,poly,line,grad,rng,leafy,bloom,roof,win,house} from './pho.js?v=1226154955';
 const P=(g,d,f)=>{g.fillStyle=f;g.fill(new Path2D(d))},L=(g,d,f,w)=>{g.strokeStyle=f;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(d))},within=(g,d,fn)=>{g.save();g.clip(new Path2D(d));fn();g.restore()};
 const ground=(g,f='#2f7a3377')=>ell(g,8,3,132,15,f);
 const glow=(g,x,y,r,n,a=.5)=>{if(n<=.3)return;const q=g.createRadialGradient(x,y,1,x,y,r);q.addColorStop(0,`rgba(255,214,120,${a*n})`);q.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};

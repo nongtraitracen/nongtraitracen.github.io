@@ -38,3 +38,5 @@
  .kb-gio{bottom:60px;font-size:13.5px;padding:2px 10px}.kb-the{top:50px;left:auto;right:10px;translate:none;width:236px;padding:9px 12px 11px}.kb-the.duoi{top:50px;bottom:auto}.kb-the h3{font-size:19px}.kb-the p{font-size:14px}.kb-the.trai{right:auto;left:10px}.dokho #tip{bottom:88px}
 }
 @media(prefers-reduced-motion:reduce){.kb-the,.kb-bar .kb-d.nong{animation:none}}
+/* chưa có máy dò (mua ở xe hàng rong, shop-an.js) */
+.kb-gt{display:flex;align-items:center;gap:5px;font-size:17px}.kb-gt svg{width:20px;height:20px}#kb.chua .kb-mo button:first-child{background:#e6eadf}

@@ -1,0 +1,35 @@
+/* Casino, Three Card Poker (casino-tc.js) */
+.cs[data-k=tc]{--lw:76px;--lh:104px}.cs[data-k=tc][data-hd] .cs-ban{display:none}
+.cs[data-k=tc]:not([data-hd]) .cs-ban{display:grid}.cs[data-k=tc] .cs-ban{background:none;border:0;padding:0;box-shadow:none;grid-template-columns:minmax(0,1fr) 262px;gap:12px}
+.cs[data-k=tc] .tc-ni{display:grid;justify-items:center;align-content:space-between;gap:4px;padding:10px 12px;border-radius:18px 18px 90px 90px;border:6px solid #7a431d;background:radial-gradient(ellipse at 50% 40%,#3a5cc4,#263f96 60%,#1b2d72);box-shadow:inset 0 0 0 2px #e8b44e99,0 3px 0 #2b0512}
+.cs[data-k=tc] .tc-ben{border-radius:16px;padding:2px 14px 8px;transition:opacity .3s}
+.cs[data-k=tc] .tc-ben h3{margin:0 0 5px;display:flex;justify-content:center;align-items:center;gap:8px;min-height:30px;font-size:17px;color:#e6ecff}
+.cs[data-k=tc] .tc-ben h3 b{background:#142256;color:#ffe07a;border-radius:10px;padding:1px 12px;font-size:18px;white-space:nowrap}.cs[data-k=tc] .tc-ben h3 b:empty{display:none}
+.cs[data-k=tc] .cs-hang{min-height:var(--lh)}.cs[data-k=tc] .tc-ben .cs-la{width:var(--lw);height:var(--lh);margin:0 4px}.cs[data-k=tc] .tc-ben .cs-la b{font-size:28px}.cs[data-k=tc] .tc-ben .cs-la u{font-size:52px}
+.cs[data-k=tc] .tc-ben .up{background:repeating-linear-gradient(45deg,#7a1838 0 7px,#a82a50 7px 14px)}
+.cs[data-k=tc] .thang{background:#ffcf4a33;box-shadow:0 0 0 3px #ffcf4a,0 0 26px #ffcf4a99}.cs[data-k=tc] .thang h3 b{background:#ffcf4a;color:#4a1420}.cs[data-k=tc] .thua .cs-hang{opacity:.62}
+.cs[data-k=tc] .cs-la.lat{animation:tc-lat .4s ease-out both}@keyframes tc-lat{from{transform:rotateY(90deg) scale(1.12)}to{transform:none}}
+.cs[data-k=tc] .cs-la.cho{animation:tc-cho .5s ease-in-out infinite alternate}@keyframes tc-cho{to{translate:0 -5px;box-shadow:0 7px 0 #0004,0 0 0 3px #ffcf4a}}
+.cs[data-k=tc] .tc-chu{margin:0;padding:1px 18px;font-size:15px;font-weight:700;color:#f2cf80;border-block:1.5px solid #f2cf8066}
+.cs[data-k=tc] .tc-tien{display:flex;justify-content:center;align-items:flex-end;gap:10px}
+.cs[data-k=tc] .tc-o{width:112px;display:grid;justify-items:center;text-align:center;line-height:1.2}.cs[data-k=tc] .tc-o strong{font-size:15px;margin-top:3px}.cs[data-k=tc] .tc-o em{font-style:normal;font-size:14px;color:#cdd8ff;min-height:1.2em;white-space:nowrap}
+.cs[data-k=tc] .tc-vong{width:60px;height:60px;border-radius:50%;border:2.5px solid #f2cf80;display:grid;place-items:center;background:#1427604d}.cs[data-k=tc] .tc-vong small{font-size:22px;font-weight:800;color:#f2cf80}
+.cs[data-k=tc] .thuong .tc-vong{width:44px;height:44px;border-style:dashed}.cs[data-k=tc] .thuong .tc-vong small{font-size:18px}
+.cs[data-k=tc] .tc-o.an .tc-vong{background:#ffcf4a55;box-shadow:0 0 14px #ffcf4a}.cs[data-k=tc] .tc-o.an em{color:#ffe07a;font-weight:800}.cs[data-k=tc] .tc-o.mat em{color:#ffc4cf;font-weight:800}.cs[data-k=tc] .tc-o.mat .tc-chip{opacity:.4;filter:grayscale(.6)}
+.cs[data-k=tc] .tc-chip{--c:#2f7fe0;width:48px;height:48px;border-radius:50%;box-sizing:border-box;border:4px dashed #fff;background:var(--c);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:#fff;box-shadow:0 3px 0 #0006}
+.cs[data-k=tc] .tc-chip.c50{--c:#d3263c}.cs[data-k=tc] .tc-chip.c100{--c:#1c8a5c}.cs[data-k=tc] .tc-chip.c200{--c:#7a3fc4}.cs[data-k=tc] .tc-chip.c500{--c:#231d2b}
+.cs[data-k=tc] .tc-chip.mo{opacity:.75}.cs[data-k=tc] .tc-chip.roi{animation:tc-roi .35s ease-in both}@keyframes tc-roi{from{translate:0 60px;scale:1.3;opacity:0}}
+/* Bảng thứ tự bộ bài, chỉ có trên máy tính */
+.cs[data-k=tc] .tc-bang{background:#46091e;border-radius:16px;padding:10px 12px;display:grid;grid-template-rows:auto 1fr}.cs[data-k=tc] .tc-bang h3{margin:0 0 4px;font-size:16px;color:#ffdc85;display:flex;justify-content:space-between}
+.cs[data-k=tc] .tc-bang ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}.cs[data-k=tc] .tc-bang li{display:flex;align-items:center;justify-content:space-between;border-radius:10px;padding:3px 8px;font-weight:700;font-size:15px;line-height:1.2;background:#5b1029}.cs[data-k=tc] .tc-bang li>b{font-size:18px;color:#ffdc85}
+.cs[data-k=tc] .tc-bang li.co{background:#ffcf4a;color:#4a1420}.cs[data-k=tc] .tc-bang li.co>b{color:#4a1420}
+.cs[data-k=tc] .tc-bang .cs-mau .cs-la{width:29px;height:36px}.cs[data-k=tc] .tc-bang .cs-mau .cs-la u{font-size:18px}
+/* Bàn đứng yên khi nút và chữ đổi */
+.cs[data-k=tc] .cs-kq{min-height:57px}.cs[data-k=tc] .cs-dat{min-height:122px;align-content:center}
+/* Cách chơi */
+.cs[data-k=tc] .cs-hd tr:has(td>strong) td{color:#ffe07a;background:#46091e;padding:8px;font-size:17px;border-top:0}
+@media(max-width:900px),(max-height:700px){.cs[data-k=tc] .cs-ban{grid-template-columns:minmax(0,1fr)}.cs[data-k=tc] .tc-bang{display:none}}
+@media(max-width:640px){.cs[data-k=tc]{--lw:76px;--lh:106px}.cs[data-k=tc] .tc-ni{padding:8px 4px 10px;border-radius:18px 18px 34px 34px}.cs[data-k=tc] .tc-tien{gap:0}.cs[data-k=tc] .tc-o{width:98px}.cs[data-k=tc] .cs-kq{font-size:16px;min-height:66px}.cs[data-k=tc][data-r=an] .cs-kq{font-size:17px}.cs[data-k=tc] .cs-hd td:last-child{white-space:normal;min-width:92px;font-size:16px}}
+@media(max-height:500px){.cs[data-k=tc]{--lw:60px;--lh:84px}.cs[data-k=tc] .tc-ni{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:4px 6px;border-radius:16px;border-width:4px}.cs[data-k=tc] .tc-ben{padding:0 6px 6px}.cs[data-k=tc] .n{order:1}.cs[data-k=tc] .tc-tien{order:2;gap:0}.cs[data-k=tc] .b{order:3}.cs[data-k=tc] .tc-chu{display:none}.cs[data-k=tc] .tc-ben .cs-la{margin:0 2px}.cs[data-k=tc] .tc-ben .cs-la b{font-size:22px}.cs[data-k=tc] .tc-ben .cs-la u{font-size:40px}.cs[data-k=tc] .tc-ben h3{font-size:14px;gap:5px}.cs[data-k=tc] .tc-ben h3 b{font-size:14px;padding:1px 7px}
+ .cs[data-k=tc] .tc-o{width:88px}.cs[data-k=tc] .tc-o strong{font-size:13px}.cs[data-k=tc] .tc-o em{font-size:13px;white-space:normal;min-height:2.4em}.cs[data-k=tc] .cs-kq{min-height:26px;font-size:16px}.cs[data-k=tc] .cs-dat{min-height:64px}}
+@media(prefers-reduced-motion:reduce){.cs[data-k=tc] :is(.lat,.cho,.roi){animation:none}.cs[data-k=tc] .tc-ben{transition:none}}

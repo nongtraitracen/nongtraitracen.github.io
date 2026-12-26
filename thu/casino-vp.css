@@ -1,0 +1,36 @@
+/* Casino, Poker máy (casino-vp.js) */
+.cs[data-k=vp] .cs-ban{background:#8c1734;border:4px solid #e8b44e;box-shadow:inset 0 0 0 3px #46091e;padding:14px;gap:12px}.cs[data-k=vp]:not([data-hd]) .cs-ban{display:grid}
+/* Giữ chỗ để bảng không nhảy khi hàng chip ẩn đi */
+.cs[data-k=vp] .cs-dat{min-height:130px;align-content:center}.cs[data-k=vp] .cs-kq{font-size:18px;min-height:50px}
+/* Bảng thưởng */
+.cs[data-k=vp] .cs-tra{list-style:none;margin:0;padding:6px;background:#2b0512;border:2px solid #e8b44e;border-radius:12px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:minmax(0,1fr);gap:2px 8px}
+.cs[data-k=vp] .cs-tra li{display:grid;grid-template-columns:minmax(0,1fr) auto 82px;align-items:center;gap:6px;padding:3px 8px;border-radius:7px;font-size:15px;line-height:1.35;font-weight:700;color:#fff6e2;white-space:nowrap}
+.cs[data-k=vp] .cs-tra b{color:#ffcf4a}.cs[data-k=vp] .cs-tra em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#f3cdb8}
+.cs[data-k=vp] .cs-tra .on{background:#ffcf4a;color:#4a1420}.cs[data-k=vp] .cs-tra .on :is(b,em){color:#4a1420}
+.cs[data-k=vp][data-r=an] .cs-tra .on{animation:vp-sang .45s steps(2,jump-none) 5 alternate}@keyframes vp-sang{from{background:#ffcf4a}to{background:#fff6e2}}
+/* Màn hình bài */
+.cs[data-k=vp] .vp-man{background:#0e6a50;border:2px solid #e8b44e;border-radius:12px;padding:10px 12px 16px;min-width:0;container-type:inline-size}
+.cs[data-k=vp] .vp-bo{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 10px;text-align:center;font-size:17px;line-height:1.3;color:#e9fff3}.cs[data-k=vp] .vp-bo b{font-size:23px}.cs[data-k=vp] .vp-bo[data-r=co] b{color:#ffcf4a}
+.cs[data-k=vp] .cs-nam{--w:clamp(88px,17vh,140px);display:flex;justify-content:center;gap:14px;padding-top:36px}
+.cs[data-k=vp] .cs-nl{position:relative;width:var(--w);flex:none;padding:0;border:0;min-height:0;background:none;border-radius:10px;transition:translate .16s}
+.cs[data-k=vp] .cs-nam .cs-la{width:100%;height:auto;aspect-ratio:5/7;margin:0;border-radius:10px;transition:filter .16s}
+.cs[data-k=vp] .cs-nam .cs-la b{font-size:calc(var(--w)*.4);left:7%;top:2%;line-height:1}.cs[data-k=vp] .cs-nam .cs-la u{font-size:calc(var(--w)*.68);right:6%;bottom:1%}
+.cs[data-k=vp] .cs-nl>span{position:absolute;left:50%;top:-28px;translate:-50% 0;z-index:1;min-width:58px;padding:0 8px;border-radius:12px;font-size:15px;line-height:24px;font-weight:800;text-align:center;background:#07402f;color:#d5efe3}
+.cs[data-k=vp] .cs-nl[aria-pressed=true]{translate:0 -6px}.cs[data-k=vp] .cs-nl[aria-pressed=true]>span{background:#ffcf4a;color:#4a1420}
+.cs[data-k=vp] .cs-nl[aria-pressed=true] .cs-la,.cs[data-k=vp] .cs-nl.bo:not(button) .cs-la{box-shadow:0 0 0 4px #ffcf4a,0 5px 0 3px #0005}
+.cs[data-k=vp] .cs-nl[aria-pressed=false] .cs-la{filter:brightness(.66)}
+@media(hover:hover){.cs[data-k=vp] .cs-nl[aria-pressed=false]:hover .cs-la{filter:brightness(.82)}}
+/* Đổi lá: mặt sau xoay đi, mặt trước xoay ra, lần lượt từng lá */
+.cs[data-k=vp] .lat{perspective:600px}.cs[data-k=vp] .lat .cs-la{animation:vp-ra .15s calc(var(--k)*.24s + .27s) ease-out both}.cs[data-k=vp] .lat .up{position:absolute;inset:0;animation:vp-di .15s calc(var(--k)*.24s + .12s) ease-in both}
+@keyframes vp-ra{from{transform:rotateY(-90deg)}}@keyframes vp-di{to{transform:rotateY(90deg)}}
+@media(max-width:640px){
+.cs[data-k=vp] .cs-ban{padding:7px;gap:7px}.cs[data-k=vp] .cs-tra{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:minmax(0,1fr);gap:0;padding:4px}
+.cs[data-k=vp] .cs-tra li{padding:2px 8px;grid-template-columns:minmax(0,1fr) auto 88px}
+.cs[data-k=vp] .vp-man{padding:8px 5px 12px}.cs[data-k=vp] .vp-bo{flex-direction:column;align-items:center;font-size:15px}.cs[data-k=vp] .vp-bo b{font-size:20px}
+.cs[data-k=vp] .cs-nam{--w:min(72px,calc((100cqw - 20px)/5));gap:5px}.cs[data-k=vp] .cs-nl>span{min-width:44px;font-size:14px;padding:0 6px}.cs[data-k=vp] .cs-nam .cs-la{aspect-ratio:5/7.6}}
+@media(max-height:500px){
+.cs[data-k=vp] .cs-ban{grid-template-columns:270px minmax(0,1fr);padding:7px;gap:8px;margin:6px 8px 0}
+.cs[data-k=vp] .cs-tra{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:minmax(0,1fr);gap:0;padding:3px;align-content:space-between}.cs[data-k=vp] .cs-tra li{font-size:13px;line-height:20px;padding:0 6px;grid-template-columns:minmax(0,1fr) auto 72px}
+.cs[data-k=vp] .vp-man{padding:5px 8px 10px;display:grid;align-content:space-between}.cs[data-k=vp] .vp-bo{font-size:14px}.cs[data-k=vp] .vp-bo b{font-size:18px}
+.cs[data-k=vp] .cs-nam{--w:min(78px,calc((100cqw - 36px)/5));gap:9px;padding-top:34px}.cs[data-k=vp] .cs-kq{font-size:15px;min-height:0}.cs[data-k=vp] .cs-dat{min-height:62px}}
+@media(prefers-reduced-motion:reduce){.cs[data-k=vp] .lat .cs-la,.cs[data-k=vp] .cs-tra .on{animation:none!important}.cs[data-k=vp] .lat .up{display:none}.cs[data-k=vp] .cs-nl,.cs[data-k=vp] .cs-la{transition:none!important}}

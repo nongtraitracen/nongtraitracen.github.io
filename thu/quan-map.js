@@ -1,6 +1,6 @@
 // NHÀ HÀNG, phần hình: bố cục, cảnh nền, bàn ghế, bếp và khách. Luật chơi nằm ở quan.js.
 // Khách vẽ bằng mã theo GUESTS; sau này có ảnh thật thì thay trong guest().
-import {deco} from './quan-them.js?v=1225181537';
+import {deco} from './quan-them.js?v=1226154955';
 const TAU=6.2832,FONT='"Baloo 2",sans-serif';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
@@ -70,7 +70,7 @@ export function guest(c,G,o){const{t=0,calm,walk,sit,eat,happy,sad,dir=0}=o,k=G.
 
 const NIGHT=(a,b,n)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=p(a),y=p(b);return`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*n)).join()})`};
 /** Vì sao bàn a (tầng a.f, bán kính a.r) không đứng được ở (a.x,a.y): 'do' vướng đồ, 'ban' sát bàn khác, '' là được. T: các bàn đã đặt, k: độ khít (1 là thường). */
-export function chan(o,a,T,san,tang,k=1){const st=o.stairs[a.f],B=a.f?[[o.lift.x,o.lift.y,70+a.r,54]]:[[o.sink.x,o.sink.y,28+a.r,46],[o.till.x,o.till.y,34+a.r,48],[o.gate.x,o.gate.y,46+a.r*.6,62],...o.plants.map(p=>[p.x,p.y,16+a.r,34]),...(san?[[o.stage.x,o.stage.y,o.stage.r+a.r*1.15+6,62]]:[])];if(tang>1)B.push([st.x,st.y,40+a.r*.6,62]);
+export function chan(o,a,T,san,tang,k=1){const st=o.stairs[a.f],B=a.f?[[o.lift.x,o.lift.y,70+a.r,54]]:[[o.sink.x,o.sink.y,28+a.r,46],[o.till.x,o.till.y,34+a.r,48],[o.gate.x,o.gate.y,46+a.r*.6,62],...o.plants.map(p=>[p.x,p.y,16+a.r,34]),...(san?[[o.stage.x,o.stage.y,o.stage.r+a.r*1.15+6,62]]:[])];if(tang>1)B.push([st.x,st.y,40+a.r*.6,62]);if(a.f===1&&o.len)B.push([o.len.x,o.len.y,40+a.r*.6,62]);
  if(T.some(t=>t!==a&&t.f===a.f&&((t.x-a.x)/((t.r+a.r)*1.06*k))**2+((t.y-a.y)/(62*k))**2<1))return'ban';return B.some(([x,y,p,q])=>((x-a.x)/p)**2+((y-a.y)/q)**2<1)?'do':''}
 /** Chỗ trống thoáng nhất cho bàn a, hoặc null nếu tầng đó hết chỗ. */
 export function timCho(o,a,T,san,tang,k=1){let best=null,far=-1;const L=T.filter(t=>t!==a&&t.f===a.f);for(let y=o.HZ+165;y<=o.low;y+=9)for(let x=a.r+8;x<=o.W-a.r-8;x+=12){if(chan(o,{f:a.f,r:a.r,x,y},L,san,tang,k))continue;const d=L.length?Math.min(...L.map(t=>Math.hypot((t.x-x)/1.7,(t.y-y)*1.1))):-Math.abs(x-o.W/2);if(!best||d>far){far=d;best=[x,y]}}return best}
@@ -90,7 +90,7 @@ export const quan={id:'resto',n:'Nhà hàng',price:0,say:'Quán nhỏ ấm cúng
     for(const a of A)tables.push({i:tables.length,j:a.j,f,x:a.x,y:a.y,r:a.r})});return o};
   const pf=np<3?[.17,.42]:np<4?[.11,.285,.46]:np<5?[.08,.22,.36,.5]:[.07,.19,.31,.43,.55],sf=np>4?[.7,.82,.94]:[.64,.79,.94],st={x:W*(big?nar?.745:.75:.7),y:HZ+44,w:78};
   return dat({W,HZ,key,nar,big,fl,tall:D,low:H-18,counter:{x0,x1,y:cy,h:54},pots:pf.map(f=>({x:at(f),y:cy-54})),shelf:sf.map(f=>({x:at(f),y:cy-54})),cook:{y:HZ+47},front:cy+22,
-   sink:{x:big?nar?W*.05:W*.03+8:nar?Math.max(34,W*.09):W*.05,y:HZ+(nar?146:142)},till:big&&nar?{x:W*.57,y:HZ+138}:nar?{x:W*.655,y:HZ+136}:{x:big?W*.5+52:W*.955,y:HZ+(big?84:78)},stairs:[st,{x:W*(nar?.84:.86),y:HZ+44,w:78},{x:W*(nar?.84:.86),y:HZ+44,w:78}],lift:{x:W*(nar?.3:.2),y:HZ+40},
+   sink:{x:big?nar?W*.05:W*.03+8:nar?Math.max(34,W*.09):W*.05,y:HZ+(nar?146:142)},till:big&&nar?{x:W*.57,y:HZ+138}:nar?{x:W*.655,y:HZ+136}:{x:big?W*.5+52:W*.955,y:HZ+(big?84:78)},stairs:[st,{x:W*(nar?.84:tang>2?.79:.86),y:HZ+44,w:78},{x:W*(nar?.84:tang>2?.79:.86),y:HZ+44,w:78}],len:tang>2?{x:nar?W*.84-Math.max(94,W*.24):Math.min(W*.68,W*.79-98),y:HZ+44,w:78}:null,lift:{x:W*(nar?.3:.2),y:HZ+40},
    gate:{x:W*(big?nar?.91:.88:nar?.86:.83),y:HZ+44,w:86,h:130},tables,plants:big?nar?[P(.96,.36),P(.04,.64)]:[P(.025,.5),P(.975,.6)]:nar?[P(.93,.44),P(.06,.72)]:[P(.045,.56),P(.955,.58)],board:{x:at(big&&!nar?.3:.42),y:HZ-58},stage:big?nar?{x:W*.325,y:HZ+D*.385,r:36}:{x:W*.62,y:HZ+Math.min(118,D*.3),r:48}:nar?{x:W*.5,y:HZ+D*.375,r:36}:{x:W*.68,y:HZ+Math.min(118,D*.3),r:48},cat:nar?[P(.5,.68),P(.52,.9),P(.09,.36)]:[P(.35,.52),P(.93,.42),P(.03,.86)],k:cl(HZ/190,.85,1.15),solid:[],pond:null})},
  paint(g,{W,H,HZ,O,n=0,son={}}){const b=HZ+34,D=H-b;if(O.fl)return paintUp(g,{W,H,HZ,O,n,son});const w=son.T||{a:'#ffe9c7',b:'#ffdcae',w:'#b87444',p:'#c98654',q:'#bd7a49',e:'#8a5230',d:'#7a4526'},F=son.F||['#d99a62','#c57f4b','#8a4f2a'];
   g.fillStyle=grad(g,0,b,w.a,w.b);g.fillRect(0,0,W,b);for(let x=0;x<W;x+=44){g.fillStyle='#ffffff33';g.fillRect(x,0,22,b)}
@@ -125,7 +125,10 @@ export const quan={id:'resto',n:'Nhà hàng',price:0,say:'Quán nhỏ ấm cúng
  lights:()=>[],thumb(){}};
 
 /** Cầu thang âm tường, chân ở (x,y). */
-function stairs(c,o,s){c.save();c.translate(o.x,o.y);rr(c,-42,-128,84,130,[42,42,0,0],'#7a4526');rr(c,-35,-120,70,121,[35,35,0,0],'#5a2f1c');c.save();c.beginPath();c.roundRect(-35,-120,70,121,[35,35,0,0]);c.clip();for(let i=0;i<8;i++){const y=-12*i;rr(c,-35+i*3.4,y-12,70-i*3.4+4,13,0,i%2?'#d99a62':'#c98652');c.fillStyle='#f0bd86';c.fillRect(-35+i*3.4,y-12,74-i*3.4,3)}const g=c.createLinearGradient(0,-120,0,-60);g.addColorStop(0,'#ffe3a0cc');g.addColorStop(1,'#ffe3a000');c.fillStyle=g;c.fillRect(-35,-120,70,70);c.restore();line(c,'#f6dcae',4,[-30,-20],[4,-92]);rr(c,-34,-148,68,21,7,'#fff6df');text(c,s,0,-137,12.5,'#8a3a22');c.restore()}
+function stairs(c,o,s,xuong){c.save();c.translate(o.x,o.y);rr(c,-42,-128,84,130,[42,42,0,0],'#7a4526');rr(c,-35,-120,70,121,[35,35,0,0],'#5a2f1c');c.save();c.beginPath();c.roundRect(-35,-120,70,121,[35,35,0,0]);c.clip();
+ if(xuong){/* bậc đi xuống: càng sâu càng tối, tay vịn chúi xuống */rr(c,-35,-120,70,121,0,'#3a2016');for(let i=0;i<7;i++){const y=-62+i*9.500,k=i/6;rr(c,-35,y,70,64,0,['#8a5636','#9a6240','#ab6f49','#bb7c51','#c98652','#d5935c','#dfa067'][i]);c.fillStyle='#ffffff'+['1a','22','2c','36','42','4e','5a'][i];c.fillRect(-35,y,70,2.500)}const g=c.createLinearGradient(0,-70,0,0);g.addColorStop(0,'#1d0f0aee');g.addColorStop(1,'#1d0f0a00');c.fillStyle=g;c.fillRect(-35,-120,70,121);for(const x of[-27,27])line(c,'#f6dcae',4,[x,-2],[x*.62,-66])}
+ else{for(let i=0;i<8;i++){const y=-12*i;rr(c,-35+i*3.4,y-12,70-i*3.4+4,13,0,i%2?'#d99a62':'#c98652');c.fillStyle='#f0bd86';c.fillRect(-35+i*3.4,y-12,74-i*3.4,3)}const g=c.createLinearGradient(0,-120,0,-60);g.addColorStop(0,'#ffe3a0cc');g.addColorStop(1,'#ffe3a000');c.fillStyle=g;c.fillRect(-35,-120,70,70)}
+ c.restore();if(!xuong)line(c,'#f6dcae',4,[-30,-20],[4,-92]);const w=68;rr(c,-w/2,-148,w,21,7,xuong?'#ffe3da':'#e6f6d8');text(c,s,s.length>6?0:7,-137,12.500,xuong?'#a3341f':'#2c6b34');if(s.length<7){const u=-20,v=-137.500,d=xuong?1:-1;poly(c,xuong?'#a3341f':'#2c6b34',[u-5,v-d*3.500],[u+5,v-d*3.500],[u,v+d*4.500])}c.restore()}
 /** Tủ thang máy đồ ăn ở tầng trên, chân ở (x,y). */
 function lift(g,o){g.save();g.translate(o.x,o.y);rr(g,-64,-100,128,104,8,'#8a5230');rr(g,-57,-93,114,54,5,'#4a3226');for(const x of[-28,0,28])ell(g,x,-45,13,4,'#6b4a38');rr(g,-60,-40,120,9,3,'#f6dcae');rr(g,-57,-30,114,30,4,'#b77444');for(const x of[-28,28])ell(g,x,-15,3,3,'#ffd23c');rr(g,-40,-121,80,21,7,'#fff6df');text(g,'Đồ ăn lên',0,-110,12.5,'#8a3a22');g.restore()}
 const skyline=(g,W,b,n)=>{let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;for(const[f,hh]of[[n>.5?'#454a86':'#b7dcea',88],[n>.5?'#34386c':'#93c4d8',56]])for(let x=-8;x<W;){const w=28+R()*34,h=hh*(.55+R()*.7);rr(g,x,b-h,w-3,h+4,2,f);for(let j=0;j<4;j++)for(let i=0;i<2;i++)if(R()<.6)rr(g,x+6+i*12,b-h+8+j*14,5,7,1,n>.5?'#ffd98acc':'#ffffff77');x+=w}};
@@ -134,8 +137,8 @@ function paintUp(g,{W,H,HZ,O,n,son={}}){const b=HZ+34,D=H-b,roof=O.fl===2,w=son.
  if(!roof){g.fillStyle=grad(g,0,b,w.a,w.b);g.fillRect(0,0,W,b);for(let x=0;x<W;x+=44)for(let y=24,j=0;y<b-50;y+=26,j++)ell(g,x+(j%2)*22+10,y,2.4,2.4,'#ffffffaa');rr(g,-4,0,W+8,14,0,w.e);g.fillStyle=w.w;g.fillRect(0,b-44,W,44);for(let x=4;x<W;x+=30)rr(g,x,b-39,25,34,3,w.p);rr(g,-4,b-49,W+8,7,2,w.e);rr(g,-4,b-6,W+8,8,0,w.d);
   g.fillStyle=grad(g,b,H,F[0],F[1]);g.fillRect(0,b,W,D+2);for(let y=b,j=0;y<H;j++){const h=17+(y-b)/D*13;g.fillStyle='#00000012';g.fillRect(0,y,W,1.6);for(let x=-(j*67%130);x<W;x+=130){g.fillStyle=(j+x)%3?'#ffffff12':'#0000000a';g.fillRect(x+2,y+2,127,h-3);g.fillStyle=F[2]+'66';g.fillRect(x,y,1.6,h)}y+=h}
   // tủ sách và ghế dài sát tường
-  const X=W*(O.nar?.57:.4);rr(g,X-46,b-112,92,112,5,'#8a5230');for(let j=0;j<3;j++){rr(g,X-40,b-106+j*34,80,28,2,'#5f3820');for(let i=0;i<9;i++)rr(g,X-37+i*8.6,b-102+j*34+(i*5+j)%7,6.6,24-(i*5+j)%7,1,['#e2574a','#ffd23c','#7dbd6a','#6a9fd8','#f3ead8'][(i+j)%5])}
-  if(!O.nar)for(const x of[W*.66]){rr(g,x-70,b-34,140,30,10,'#d9738f');rr(g,x-74,b-12,148,24,9,'#c25a78');for(const a of[-34,34])rr(g,x+a-32,b-14,64,14,7,'#f0a0b6')}
+  if(!(O.nar&&O.len)){const X=W*(O.nar?.57:.4);rr(g,X-46,b-112,92,112,5,'#8a5230');for(let j=0;j<3;j++){rr(g,X-40,b-106+j*34,80,28,2,'#5f3820');for(let i=0;i<9;i++)rr(g,X-37+i*8.6,b-102+j*34+(i*5+j)%7,6.6,24-(i*5+j)%7,1,['#e2574a','#ffd23c','#7dbd6a','#6a9fd8','#f3ead8'][(i+j)%5])}}
+  if(!O.nar&&!(O.len&&O.len.x-46<W*.53+78))for(const x of[W*(O.len?.53:.66)]){rr(g,x-70,b-34,140,30,10,'#d9738f');rr(g,x-74,b-12,148,24,9,'#c25a78');for(const a of[-34,34])rr(g,x+a-32,b-14,64,14,7,'#f0a0b6')}
  }else{g.fillStyle=n>.5?grad(g,0,b,'#1b2450','#4d4a8c','#c98aa0'):grad(g,0,b,'#7fcdf0','#cdeef7','#fff0d8');g.fillRect(0,0,W,b);if(n>.5){for(let i=0;i<46;i++)ell(g,(i*97%W),6+(i*53)%(HZ*.6),1.3,1.3,'#ffffffcc');ell(g,W*.5,HZ*.4,18,18,'#fff6d0')}else ell(g,W*.5,HZ*.4,20,20,'#fffbe0');skyline(g,W,b-4,n);
   g.fillStyle='#d2b08c';g.fillRect(0,b,W,D+4);for(let y=b,j=0;y<H;j++){const p=(y-b)/D,h=16+p*14,w=52+p*22;for(let x=-(j%2)*w/2;x<W;x+=w)rr(g,x+.8,y+.8,w-1.6,h-1.6,2,['#e6c9a8','#dcbb97','#ecd3b5'][Math.abs(j*7+Math.round(x/w)*5)%3]);y+=h}
   // lan can và bồn hoa
@@ -145,12 +148,12 @@ function paintUp(g,{W,H,HZ,O,n,son={}}){const b=HZ+34,D=H-b,roof=O.fl===2,w=son.
   for(const[x,z]of O.nar?[[.05,.42],[.95,.72]]:[[.03,.42],[.97,.44],[.5,.3]]){const X=W*x,Y=HZ+(H-HZ)*z;ell(g,X,Y+2,22,6,'#6b3a1e44');for(const[u,v,q]of[[-13,-46,14],[13,-48,14],[0,-66,16],[0,-44,14]])leafy(g,X+u,Y+v,q);poly(g,roof?'#c9683f':'#5f7f74',[X-17,Y-32],[X+17,Y-32],[X+12,Y],[X-12,Y]);rr(g,X-19,Y-36,38,8,3,roof?'#e8875a':'#86aa9c')}}
  lift(g,O.lift)}
 /** Phần cử động của tầng trên. */
-function liveUp(c,{W,HZ,O,t,calm,s,win}){const n=s.night||0;if(O.fl===1){for(const f of O.nar?[]:[.055,.53,.66])win(W*f,HZ-88,66,66);if(O.nar)win(W*.08,HZ-84,44,58)}
+function liveUp(c,{W,HZ,O,t,calm,s,win}){const n=s.night||0;if(O.fl===1){for(const f of O.nar?[]:O.len?[.055,.53]:[.055,.53,.66])win(W*f,HZ-88,66,66);if(O.nar)win(W*.08,HZ-84,44,58)}
  else{if(!calm&&n<.5)for(const[a,y]of[[0,.22],[.55,.34]]){const x=((a+t*.006)%1.2-.1)*W;for(const[d,e,q]of[[-16,3,12],[0,-3,17],[17,3,12]])ell(c,x+d,HZ*y+e,q,q*.62,'#ffffffcc')}if(s.rain)for(let i=0;i<40;i++){const a=calm?i/40:(t*1.4+i*.37)%1;line(c,'#e6f4ff88',1.500,[(i*71)%W,a*HZ],[(i*71)%W-4,a*HZ+12])}}
- stairs(c,O.stairs[O.fl],O.fl===1&&s.floors>2?'Lên, xuống':'Xuống');
+ stairs(c,O.stairs[O.fl],'Xuống',true);if(O.fl===1&&O.len)stairs(c,O.len,'Lên');
  // dây đèn
  const m=O.nar?3:5,w=W/m;for(let j=0;j<m;j++){const y=q=>22+4*24*q*(1-q);c.strokeStyle='#5a4a3a';c.lineWidth=1.500;c.beginPath();for(let i=0;i<=10;i++)c.lineTo(j*w+w*i/10,y(i/10));c.stroke();for(let i=1;i<8;i++){const q=i/8,x=j*w+w*q,k=calm?.8:(Math.sin(t*2.4+i*1.7+j)+1)/2;if(n>.3){c.globalAlpha=.16*n+.1*k;ell(c,x,y(q)+5,13,13,'#ffd98a')}c.globalAlpha=1;ell(c,x,y(q)+5,4,5,['#ffe08a','#ffb4c8','#bfe8ff'][(i+j)%3])}}
- const B=O.nar?W*.5:W*.5,q=O.fl===2?'Sân thượng':'Tầng 2';rr(c,B-54,HZ-62,108,30,9,'#6b3d22');rr(c,B-51,HZ-59,102,24,7,'#d9584a');text(c,q,B,HZ-46,16,'#fff6df');
+ const hep=O.nar&&O.len&&O.fl===1,B=hep?W*.3:W*.5,v=hep?-58:0,q=O.fl===2?'Sân thượng':'Tầng 2';rr(c,B-54,HZ-62+v,108,30,9,'#6b3d22');rr(c,B-51,HZ-59+v,102,24,7,'#d9584a');text(c,q,B,HZ-46+v,16,'#fff6df');
  if(n>.05&&O.fl===1){c.fillStyle=`rgba(70,40,90,${.13*n})`;c.fillRect(0,0,W,3000)}}
 /** Quầy thu ngân, chân ở (x,y). n: số xu đang giữ. */
 export function till(c,o,n,ic,t,calm){c.save();c.translate(o.x,o.y);ell(c,0,1,36,8,'#6b3a1e66');rr(c,-31,-38,62,39,5,'#a55f35');rr(c,-26,-31,52,26,3,'#c98352');ic('coin',0,-18,18);rr(c,-35,-44,70,9,4,'#f6dcae');rr(c,-20,-64,40,21,4,'#c0433a');poly(c,'#d9584a',[-17,-64],[17,-64],[12,-78],[-12,-78]);rr(c,-10,-76,20,9,2,'#cfeaf2');for(let i=0;i<3;i++)for(let j=0;j<2;j++)rr(c,-13+i*9.500,-60+j*6,7,4,1,'#ffe9d2');

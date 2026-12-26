@@ -1,0 +1,60 @@
+/* Casino, Craps (casino-cr.js) */
+.cs[data-k=cr]{--s:74px}
+/* Dải điểm */
+.cs[data-k=cr] .cs-dai{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:2px solid #ffffffb0;border-radius:10px;overflow:hidden}
+.cs[data-k=cr] .cs-dai div{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;font-weight:800;font-size:25px;line-height:1;color:#ffdc85}
+.cs[data-k=cr] .cs-dai div+div{border-left:2px solid #ffffffb0}.cs[data-k=cr] .cs-dai small{font-size:15px;color:#fff6e2}
+.cs[data-k=cr] .cs-dai u{display:none;place-items:center;width:38px;height:38px;border-radius:50%;text-decoration:none;font-size:14px;background:#fffdf6;color:#231d2b;border:3px solid #231d2b;box-shadow:0 0 0 2px #fffdf6,0 3px 4px #0007}
+.cs[data-k=cr] .cs-dai [data-on] u{display:grid;animation:cs-cr-on .3s ease-out}.cs[data-k=cr] .cs-dai [data-so="0"] u{background:#231d2b;color:#fffdf6;border-color:#fffdf6;box-shadow:0 3px 4px #0007}
+.cs[data-k=cr] .cs-dai [data-on]:not([data-so="0"]){background:#e8b44e;color:#4a1420}
+@keyframes cs-cr-on{from{translate:0 -30px;scale:1.5;opacity:0}}
+/* Chỗ gieo */
+.cs[data-k=cr] .cs-xx{position:relative;height:176px;margin-top:8px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#17896a,#0b5741 75%)}
+.cs[data-k=cr] .cs-hx{position:absolute;inset:0;perspective:700px;perspective-origin:50% 20%}
+.cs[data-k=cr] .cs-x,.cs[data-k=cr] .cs-bong{position:absolute;left:calc(50% - var(--s)/2);bottom:26px;width:var(--s);height:var(--s)}
+.cs[data-k=cr] .cs-bong{bottom:14px;height:calc(var(--s)*.42);border-radius:50%;background:radial-gradient(closest-side,#001a12c0,#001a1200)}
+.cs[data-k=cr] .cs-x{transform-style:preserve-3d}
+.cs[data-k=cr] .cs-x span{position:absolute;inset:0;box-sizing:border-box;padding:13%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;border-radius:15%;background:linear-gradient(140deg,#f0384f,#c3142f);box-shadow:inset 0 0 0 2px #ff7d8c80,inset 0 0 12px #6d0016a0;backface-visibility:hidden}
+.cs[data-k=cr] .cs-x span i{width:82%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:inset 0 2px 2px #0003}
+/* Chấm: ô lưới 1 tới 9, đếm từ góc trên trái */
+.cs[data-k=cr] :is([data-n="1"],[data-n="3"],[data-n="5"]) i:last-child{grid-area:2/2}
+.cs[data-k=cr] :is([data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"],[data-n="6"]) i:nth-child(1){grid-area:1/1}
+.cs[data-k=cr] :is([data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"],[data-n="6"]) i:nth-child(2){grid-area:3/3}
+.cs[data-k=cr] :is([data-n="4"],[data-n="5"],[data-n="6"]) i:nth-child(3){grid-area:1/3}
+.cs[data-k=cr] :is([data-n="4"],[data-n="5"],[data-n="6"]) i:nth-child(4){grid-area:3/1}
+.cs[data-k=cr] [data-n="6"] i:nth-child(5){grid-area:2/1}.cs[data-k=cr] [data-n="6"] i:nth-child(6){grid-area:2/3}
+.cs[data-k=cr] .cs-tg{position:absolute;right:calc(50% - 300px);top:50%;translate:0 -50%;display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;color:#e9fff3}
+.cs[data-k=cr] .cs-tg b{min-width:58px;padding:4px 8px;box-sizing:border-box;border-radius:14px;background:#ffcf4a;color:#4a1420;font-size:38px;line-height:1.1;text-align:center;animation:cs-cr-tg .3s ease-out}
+@keyframes cs-cr-tg{from{scale:.3;opacity:0}60%{scale:1.15}}
+/* Câu chỉ dẫn */
+.cs[data-k=cr] .cs-chi{margin:8px 0 0;padding:5px 12px;min-height:46px;box-sizing:border-box;display:block;border-radius:10px;background:#07402f;text-align:center;font-weight:700;font-size:18px;line-height:36px;text-wrap:balance}
+.cs[data-k=cr] .cs-chi:has(span){line-height:1.5}.cs[data-k=cr] .cs-chi span{display:block}
+.cs[data-k=cr] .cs-chi b{display:inline-block;padding:0 9px;border-radius:8px;line-height:1.4;white-space:nowrap}.cs[data-k=cr] .cs-chi .cr-t{background:#c9f7d6;color:#07402f}.cs[data-k=cr] .cs-chi .cr-x{background:#c9233a;color:#fff}
+/* Ba cửa */
+.cs[data-k=cr] .cs-cua{grid-template-columns:1fr 1fr 1.25fr;margin-top:8px}
+.cs[data-k=cr] .cs-cua button{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;gap:1px 8px;padding:7px 6px;font-size:15px;color:#fff6e2}
+.cs[data-k=cr] .cs-cua [data-o=pass]{background:#0f7a4c}.cs[data-k=cr] .cs-cua [data-o=dont]{background:#7d1c38}.cs[data-k=cr] .cs-cua [data-o=field]{background:#8a5a10}
+.cs[data-k=cr] .cs-cua strong{font-size:21px;line-height:1.2}.cs[data-k=cr] .cs-cua em{font-style:normal;font-size:14px;color:#ffe9b0}
+.cs[data-k=cr] .cs-lu{flex:0 0 100%;display:grid;gap:1px;font-weight:700}
+.cs[data-k=cr] .cs-cua .trung{border-color:#ffe07a;box-shadow:0 0 0 3px #ffe07a,0 0 18px #ffe07a}.cs[data-k=cr] .cs-cua .truot{opacity:.55}
+.cs[data-k=cr] .cs-kq{min-height:1.5em}
+@media(max-width:640px){
+ .cs[data-k=cr]{--s:68px}
+ .cs[data-k=cr] .cs-dai div{position:relative;height:44px;font-size:22px}.cs[data-k=cr] .cs-dai small{font-size:13px}.cs[data-k=cr] .cs-dai [data-on] small{display:none}
+ .cs[data-k=cr] .cs-dai div[data-on]:not([data-so="0"]){flex-direction:column;gap:0;font-size:16px}.cs[data-k=cr] .cs-dai u{width:32px;height:32px;border-width:2px;font-size:13px}.cs[data-k=cr] .cs-dai div[data-on]:not([data-so="0"]) u{width:34px;height:20px;border-radius:10px}
+ .cs[data-k=cr] .cs-xx{height:150px}.cs[data-k=cr] .cs-x{bottom:22px}.cs[data-k=cr] .cs-bong{bottom:10px}.cs[data-k=cr] .cs-tg{right:auto;left:50%;top:6px;translate:-50% 0;font-size:17px}.cs[data-k=cr] .cs-tg b{font-size:28px;min-width:48px;border-radius:11px;padding:2px 6px}
+ .cs[data-k=cr] .cs-chi{font-size:16px;line-height:1.5!important;min-height:58px;padding:5px 8px;display:grid;align-content:center}.cs[data-k=cr] .cs-chi{display:block}
+ .cs[data-k=cr] .cs-cua{grid-template-columns:1fr 1fr}.cs[data-k=cr] [data-o=field]{grid-column:1/-1}.cs[data-k=cr] .cs-cua strong{font-size:19px}
+ .cs[data-k=cr] .cs-kq{min-height:2.7em}
+}
+@media(max-height:500px){
+ .cs[data-k=cr]{--s:50px}
+ .cs[data-k=cr] .cs-ban{margin:6px 8px 0;padding:6px;display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:auto 1fr auto;gap:5px 8px}
+ .cs[data-k=cr] .cs-dai div{height:34px;font-size:19px;gap:4px}.cs[data-k=cr] .cs-dai small{font-size:13px}.cs[data-k=cr] .cs-dai [data-on] small{display:none}.cs[data-k=cr] .cs-dai u{width:28px;height:28px;border-width:2px;box-shadow:none;font-size:13px}
+ .cs[data-k=cr] .cs-xx{height:auto;min-height:104px;margin:0}.cs[data-k=cr] .cs-x{bottom:18px}.cs[data-k=cr] .cs-bong{bottom:9px}.cs[data-k=cr] .cs-tg{right:8px;font-size:0}.cs[data-k=cr] .cs-tg b{font-size:28px;min-width:46px}
+ .cs[data-k=cr] .cs-chi{grid-column:1/-1;margin:0;font-size:15px;line-height:1.5!important;min-height:0;padding:3px 8px}.cs[data-k=cr] .cs-chi span{display:inline}.cs[data-k=cr] .cs-chi b{padding:0 6px}
+ .cs[data-k=cr] .cs-cua{grid-area:1/2/3/3;margin:0;grid-template-columns:1fr 1fr;gap:5px}.cs[data-k=cr] [data-o=field]{grid-column:1/-1}.cs[data-k=cr] .cs-cua button{padding:3px 4px;font-size:14px;line-height:1.2}.cs[data-k=cr] .cs-cua strong{font-size:17px}.cs[data-k=cr] .cs-cua em{font-size:13px}
+ .cs[data-k=cr] .cs-kq{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.cs[data-k=cr] :is(.cs-tg b,.cs-dai u){animation:none!important}}
+@media(max-width:640px){.cs[data-k=cr][data-r=an] .cs-kq{font-size:17px}}

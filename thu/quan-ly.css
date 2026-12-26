@@ -1,0 +1,14 @@
+/* Ghế quản lý trong bảng Giao việc (quan-ly.js) */
+.ql-o{background:#fff7dc;border:2px solid #f2d98a;border-radius:18px;padding:10px 12px;margin:0 0 10px;min-width:0}
+.ql-o p{margin:8px 0 0;line-height:1.35;font-size:15px;overflow-wrap:anywhere}
+.ql-g{width:100%;min-height:62px;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:#fff;color:var(--ink);text-align:left}
+.ql-g>span:nth-child(2){flex:1;min-width:0;line-height:1.2}
+.ql-g strong{font-size:16.5px;overflow-wrap:anywhere}
+.ql-g>svg{width:32px;height:32px;flex:none}
+.ql-g.trong{border:2.5px dashed #d9b64c}
+.ql-g>i{width:46px;height:46px;flex:none;border-radius:50%;background:#fff2c4;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:27px;line-height:1;color:#8a5a12}
+.ql-c{display:flex;align-items:center;gap:10px;margin-top:8px}.ql-c .prog{flex:1;min-width:60px;margin:0}.ql-c small{flex:none}
+.vi .ql-k{font-size:14.5px;color:#6b4a10;background:#fff2c4;border-radius:12px;padding:7px 10px;margin:8px 0 0}
+.ql-m{color:#9c2347}
+@media(min-width:900px){.ql-o{display:grid;grid-template-columns:minmax(280px,1fr) 1.4fr;column-gap:16px;align-items:start}.ql-o>.ql-g{grid-row:1/span 6}.ql-o>p:nth-child(2){margin-top:0}}
+@media(hover:hover){.ql-g:hover{box-shadow:inset 0 0 0 2px #d9b64c}}

@@ -215,3 +215,6 @@
 @media (prefers-reduced-motion: reduce) { .reel-window.secret .tcard.mystery, .mc-big.rarity-chibi .tcard.mystery { animation: none; } }
 /* máy cầm ngang: thẻ vừa mở đứng bên trái, chữ và nút bên phải, khỏi phải cuộn */
 @media(max-height:440px) and (orientation:landscape){.case-result{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:28px;row-gap:6px}.case-result>*{grid-column:2;margin:0}.case-result>:nth-child(2){grid-column:1;grid-row:1/9}}
+/* Mở nhiều: thẻ Bí ẩn rung lên rồi loé sáng trước khi vào Vòng quay Bí ẩn */
+.mc.rung { position: relative; z-index: 4; filter: drop-shadow(0 0 14px rgba(190, 140, 255, .9)); }
+.mc.loe { filter: brightness(1.9) drop-shadow(0 0 34px #e6ccff); transition: filter .12s; }

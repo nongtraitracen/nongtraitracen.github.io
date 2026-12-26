@@ -1,6 +1,6 @@
 // CẢM XÚC CỦA CÁC BÉ. p.s.mo: độ vui 0..100 (được lưu) | p.an: còn giận bao nhiêu giây | p.fe: cảm xúc đang có | p.feT: còn hiện trên đầu mấy giây.
 // Độ vui trôi dần theo chỉ số, nhanh chậm tuỳ nội tại; được chăm thì nhảy lên ngay.
-import {farmOf} from './noi-tai.js?v=1225181537';
+import {farmOf} from './noi-tai.js?v=1226154955';
 const f=(bg,d,ink='#5a3a00')=>`<circle cx="16" cy="16" r="13" fill="${bg}"/><g fill="none" stroke="${ink}" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
 export const FACES={
  f_ngo:f('#ffd98a','<path d="M8.500 9.500l3.500-1.500M23.500 9.500l-3.500-1.500"/><circle cx="11" cy="14" r="2.600" fill="#fff"/><circle cx="21" cy="14" r="2.600" fill="#fff"/><ellipse cx="16" cy="22.500" rx="3" ry="3.800" fill="#b3404a" stroke="none"/>'),

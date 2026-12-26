@@ -23,7 +23,7 @@ function lay(){
  s.transform=!turn?'none':m==='ngang'?`translate(${w}px,0) rotate(90deg)`:`translate(0,${h}px) rotate(-90deg)`}
 /** Game trong khung gọi khi bấm nút xoay. */
 window.xoayMan=m=>{try{localStorage.setItem(KEY,m)}catch{}lay()};
-lay();f.src='./?v=1225181537'+'?t='+Date.now();document.body.append(f);
+lay();f.src='./?v=1226154955'+'?t='+Date.now();document.body.append(f);
 addEventListener('resize',lay);addEventListener('orientationchange',()=>setTimeout(lay,250));
 document.addEventListener('focusin',()=>f.contentWindow?.focus());
 </script>

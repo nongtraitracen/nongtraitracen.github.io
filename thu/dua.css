@@ -76,3 +76,4 @@ dialog.dua>.dua-tren{position:absolute;inset:0 0 auto;z-index:2;background:none;
  .dua-phu .hop{padding:10px 16px;gap:7px}
 }
 @media(prefers-reduced-motion:reduce){.dua-to{animation:none}}
+@media(max-width:380px){.dua .dua-tren h2{font-size:15.5px;padding:0 10px}.dua-xu{font-size:15px;padding:0 9px 0 6px;gap:3px}.dua-xu svg{width:20px;height:20px}.dua-n{padding:0 9px;font-size:13px}.dua-xus{gap:4px}.dua-xus button{font-size:12.5px}}

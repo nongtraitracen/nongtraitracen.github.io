@@ -1,7 +1,7 @@
 // NHÀ HÀNG, phần lớn dần: nâng cấp, sao của quán, sao của món, công thức ẩn, chuyện khách kể, sân khấu và mèo.
 // S.quan.up {bep,ban,bien,deco,phuc,san,vip,meo: cấp} | known [món ẩn đã tìm ra] | dx {món: điểm, đủ điểm thì lên sao} | tries số lần nấu thử
-import {DISH,FOOD,INGR,RAW} from './cook.js?v=1225181537';
-import {ALL} from './crops.js?v=1225181537';
+import {DISH,FOOD,INGR,RAW} from './cook.js?v=1226154955';
+import {ALL} from './crops.js?v=1226154955';
 const TAU=6.2832;
 /** Mỗi món nâng cấp: c giá từng cấp, s số sao quán cần có cho từng cấp, d(cấp) tác dụng ở cấp đó. */
 export const UPS={
@@ -29,7 +29,7 @@ export const stars=n=>`<span class="q-st" aria-label="${n} trên 5 sao">${'★'.
 
 /* ---------- Sáng tạo món ---------- */
 export const HID=Object.keys(DISH).filter(k=>DISH[k].hid),known=(S,k)=>!DISH[k]?.hid||S.quan?.known?.includes(k);
-export const nameIng=k=>INGR[k]?.n||ALL[k]?.n||k,MIX=[...Object.keys(INGR),'carrot',...Object.keys(RAW).filter(k=>k!=='carrot'),'sunflower'];
+export const nameIng=k=>INGR[k]?.n||ALL[k]?.n||k,MIX=[...Object.keys(INGR),'carrot',...Object.keys(RAW).filter(k=>!['carrot','radish','potato','tomato','eggplant','watermelon'].includes(k)),'sunflower'] /* giống mới chưa có món nào dùng */;
 const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x)),need=k=>Object.keys(DISH[k].need);
 /** Ghép các nguyên liệu L: {hit: món ra được} hoặc {near: số nguyên liệu đúng nhiều nhất}. */
 export function mix(S,L){const hit=Object.keys(DISH).find(k=>same(need(k),L));if(hit)return{hit,fresh:!known(S,hit)};let near=0;for(const k of HID)if(!known(S,k)){const n=need(k),c=L.filter(x=>n.includes(x)).length;if(c>near)near=c}return{near}}

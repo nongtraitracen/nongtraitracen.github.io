@@ -75,3 +75,4 @@
 .decorating #jask{display:none}
 @media(max-width:760px),(max-height:500px) and (orientation:landscape){#jask{top:116px;width:min(380px,calc(100% - 16px))}#jask .jk-art2{width:58px}#jask p{font-size:14px}}
 @media(max-height:500px) and (orientation:landscape){#jask{top:58px;left:8px;translate:none;width:min(380px,calc(100% - 196px))}}
+@media(max-width:380px){.jk-bar strong small{display:none}.jk-ctl{gap:6px}.jk-ctl button{font-size:14px;letter-spacing:-.02em}.jk-switch>span{font-size:14.5px}}

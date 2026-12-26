@@ -1,6 +1,6 @@
 // CÁC MAP. Mỗi map: layout (dữ liệu), paint (nền tĩnh), live (động dưới chân bé), objects (vật xếp lớp theo y), lights, thumb.
 // Thêm map mới: chép một khối bên dưới rồi thêm vào MAPS ở cuối tệp.
-import {house} from './pho.js?v=1225181537';
+import {house} from './pho.js?v=1226154955';
 const TAU=6.2832,FONT='"Baloo 2",sans-serif';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};

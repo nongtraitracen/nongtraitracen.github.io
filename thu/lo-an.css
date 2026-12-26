@@ -1,0 +1,12 @@
+/* Bảng Đi chợ và bếp núc (lo-an.js) */
+.la-ai{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+.la-ai>div{display:flex;align-items:center;gap:9px;background:var(--soft);border-radius:14px;padding:7px 9px;min-width:0}.la-ai p{margin:0;font-size:14.5px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.la-m{flex:none;width:42px;height:42px;border-radius:50%;background:#cfe8b5 center/cover;border:2px solid #fff;display:grid;place-items:center;font-weight:800;color:#4b6650}
+.la-c{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:2px solid var(--soft)}.la-c>p{margin:0;flex:1;line-height:1.3;font-size:15px}.la-c strong{font-size:17px}
+.la-n{flex:none;display:flex;align-items:center;gap:6px}.la-n .buy{width:44px;padding:0;justify-content:center;font-size:24px}.la-n>b{min-width:74px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}.la-n svg,.la-so summary svg{width:20px;height:20px}
+.la-t{background:#fff6d8;border-radius:14px;padding:10px 13px;margin:12px 0}.la-t p{margin:0;line-height:1.35}.la-t .prog{display:block;margin:6px 0}
+.la-so{border:2px solid var(--soft);border-radius:14px;margin:8px 0;overflow:hidden}.la-so summary{min-height:44px;padding:0 13px;display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer;background:var(--soft);list-style:none}.la-so summary::-webkit-details-marker{display:none}
+.la-so summary::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 3px 3px 0;rotate:-45deg;transition:rotate .15s}.la-so[open] summary::before{rotate:45deg}.la-so summary b{margin-left:auto;display:flex;align-items:center;gap:4px}
+.la-d{display:grid;grid-template-columns:28px 1fr auto 44px;align-items:center;gap:9px;padding:6px 13px;border-top:1px solid var(--soft)}.la-d svg{width:26px;height:26px}.la-d p{margin:0;line-height:1.25}.la-d small{display:inline-block;margin-left:7px;padding:1px 8px;border-radius:9px;background:#ffe0ea;color:#a3214c;font-size:13px;font-weight:700}.la-d>span{font-size:14px;color:#4b6650;text-align:right}.la-d>b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.la-ai{grid-template-columns:1fr 1fr}.la-c{gap:8px}.la-n>b{min-width:62px;font-size:17px}.la-d{gap:7px;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){.la-so summary::before{transition:none}}

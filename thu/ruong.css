@@ -1,0 +1,35 @@
+/* Màn hình Ruộng (ruong.js) */
+#ruong{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;background:#7cc255;user-select:none;-webkit-user-select:none}#ruong[hidden],#ruong [hidden]{display:none!important}
+#ruong button{touch-action:manipulation}
+#ruong>header{display:flex;align-items:center;gap:8px;padding:9px max(12px,env(safe-area-inset-right,0px)) 9px 12px;background:var(--deep);border-bottom:4px solid #fff;color:#fff}
+#ruong h2{margin:0 auto 0 4px;font-size:22px;line-height:1}
+#ruong header button{height:44px;border-radius:22px;padding:0 16px;background:#2b7446;color:#fff;font-weight:700;white-space:nowrap}#ruong header .rg-ra{background:#fff;color:var(--ink)}
+.rg-lv{display:flex;align-items:center;gap:8px;font-size:17px}.rg-lv .prog{display:block;width:110px}
+.rg-xu{display:flex;align-items:center;gap:5px;height:44px;padding:0 14px 0 9px;border-radius:22px;background:#fff;color:var(--ink);font-weight:800;font-size:18px}.rg-xu svg.i{width:26px;height:26px}
+.rg-san{flex:1;min-height:0;position:relative;overflow:hidden}.rg-san canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.rg-tip{position:absolute;left:50%;top:10px;translate:-50% 0;margin:0;background:var(--ink);color:#fff;border-radius:16px;padding:8px 16px;width:max-content;max-width:calc(100% - 24px);text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}.rg-tip.on{opacity:1}
+.rg-the{position:absolute;left:50%;bottom:10px;translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 20px);background:#fff;border-radius:20px;padding:9px 10px 9px 16px;box-shadow:0 5px 0 #14381f33;line-height:1.3}.rg-the>svg.i{width:44px;height:44px;flex:none}.rg-the .x{width:44px;height:44px;flex:none;border-radius:50%;background:var(--soft);font-size:24px;line-height:1}.rg-the .buy{flex:none}
+.rg-khay{display:flex;gap:8px;align-items:stretch;padding:9px max(12px,env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) 12px;background:var(--deep);border-top:4px solid #fff}
+.rg-cd{display:flex;gap:7px;flex:none}.rg-hat{display:flex;gap:7px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#7fb88f transparent;padding:0 7px;border-inline:2px solid #ffffff33}.rg-hat p{margin:auto;color:#fff;text-align:center}
+.rg-khay button{position:relative;flex:none;width:78px;min-height:74px;border-radius:16px;background:#2b7446;color:#fff;display:grid;justify-items:center;align-content:center;gap:2px;padding:5px 3px;border:3px solid transparent}
+.rg-khay strong{font-size:13.5px;line-height:1.05;font-weight:700}.rg-khay svg.i{width:36px;height:36px}.rg-khay button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:var(--gold)}
+.rg-khay em{position:absolute;right:3px;top:2px;min-width:22px;padding:0 5px;border-radius:11px;background:var(--gold);color:var(--ink);font:800 13px/20px "Baloo 2",sans-serif}.rg-khay .cho{background:var(--pink)}.rg-khay .cho.tat{background:#4d6b58}
+.rg-khay.nhay .rg-hat button{animation:rg-nhay .32s ease-in-out 3 alternate}@keyframes rg-nhay{to{transform:translateY(-5px);background:#4a9a66}}
+@media(max-width:760px){#ruong>header{gap:6px;padding:7px 8px}#ruong h2{font-size:17px;margin:0 2px 0 0}#ruong header button{padding:0 11px;font-size:14px;height:42px}.rg-lv{flex:1;font-size:15px;gap:5px;white-space:nowrap}.rg-lv .prog{width:auto;flex:1;min-width:16px}.rg-xu{height:42px;font-size:15px;padding:0 9px 0 6px;gap:3px}.rg-xu svg.i{width:21px;height:21px}
+ .rg-khay{flex-wrap:wrap;gap:7px;padding-inline:8px}.rg-hat{order:-1;flex:1 0 100%;padding:0;border:0;scrollbar-width:none}.rg-hat p{padding:14px 0}.rg-khay .rg-cd:last-child{flex:1}.rg-cd button{flex:1;width:auto;min-width:60px;min-height:62px}.rg-cd:first-child button{width:84px}.rg-khay .rg-hat button{width:70px;min-height:68px}.rg-the{width:calc(100% - 20px);gap:8px;padding-left:12px;font-size:15px}.rg-the>div{flex:1}.rg-the>svg.i{width:36px;height:36px}.rg-the .buy{padding-inline:10px;font-size:14px}}
+@media(max-width:400px){#ruong header [data-giup]{font-size:0}#ruong header [data-giup]{display:none}#ruong header [data-so]{padding:0 9px}}
+@media(max-height:500px) and (orientation:landscape){#ruong>header{padding-block:4px}#ruong header button,.rg-xu{height:38px}.rg-khay{padding-block:5px;flex-wrap:nowrap}.rg-hat{order:0;flex:1}.rg-khay button,.rg-cd button,.rg-khay .rg-hat button{min-height:54px;width:62px;min-width:0;flex:none}.rg-khay svg.i{width:27px;height:27px}.rg-khay strong{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){.rg-khay.nhay .rg-hat button{animation:none}}
+/* Nút phóng, lúc phóng vào ra */
+#ruong{overflow:hidden}
+.rg-zu{position:absolute;right:10px;top:10px;display:grid;gap:6px}.rg-zu button{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #14381f33;font:800 26px/1 "Baloo 2",sans-serif}
+.rg-san canvas{cursor:grab}.rg-san canvas:active{cursor:grabbing}
+@media(max-height:500px) and (orientation:landscape){.rg-lv .prog{width:56px}#ruong header button{padding:0 12px;font-size:14px}.rg-zu{top:6px;right:6px}.rg-zu button{width:40px;height:40px}}
+.rg-san .rg-tip{max-width:calc(100% - 128px)}
+@media(max-width:480px){#ruong h2{margin-right:auto}.rg-lv{flex:none}.rg-lv .prog{display:none}}
+/* Ra lệnh các bé trồng cây gì */
+.rg-lenh{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:5px;height:44px;border-radius:22px;padding:0 15px;background:#fff;box-shadow:0 3px 0 #14381f33;font-weight:700;font-size:16px}.rg-lenh svg.i{width:28px;height:28px}.rg-lenh b{font-weight:800}
+.bt-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.bt-l button{display:grid;justify-items:center;gap:1px;min-height:96px;align-content:center;border-radius:18px;padding:8px 4px;background:var(--soft);border:3px solid transparent;line-height:1.2}.bt-l svg.i{width:40px;height:40px}.bt-l strong{font-size:15.5px}.bt-l small{font-size:13.5px;color:#4b6650}.bt-l .het{color:#c22f4e;font-weight:700}.bt-l button[aria-pressed=true]{background:#fff6d6;border-color:var(--gold)}.bt-n{font-weight:700;color:#8a5a00}
+@media(max-width:760px){.rg-san .rg-tip{top:62px;max-width:calc(100% - 24px)}}
+@media(max-width:480px){.bt-l{grid-template-columns:repeat(3,1fr)}}
+@media(max-height:500px) and (orientation:landscape){.rg-lenh{height:40px;top:6px;left:6px;font-size:15px}}

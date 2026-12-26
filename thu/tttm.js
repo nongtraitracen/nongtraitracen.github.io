@@ -1,7 +1,7 @@
 // TRUNG TÂM THƯƠNG MẠI: map 'mall' (vào từ thành phố) và cửa hàng nội thất. Đồ cho nhà nằm ở furniture.js, món chỉ bán ở đây có mall:1.
 // Bộ bàn ghế đèn cho nhà hàng: SETS, chỉ đổi hình. S.quan.bo là bộ đang dùng (''=bộ gốc), S.quan.bos là các bộ đã mua.
-import {FURN} from './furniture.js?v=1225181537';
-import {guest,GUESTS,table,chair,lantern} from './quan-map.js?v=1225181537';
+import {FURN} from './furniture.js?v=1226154955';
+import {guest,GUESTS,table,chair,lantern} from './quan-map.js?v=1226154955';
 const TAU=6.2832,FONT='"Baloo 2",sans-serif';
 const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
 const rr=(g,x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
@@ -12,7 +12,7 @@ const text=(g,s,x,y,z,f)=>{g.fillStyle=f;g.font=`800 ${z}px ${FONT}`;g.textAlign
 const leafy=(g,x,y,q)=>{ell(g,x,y,q,q*.88,'#2f7d55');ell(g,x-q*.25,y-q*.3,q*.62,q*.48,'#55ac6c')};
 export const SETS={go:['Gỗ mộc',450,'Bàn ghế gỗ trần, đèn mây đan.'],keo:['Hồng kẹo',600,'Bàn hồng ghế trái tim, đèn hoa.'],tra:['Trà Nhật',750,'Bàn gỗ sẫm, đệm xanh, đèn giấy.'],sang:['Sang trọng',1200,'Khăn trắng viền vàng, ghế nhung, đèn pha lê.']};
 export const fixTttm=S=>{const q=S.quan;q.bos=(q.bos||[]).filter(k=>SETS[k]);if(!q.bos.includes(q.bo))q.bo=''};
-const KIND={ban:['Bàn',['tkeo','tkinh','tgo','tdao','table','dining','teatable','desk','gametable']],ghe:['Ghế',['gluoi','gtrung','gbap','gnhung','sofa','armchair','readchair','cinemasofa']],den:['Đèn',['dnam','dtrang','dgiay','dsao','lamp']],quan:['Cho nhà hàng',[]]};
+const KIND={ban:['Bàn',['tkeo','tkinh','tgo','tdao','table','dining','teatable','desk','gametable']],ghe:['Ghế',['gluoi','gtrung','gbap','gnhung','sofa','armchair','readchair','cinemasofa']],choi:['Phòng chơi game',['mthung','mgap','mnhay','mdap','tvgame','gchoi','gchoi2','mnuoc','bneon','kebong','thamneon']],den:['Đèn',['dnam','dtrang','dgiay','dsao','lamp']],quan:['Cho nhà hàng',[]]};
 
 /** Cảnh bên trong. */
 export const mall={id:'mall',n:'Trung tâm thương mại',price:0,say:'Mát lạnh, sáng choang.',
@@ -54,7 +54,7 @@ export const mall={id:'mall',n:'Trung tâm thương mại',price:0,say:'Mát l�
 export function createTttm(G){
  let tab='ban';const pics={};const Q=()=>G.S.quan;
  const pic=(k,f)=>pics[k]??=(()=>{const q=document.createElement('canvas');q.width=200;q.height=170;f(q.getContext('2d'));return q.toDataURL()})();
- const one=k=>pic(k,g=>{const f=FURN[k],w=f.w*100,s=Math.min(1,180/w,k==='dgiay'||k==='lamp'||k==='dtrang'||k==='gtrung'?.72:1);g.translate(100,f.wall?85+235*s:158);g.scale(s,s);f.front(g,0,{calm:true,night:0})});
+ const one=k=>pic(k,g=>{const f=FURN[k],w=f.w*100,s=Math.min(1,180/w,f.wall?1:f.choi||k==='mnuoc'?.66:1,k==='dgiay'||k==='lamp'||k==='dtrang'||k==='gtrung'?.72:1);g.translate(100,f.flat?85:f.wall?85+(f.cao?340:235)*s:158);g.scale(s,s);(f.flat?f.top:f.front)(g,0,{calm:true,night:0})});
  const set=k=>pic('bo-'+k,g=>{g.fillStyle='#ffe9c7';g.fillRect(0,0,200,170);g.fillStyle='#d99a62';g.fillRect(0,112,200,58);const o={x:100,y:158,r:52,i:0};lantern(g,34,26,k);lantern(g,166,26,k);chair(g,o,k);table(g,o,{},()=>{},0,true,0,k)});
  function view(v){if(v!=='tttm')return null;const S=G.S,q=Q();
   const tabs=`<div class="dx-f">${Object.entries(KIND).map(([k,[n]])=>`<button data-tt="${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div>`;let h;
