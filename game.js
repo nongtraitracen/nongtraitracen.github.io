@@ -191,7 +191,7 @@ const cv=$('cv'),c=cv.getContext('2d');let W=900,H=600,Z=1,dpr=1,HZ=170,O={},bg=
 let VW=900,CX=0,pan=null,glide=0,goal=null;
 // Ngoài trời là một thế giới liền nhau (the-gioi.js): W, H là cỡ thế giới, màn hình thấy VW x VH từ góc CX, CY. S.map là khu đang ở giữa màn hình.
 // Chợ, quán, trung tâm thương mại, lúc tìm kho báu (canBien) vẫn là màn hình riêng; WI, HI, HZI là cỡ của chúng.
-let VH=600,CY=0,glideY=0,goalY=null,zu=1,canBien=false,WI=900,HI=600,HZI=170,khuT=0,zuT=1,netMax=2,cham30=0,miniT=0; // zuT: mức phóng đang hướng tới; netMax: độ nét tối đa, tự hạ khi máy vẽ không kịp
+let VH=600,CY=0,glideY=0,goalY=null,zu=1,canBien=false,WI=900,HI=600,HZI=170,khuT=0,zuT=1,netMax=2,cham30=0,miniT=0,zr=1; // zuT: mức phóng đang hướng tới; netMax: độ nét tối đa, tự hạ khi máy vẽ không kịp
 const ngoai=m=>!!TG.KH[m],tg=()=>!canBien&&ngoai(S?.map),thay=m=>m===S.map||tg()&&ngoai(m)&&(m==='city')===pho();
 /** Thành phố là thế giới thứ hai, toạ độ x bắt đầu từ PX (pho/canh.js). pho(): đang xem thành phố. gx(): mép trái của thế giới đang xem. */
 const pho=()=>S?.map==='city',gx=()=>pho()?PX:0;
@@ -213,7 +213,9 @@ function camTG(dt){phongTG(dt);if(pan?.on||bay.on)return;
  if(goal){const k=1-Math.exp(-dt*6),x=kepX(goal()-VW/2),y=goalY?kepY(goalY()-VH*.56):CY,a=x-CX,b=y-CY;if(Math.hypot(a,b)<1.5||calm){cam2(x,y);goal=null}else cam2(CX+a*k,CY+b*k);return}
  if(Math.hypot(glide,glideY)>8){cam2(CX+glide*dt,CY+glideY*dt);const k=Math.exp(-dt*4.5);glide*=k;glideY*=k}}
 /** Phóng to, thu nhỏ quanh giữa màn hình. */
-function phong(k){if(tg())zuT=clamp(zuT*k,.62,1.7)}
+function phong(k){if(tg())zuT=clamp(zuT*k,zMin(),1.7)}
+/** Điện thoại được lùi ra xa hơn máy tính (người dùng yêu cầu 26/12/2026). zr là mức phóng của các màn hình riêng: quán, chợ, TTTM, casino. */
+const zMin=()=>cv.width/dpr<=760||LIE.matches?.4:.62;
 /** Mức phóng tiến dần tới zuT nên lăn chuột không bị giật. */
 function phongTG(dt){if(zu===zuT)return;const a=CX+VW/2,b=CY+VH/2;zu=calm||Math.abs(zuT-zu)<.002?zuT:zu+(zuT-zu)*(1-Math.exp(-dt*11));coTG();cam2(a-VW/2,b-VH/2)}
 /** Máy vẽ dưới 34 hình mỗi giây suốt 2 giây thì hạ độ nét một bậc: 2, 1.5, 1.25, 1. */
@@ -228,9 +230,9 @@ function layout(){if(dead)return;
  const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;
  dpr=Math.min(devicePixelRatio||1,netMax);cv.width=b.width*dpr;cv.height=b.height*dpr;
  const mid=(CX+VW/2)/W,midY=(CY+VH/2)/H,cu=W===TG.W;
- const own=S?.map==='resto',cas=S?.map==='casino',big=!!S?.quan&&sizeOf(S)>0,mul=big?b.width<=760&&!LIE.matches?1.3:1.22:1,far=own?.8:cas?.88:1; // far: trong quán máy quay lùi xa hơn để thấy rộng hơn
+ const own=S?.map==='resto',cas=S?.map==='casino',big=!!S?.quan&&sizeOf(S)>0,mul=big?b.width<=760&&!LIE.matches?1.3:1.22:1,far=(own?.8:cas?.88:1)*zr; // far: trong quán máy quay lùi xa hơn để thấy rộng hơn
  // quán nhỏ vừa một màn hình; mở rộng rồi thì lướt ngang
- if(LIE.matches){Z=clamp(b.height/530,.6,.95)*far;VW=b.width/Z;W=own?VW*mul:Math.max(900,VW*1.35)}else if(b.width<=760){Z=clamp(b.height/600,.8,1.05)*far;VW=b.width/Z;W=own?VW*mul:Math.max(900,VW)}else{Z=clamp(Math.min(b.width/900,b.height/600),.6,1.3)*far;VW=b.width/Z;W=own?VW*mul:VW}if(cas)W=Math.max(VW*2.1,2050);H=b.height/Z;HZ=clamp(H*.27,150,240);
+ if(LIE.matches){Z=clamp(b.height/530,.6,.95)*far;VW=b.width/Z;W=own?VW*mul*zr:Math.max(900,VW*1.35*zr)}else if(b.width<=760){Z=clamp(b.height/600,.8,1.05)*far;VW=b.width/Z;W=own?VW*mul*zr:Math.max(900,VW)}else{Z=clamp(Math.min(b.width/900,b.height/600),.6,1.3)*far;VW=b.width/Z;W=own?VW*mul:VW}if(cas)W=Math.max(VW*2.1*zr,2050);W=Math.max(W,VW);H=b.height/Z;HZ=clamp(H*.27,150,240);
  const nar=W<760;
 WI=W;HI=H;HZI=HZ;VH=H;O=TG.OM.farm;K=.86;
  OM={...TG.OM};OM.market=marketMap.layout({W,H,HZ,nar});OM.mall=mallMap.layout({W,H,HZ,nar});OM.casino=casinoMap.layout({W,H,HZ,nar});if(canBien)OM.beach=mapOf('beach').layout({W,H,HZ,nar});OM.resto=quanMap.layout({W,H,HZ,nar:own?VW*far<620:W<620,...(S?.quan?{big,T:tablesOf(S),pots:potsOf(S),fl:quan.floor,xep:S.quan.xep,san:lv(S,'san'),tang:floorsOf(S)}:{})});if(tg())coTG();view0();if(tg()){if(cu)cam2(mid*W-VW/2,midY*H-VH/2);else camHome()}else{CY=0;camX((cu?.5:mid)*W-VW/2)}}
@@ -674,6 +676,14 @@ function stroke(p,x,y){const n=performance.now();if(!p||p.st==='sleep'||p.st==='
  if(!rub||rub.p!==p||n-rub.t>500){rub={p,x,y,t:n,d:0};return}
  rub.d+=Math.hypot(x-rub.x,y-rub.y);rub.x=x;rub.y=y;rub.t=n;if(rub.d>=RUB&&!(n-(p.last||0)<650)){rub.d=0;p.last=n;pat(p)}}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* Hai ngón trên màn hình: chụm lại để nhìn rộng hơn, tách ra để phóng to. Hai ngón không kéo màn hình, chỉ một ngón mới kéo (người dùng yêu cầu 26/12/2026). Khu trồng và trong nhà có cách riêng. */
+const ngon=new Map();let chum=null;
+const haiNgon=()=>{const[a,b]=[...ngon.values()].map(e=>pos(e));return{d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])*Z),x:(a[0]+b[0])/2*Z,y:(a[1]+b[1])/2*Z}};
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;ngon.set(e.pointerId,e);if(ngon.size<2)return;e.stopImmediatePropagation();if(ngon.size>2||!ready||house.on||bay.on||trip||kho.dang||canBien||quan.arranging||mvT!==null)return;
+ if(drag){clearTimeout(drag.timer);if(drag.on){house.hover(false);go(drag.p,'idle',1);drag.p.vz=-1}drag=null}pan=wipe=null;goal=null;glide=glideY=0;nv.theo(false);const h=haiNgon();chum={...h,z:tg()?zu:zr,wx:CX+h.x/Z,wy:CY+h.y/Z}},true);
+cv.addEventListener('pointermove',e=>{if(!ngon.has(e.pointerId))return;ngon.set(e.pointerId,e);if(!chum)return;e.stopImmediatePropagation();if(ngon.size<2)return;const h=haiNgon(),k=chum.z*h.d/chum.d;
+ if(tg()){zu=zuT=clamp(k,zMin(),1.7);coTG();cam2(chum.wx-chum.x/Z,chum.wy-chum.y/Z)}else{const q=clamp(k,.68,1.25);if(Math.abs(q-zr)>.035||q!==zr&&(q===.68||q===1.25)){zr=q;layout()}}},true);
+const thaNgon=e=>{if(!ngon.delete(e.pointerId))return;if(chum&&!ngon.size)chum=null};for(const n of['pointerup','pointercancel'])cv.addEventListener(n,thaNgon,true);
 cv.addEventListener('pointerdown',e=>{
  if(!ready||bay.on||trip&&(trip.live||trip.t<trip.T1+.3))return;const[sx,sy]=pos(e),y=house.on?sy:sy+CY,x=house.on?sx:sx+CX;goal=null;glide=glideY=0;cham=e.pointerType!=='mouse';nv.theo(false);if(kho.xuong(e,sx,x,y)){if(canBien)nv.diTrong(x-34,y,1);return}
  if(tg()&&!house.on&&!phoc.on){const k=TG.khuTai(x,y,1.050);khuT=4;if(k)datKhu(k)}
