@@ -35,9 +35,9 @@ export const DISH={
 export const FOOD={carrot:['Cà rốt',4,22,0,0],bread:['Bánh mì',8,32,0,0],rice:['Cơm nắm',12,48,0,0],noodle:['Mì xào',14,52,0,0],cake:['Bánh ngọt',15,30,14,0],coffee:['Cà phê sữa',12,18,0,30]};
 for(const[k,d]of Object.entries(DISH))FOOD[k]=[d.n,0,...d.fx];
 /** Nông sản ăn sống được: độ no. Kém hơn món đã nấu. */
-export const RAW={strawberry:16,corn:22,pumpkin:24,apple:20,cherry:14,orange:18,peach:20};
+export const RAW={strawberry:16,corn:22,pumpkin:24,apple:20,cherry:14,orange:18,peach:20,radish:12,potato:20,tomato:16,eggplant:16,watermelon:26};
 /** Món nấu mỗi bé mê nhất (món mua sẵn yêu thích nằm ở pets.js). */
-export const DFAV={calstone:'buttercorn',hikari:'sushi',gummy:'pumpkinsoup',dream:'peachtea',tamamo:'fishcake',opera:'berrycake',lappland:'curry',aris:'omurice',malfoid:'applepie',phibi:'pumpkinpie',nuonuo:'pancake',miku:'berrycake',haru:'carrotsalad',mambo:'buttercorn',doto:'curry',cafe:'applepie',agnes:'orangejuice',rice:'parfait',oguri:'curry',goldship:'sushi',koyuki:'berrycake',exusiai:'applepie',staygold:'omurice',speaki:'parfait'};
+export const DFAV={miyabi:'fruitbowl',ellen:'parfait',calstone:'pancake',hikari:'berrycake',gummy:'pumpkinsoup',dream:'peachtea',tamamo:'fishcake',opera:'berrycake',lappland:'curry',aris:'omurice',malfoid:'applepie',phibi:'pumpkinpie',nuonuo:'pancake',miku:'berrycake',haru:'carrotsalad',mambo:'buttercorn',doto:'hotpot',cafe:'applepie',agnes:'strawmilk',rice:'parfait',oguri:'curry',goldship:'sushi',koyuki:'berrycake',exusiai:'applepie',staygold:'omurice',speaki:'parfait'};
 export const FICON={
  egg:P('M16 3c6 0 11 9 11 16a11 10 0 0 1-22 0C5 12 10 3 16 3z','#fff4df','stroke="#d9b98a" stroke-width="1.6"')+E(12,13,3,5,'#fff'),
  milk:P('M10 9l3-5h6l3 5v19H10z','#fff','stroke="#9fb6c6" stroke-width="1.6"')+P('M10 14h12v8H10z','#6db9ea')+P('M12 4h8v3h-8z','#4a90c4'),
@@ -81,4 +81,6 @@ export const FICON={
  gift:P('M4 12h24v16H4z','#f0487a')+P('M2 8h28v6H2z','#ff7aa0')+P('M14 8h4v20h-4z','#ffd45e')+L('M16 8q-8-8-9-2t9 2q8-8 9-2t-9 2','#ffd45e',2.4),
  talk:P('M4 5h24v17H14l-7 6v-6H4z','#fff','stroke="#14381f" stroke-width="1.8"')+C(11,14,2,'#f0487a')+C(16.500,14,2,'#f0487a')+C(22,14,2,'#f0487a')};
 /** Có đủ nguyên liệu không; have(k) trả về số đang có. */
+/** Món bạn đã tự tay nấu xong ít nhất một lần (S.nau.lan). Bếp và mọi bé chỉ nấu được món như vậy (người dùng yêu cầu 26/12/2026). */
+export const daNau=(S,k)=>(S.nau?.lan?.[k]||0)>0;
 export const canCook=(k,have)=>Object.entries(DISH[k].need).every(([i,n])=>have(i)>=n);

@@ -3,13 +3,16 @@
 import {known} from './quan-them.js';
 import {BONDS,CHAT,REPLY,COMFORT} from './bonds.js';
 import {FOOD,RAW,DFAV} from './cook.js';
+import {farmOf} from './noi-tai.js';
+import {createNoiTai} from './noi-tai-chay.js';
 import {PICS} from './chat/list.js';
 export const keyOf=(a,b)=>a<b?a+'|'+b:b+'|'+a;
 const STEP=[0,20,50,100,180,300]; // điểm thân cần cho 0..5 tim
 export function createSocial(G){
  let next=6,duo=null;const imgs=new Map;
  const pts=(a,b)=>G.S.fr[keyOf(a,b)]??BONDS[keyOf(a,b)]?.start??0,hearts=(a,b)=>{const v=pts(a,b);let i=0;while(i<5&&v>=STEP[i+1])i++;return i};
- const add=(a,b,n)=>{const h=hearts(a,b);G.S.fr[keyOf(a,b)]=pts(a,b)+n;if(hearts(a,b)>h)G.tip(`${G.name(a)} và ${G.name(b)} thân nhau hơn rồi`)};
+ const add=(a,b,n)=>{const h=hearts(a,b);G.S.fr[keyOf(a,b)]=pts(a,b)+n*Math.max(farmOf(a).ketban??1,farmOf(b).ketban??1)/* thẻ mau kết bạn */;if(hearts(a,b)>h)G.tip(`${G.name(a)} và ${G.name(b)} thân nhau hơn rồi`)};
+ const nt=createNoiTai(G,hearts);
  /** Bạn thân nhất của một bé trong đàn: {id,h,t} hoặc null. */
  const best=id=>G.pets.filter(p=>p.id!==id).map(p=>({id:p.id,v:pts(id,p.id),h:hearts(id,p.id),t:BONDS[keyOf(id,p.id)]?.t})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v)[0]||null;
  const free=p=>p.st==='idle'&&!p.sk&&!p.job&&!p.ask&&!p.outing&&!p.s.c&&!['market','resto'].includes(p.s.m)&&!G.hid(p.id);
@@ -44,5 +47,5 @@ export function createSocial(G){
  /** Đặt ảnh lên đầu các bé. head(p) trả về [x,y] theo px của khung, hoặc null nếu không thấy bé. */
  function place2(head){for(const p of G.pets){let e=imgs.get(p.id);const h=p.pic&&head(p);if(!h){if(e)e.hidden=true;continue}
   if(!e){e=document.createElement('div');e.className='chat-pic';e.append(new Image);G.root.append(e);imgs.set(p.id,e)}const i=e.firstChild,u='chat/'+p.pic.f;if(i.dataset.u!==u){i.dataset.u=u;i.alt='';i.src=u}e.hidden=false;e.style.transform=`translate(${Math.round(h[0])}px,${Math.round(h[1])}px)`}}
- function tick(dt){for(const p of G.pets){tickWish(p,dt);tickPic(p,dt)}if(duo)tickDuo(dt);else if((next-=dt)<=0){next=start()?20:4}}
- return{tick,best,hearts,pts,run,pics:place2,has,reset(){duo=null;next=6;for(const e of imgs.values())e.hidden=true},get duo(){return duo}}}
+ function tick(dt){nt.tick(dt);for(const p of G.pets){tickWish(p,dt);tickPic(p,dt)}if(duo)tickDuo(dt);else if((next-=dt)<=0){next=start()?20:4}}
+ return{tick,best,hearts,pts,run,pics:place2,has,reset(){nt.reset();duo=null;next=6;for(const e of imgs.values())e.hidden=true},get duo(){return duo}}}

@@ -2,14 +2,19 @@
 // Luống farm: p={p,g,w,k}. Hố vườn cây: t={k,g,w,f,n}.
 
 /* ---------- Số liệu ---------- */
-// seed: giá hạt; time: giây lớn (khi đủ nước); yield: số sản phẩm; sell: giá bán một sản phẩm; waters: số lần tưới
-// Lãi mỗi ô mỗi phút khi tưới ngay: 7,2 / 8,8 / 9,8 / 12 / 14
+// seed: giá hạt ở chợ; time: giây lớn vụ đầu; vu: số vụ; re: giây lớn mỗi vụ sau; yield: số sản phẩm mỗi vụ; sell: giá bán một cái; lv: cấp nông dân mở khoá; xp: kinh nghiệm mỗi lần hái; waters: số lần cần nước
 export const CROPS={
- carrot:{n:'Cà rốt',seed:0,time:50,yield:2,sell:3,waters:2,say:'Hạt miễn phí, lớn nhanh. Dùng cho ăn hoặc bán'},
- strawberry:{n:'Dâu tây',seed:4,time:75,yield:3,sell:5,waters:2,say:'Bụi thấp, mỗi lần hái được 3 quả'},
- corn:{n:'Bắp',seed:6,time:110,yield:3,sell:8,waters:2,say:'Cao và chắc, mỗi lần bẻ được 3 trái'},
- sunflower:{n:'Hướng dương',seed:10,time:150,yield:2,sell:20,waters:2,say:'Lớn chậm mà bán được giá'},
- pumpkin:{n:'Bí đỏ',seed:15,time:210,yield:2,sell:32,waters:2,say:'Lâu nhất nhưng lời nhất'}};
+ carrot:{n:'Cà rốt',lv:1,seed:2,time:80,yield:4,sell:3,xp:4,waters:2,say:'Rẻ, lớn nhanh. Dùng cho ăn hoặc bán'},
+ radish:{n:'Củ cải',lv:2,seed:3,time:100,yield:4,sell:4,xp:5,waters:2,say:'Củ trắng hồng, dễ trồng'},
+ strawberry:{n:'Dâu tây',lv:3,seed:8,time:140,re:70,vu:2,yield:4,sell:5,xp:5,waters:2,say:'Trồng một lần hái hai vụ'},
+ corn:{n:'Bắp',lv:4,seed:8,time:150,yield:4,sell:8,xp:9,waters:2,say:'Cao và chắc, nấu được nhiều món'},
+ potato:{n:'Khoai tây',lv:5,seed:8,time:160,yield:6,sell:6,xp:10,waters:2,say:'Mỗi lần đào được nhiều củ'},
+ sunflower:{n:'Hướng dương',lv:6,seed:18,time:220,yield:3,sell:20,xp:13,waters:2,say:'Lớn chậm mà bán được giá'},
+ tomato:{n:'Cà chua',lv:7,seed:18,time:200,re:90,vu:3,yield:4,sell:7,xp:8,waters:2,say:'Hái được ba vụ'},
+ pumpkin:{n:'Bí đỏ',lv:8,seed:30,time:300,yield:3,sell:32,xp:18,waters:2,say:'Quả to, bán được nhiều xu'},
+ eggplant:{n:'Cà tím',lv:9,seed:36,time:240,re:110,vu:3,yield:4,sell:12,xp:10,waters:2,say:'Hái được ba vụ'},
+ watermelon:{n:'Dưa hấu',lv:10,seed:40,time:420,yield:3,sell:48,xp:26,waters:3,say:'Lâu mà lời'},
+ rose:{n:'Hoa hồng',lv:12,seed:60,time:480,re:200,vu:2,yield:4,sell:30,xp:24,waters:3,say:'Quý nhất vườn, chỉ để bán'}};
 // time: giây tới trưởng thành; every: giây ra một quả; max: số quả treo tối đa
 export const TREES={
  apple:{n:'Táo',seed:40,time:120,every:25,max:3,sell:5,say:'Dễ trồng, nhanh có quả'},
@@ -21,6 +26,18 @@ export const TREES={
 const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,L=(d,c,w=2.4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 const petals=(n,r,a,b,f)=>[...Array(n)].map((_,i)=>`<ellipse cx="16" cy="${16-r}" rx="${a}" ry="${b}" fill="${f}" transform="rotate(${i*360/n} 16 16)"/>`).join('');
 export const CICON={
+ radish:P('M16 12c8 0 10 5 9 9-1 5-6 6-9 10-3-4-8-5-9-10-1-4 1-9 9-9z','#fff')+P('M16 12c8 0 10 5 9 9q-9-5-18 0c-1-4 1-9 9-9z','#ec5a8c')+L('M11 16q-1 1-1 3','#ffb3cc',2)+P('M15 13Q6 10 8 2q7 2 8 9 1-7 8-9 2 8-7 11z','#4fae3f'),
+ potato:'<ellipse cx="13" cy="19" rx="10.5" ry="8.500" fill="#b98442"/><ellipse cx="12.500" cy="18" rx="9" ry="7" fill="#d8a55f"/><ellipse cx="22" cy="23" rx="8" ry="6" fill="#b98442"/><ellipse cx="21.500" cy="22" rx="6.500" ry="4.800" fill="#e2b572"/>'+C(9,17,1,'#a06d33')+C(14,20,1,'#a06d33')+C(15,15,1,'#a06d33')+C(22,23,1,'#a06d33'),
+ tomato:C(16,19,11.5,'#d92a2a')+C(15,18,9.8,'#f04a3a')+L('M9 17q1-4 4-5','#ffab9a',2.4)+P('M16 10q-7-3-9 1 4 0 6 1-1 2-1 4 3-1 4-3 2 2 5 3-1-2-1-4 3-1 5-1-3-4-9-1z','#3f9b36')+L('M16 10V5','#2f7a2c',2.4),
+ eggplant:P('M19 9c7 3 8 12 3 17s-15 4-17-1 3-6 6-8 4-6 8-8z','#5a2f8a')+P('M18 11c5 3 5 9 2 13s-10 4-12 1 4-5 7-7 1-5 3-7z','#7d4bb5')+L('M20 14q2 4 0 8','#c9a6ec',2)+P('M15 11q2-6 8-5 4 3 2 8-3-3-5-2-3 1-5-1z','#4fae3f')+L('M22 7l3-4','#2f7a2c',2.600),
+ watermelon:P('M3 11h26q0 16-13 17T3 11z','#2f8a3c')+P('M5 11h22q-1 13-11 14T5 11z','#d9f2b0')+P('M7 11h18q-1 11-9 12T7 11z','#f0475a')+C(12,15,1.1,'#3b2219')+C(17,14,1.1,'#3b2219')+C(21,16,1.1,'#3b2219')+C(15,19,1.1,'#3b2219'),
+ rose:L('M16 18v13','#3f8b34',2.6)+P('M16 27q-8 0-9-6 8 0 9 6zM16 25q0-6 8-7 0 7-8 7z','#4fae3f')+C(16,11,9.5,'#c4163c')+C(15,10,7,'#e8355a')+L('M12 10q0-4 4-4 5 1 4 5-2 4-6 2 0-3 3-3','#ffa3b8',1.8),
+ khoa:P('M10 15v-4a6 6 0 0 1 12 0v4h-3.500v-4a2.500 2.500 0 0 0-5 0v4z','#e6f3d8')+P('M7 14h18v14H7z','#ffffffcc')+C(16,20,2.400,'#5f9f42')+L('M16 21v3','#5f9f42',2.4),
+ weed:P('M15 29Q3 24 3 9q9 6 13 19z','#5a9a3a')+P('M17 29Q29 24 29 9q-9 6-13 19z','#4b8a30')+P('M16 30Q9 14 16 3q7 11 0 27z','#7fc24a')+L('M16 27V11','#4b8a30',1.6),
+ bug:C(6,20,5,'#6fae3c')+C(12,17,5.4,'#8cc653')+C(18,19,5.4,'#6fae3c')+C(24,16,6.5,'#a5d86a')+C(22,15,1.4,'#2b2320')+C(27,15,1.4,'#2b2320')+L('M22 10l-2-4M26 10l2-4','#4b7a2a',1.8)+L('M22.500 19q2 1.500 4 0','#4b7a2a',1.6),
+ hoe:L('M8 29L22 8','#a8683a',3.6)+P('M12 5q9-4 17 5l-3 5q-6-6-13-5z','#9aa7b5')+P('M12 5q9-4 17 5l-1 2q-7-7-16-5z','#c9d3dd'),
+ phana:P('M7 10h18l2 18q-11 4-22 0z','#e9dfc4')+P('M7 10q9 4 18 0l-2-6q-7 3-14 0z','#c98a45')+C(16,20,6,'#8f5a2a')+L('M16 23v-5M16 19q-3 0-3-3M16 18q3 0 3-3','#d9f2b0',1.8),
+ phanb:P('M7 10h18l2 18q-11 4-22 0z','#ffe08a')+P('M7 10q9 4 18 0l-2-6q-7 3-14 0z','#e2574c')+C(16,20,6,'#e2574c')+P('M16 15l1.500 3.400 3.700.3-2.800 2.400.9 3.600-3.300-2-3.300 2 .9-3.600-2.800-2.400 3.700-.3z','#fff'),
  carrot:P('M20 11q4 4-1 9T4 29q2-10 8-15t8-3z','#ff8a2b')+L('M12 17l3 2M9 22l3 2','#d9651a',1.8)+P('M19 13q-2-8 1-10 2 3 1 7 4-6 8-5 0 5-6 6 5 0 6 2-4 3-10 0z','#3f9b36'),
  strawberry:P('M16 30C7 26 3 17 5 12q2-4 11-4t11 4c2 5-2 14-11 18z','#ee3148')+P('M7 12q-2 8 5 14-1-7-1-15z','#ff6f7d')+L('M12 15v1M20 15v1M16 19v1M11 21v1M21 21v1M16 25v1','#ffe08a',2)+P('M16 7q-4-4-10-1 2 2 1 5 4 1 5-1 2 1 4 4 2-3 4-4 1 2 5 1-1-3 1-5-6-3-10 1z','#3f9b36')+L('M16 8V3','#2f7a2c',2.6),
  corn:P('M16 2q7 4 7 14t-7 14q-7-4-7-14T16 2z','#ffc93c')+L('M13 7v18M19 7v18','#e59a1c',1.4)+L('M10 11h12M9.500 16h13M10 21h12','#e59a1c',1.4)+P('M16 31Q3 28 5 12q7 5 11 19z','#58a83f')+P('M16 31q13-3 11-19-7 5-11 19z','#3f8b34'),
@@ -35,20 +52,39 @@ export const CICON={
 /** Tra chung mọi sản phẩm: tên, giá bán, hình (chuỗi svg con). kind: 'crop' | 'tree'. */
 export const ALL=Object.fromEntries([['crop',CROPS],['tree',TREES]].flatMap(([kind,o])=>Object.entries(o).map(([k,v])=>[k,{n:v.n,sell:v.sell,icon:CICON[k],kind}])));
 
-/* ---------- Luật luống farm ---------- */
+/* ---------- Luật luống ruộng ---------- */
+// p={p có cây, k giống, g độ lớn 0..1, w đất ướt, v vụ thứ mấy (0 là vụ đầu), c có cỏ, b có sâu, h sức khoẻ cây 40..100, e mốc đã xét cỏ và sâu, f giai đoạn đã bón phân, x gốc khô chờ cuốc, d loại đất 0 nâu 1 đỏ 2 đen}
 const kind=p=>CROPS[p.k]?p.k:'carrot'; // bản lưu cũ không có k
-export function plant(p,k='carrot'){if(p.p||!CROPS[k])return false;Object.assign(p,{p:1,g:0,w:0,k});return true}
-export function water(p){if(state(p)!=='dry')return false;p.w=1;return true}
-/** Cây chỉ lớn khi đất ướt. Đất khô lại mỗi khi qua mốc 1/waters (waters=2: mốc 0,5). Trả về true đúng lúc vừa chín. */
-export function tickPlot(p,dt){
- if(!p.p||p.g>=1||!p.w)return false;
- const{time,waters}=CROPS[kind(p)],next=(Math.floor(p.g*waters)+1)/waters;p.g+=dt/time;
- if(p.g<next)return false;
- if(next<1){p.g=next;p.w=0;return false}
- p.g=1;return true}
-/** Chưa chín thì n=0 và luống giữ nguyên. */
-export function harvest(p){const k=kind(p);if(state(p)!=='ripe')return{k,n:0};Object.assign(p,{p:0,g:0,w:0});return{k,n:CROPS[k].yield}}
-export function state(p){return!p.p?'empty':p.g>=1?'ripe':p.w?'grow':'dry'}
+export const DAT=[{n:'Đất nâu',ra:1,nhanh:1},{n:'Đất đỏ',ra:1.2,nhanh:1,gia:400,lv:5},{n:'Đất đen',ra:1.4,nhanh:1.15,gia:1500,lv:10}];
+export const PHAN={a:{n:'Phân thường',them:.2,gia:6},b:{n:'Phân xịn',them:.5,gia:20}};
+const dat=p=>DAT[p.d]||DAT[0];
+export function plant(p,k='carrot'){if(p.p||p.x||!CROPS[k])return false;Object.assign(p,{p:1,g:0,w:0,k,v:0,c:0,b:0,h:100,e:0,f:-1});return true}
+export function water(p){if(!p.p||p.g>=1||p.w)return false;p.w=1;return true}
+/** Làm đúng việc ô đang cần: 'dry' tưới, 'weed' nhổ cỏ, 'bug' bắt sâu, 'dead' cuốc gốc khô. */
+export function care(p,st=state(p)){if(st==='dry')return water(p);if(st==='weed'&&p.c){p.c=0;return true}if(st==='bug'&&p.b){p.b=0;return true}if(st==='dead'&&p.x){p.x=0;return true}return false}
+const rate=p=>{const d=CROPS[kind(p)];return(p.v>0?.5/(d.re||d.time):1/d.time)*dat(p).nhanh};
+/** Cây luôn lớn. Đất khô thì lớn chậm hẳn; khô, cỏ, sâu đều làm cây yếu đi nên hái được ít hơn. Trả về true đúng lúc vừa chín. */
+export function tickPlot(p,dt,rd=Math.random){
+ if(!p.p||p.g>=1)return false;
+ const r=rate(p),{waters}=CROPS[kind(p)],xau=(p.w?0:1)+(p.c?1:0)+(p.b?1:0),next=(Math.floor(p.g*waters+1e-9)+1)/waters;
+ if(xau)p.h=Math.max(40,(p.h??100)-dt*r*55*xau);
+ p.g+=dt*r*(p.w?1:.4);
+ if(p.g>=next-1e-9&&next<1)p.w=0;
+ const m=p.v>0?[.6,.8]:[.3,.7];while((p.e||0)<2&&p.g>=m[p.e||0]&&p.g<1){if(p.e){if(rd()<.38)p.b=1}else if(rd()<.42)p.c=1;p.e=(p.e||0)+1}
+ if(p.g<1)return false;p.g=1;p.c=p.b=0;return true}
+/** Còn bao nhiêu giây nữa thì chín, nếu đủ nước. */
+export const conLai=p=>p.g>=1?0:Math.ceil((1-p.g)/rate(p)/(p.w?1:.4));
+export const doan=p=>(p.v||0)*3+Math.min(2,Math.floor(p.g*3));
+export const TEN=g=>g>=1?'Chín':g>=.62?'Sắp chín':g>=.28?'Đang lớn':'Nảy mầm';
+/** Bón phân: mỗi giai đoạn một lần. */
+export function bon(p,k){if(!p.p||p.g>=1||p.f===doan(p)||!PHAN[k])return false;p.f=doan(p);p.g=Math.min(1,p.g+PHAN[k].them);if(p.g>=1)p.c=p.b=0;return true}
+/** Hái một vụ. Hết vụ cuối thì còn gốc khô, phải cuốc mới trồng tiếp được. */
+export function harvest(p,rd=Math.random){const k=kind(p);if(state(p)!=='ripe')return{k,n:0,xp:0};
+ const d=CROPS[k],y=d.yield*dat(p).ra*(p.h??100)/100,n=Math.max(1,Math.floor(y+1e-9)+(rd()<y%1?1:0)),v=(p.v||0)+1;
+ if(v<(d.vu||1))Object.assign(p,{g:.5,w:0,v,c:0,b:0,h:100,e:0,f:-1});else Object.assign(p,{p:0,g:0,w:0,v:0,c:0,b:0,h:100,e:0,f:-1,x:1});
+ return{k,n,xp:d.xp}}
+export const phaBo=p=>Object.assign(p,{p:0,g:0,w:0,v:0,c:0,b:0,h:100,e:0,f:-1,x:0});
+export function state(p){return p.x?'dead':!p.p?'empty':p.g>=1?'ripe':p.b?'bug':p.c?'weed':p.w?'grow':'dry'}
 
 /* ---------- Luật cây ăn quả ---------- */
 export function plantTree(t,k){if(TREES[t.k]||!TREES[k])return false;Object.assign(t,{k,g:0,w:0,f:0,n:0});return true}
@@ -126,28 +162,52 @@ const DRAW={
    leaf(c,x*.7,-H*.3,-1.15,15,7,'#3f9b36','#7fc24a');leaf(c,x*.7,-H*.38,1.15,15,7,'#4fae3f','#8ed06a');
    if(s===1){leaf(c,X,-H*.7,-.8,12,6,'#4fae3f');leaf(c,X,-H*.7,.8,12,6,'#6cc24f');leaf(c,X,-H+3,0,10,5,'#7fce4e')}
    if(s===2){const r=lerp(5.5,8.5,q);for(let i=-2;i<3;i++)leaf(c,X,-H+3,i*.5,r+7,3.4,i%2?'#ffcf3f':'#6cb544');ell(c,X,-H,r,r*.9,'#58a83f');ell(c,X-1.5,-H-1.5,r*.55,r*.45,'#86c95c')}
-   if(s===3){for(let i=0;i<12;i++)leaf(c,X,-H,i*TAU/12+.26,17,4.6,'#f59a12');for(let i=0;i<12;i++)leaf(c,X,-H,i*TAU/12,16,4.4,'#ffd033');ell(c,X,-H,8,8,'#6d3f1b');ell(c,X,-H,5.2,5.2,'#8f5a2a');for(let i=0;i<5;i++)ell(c,X+Math.sin(i*1.257)*3,-H-Math.cos(i*1.257)*3,1,1,'#d9a05a')}}}};
+   if(s===3){for(let i=0;i<12;i++)leaf(c,X,-H,i*TAU/12+.26,17,4.6,'#f59a12');for(let i=0;i<12;i++)leaf(c,X,-H,i*TAU/12,16,4.4,'#ffd033');ell(c,X,-H,8,8,'#6d3f1b');ell(c,X,-H,5.2,5.2,'#8f5a2a');for(let i=0;i<5;i++)ell(c,X+Math.sin(i*1.257)*3,-H-Math.cos(i*1.257)*3,1,1,'#d9a05a')}}},
+ // lá to xoè, chín thì củ hồng trắng nhô lên
+ radish(c,s,q,w){const h=[lerp(6,11,q),lerp(14,20,q),lerp(22,26,q),27][s];for(const x of s<3?[0]:[-13,13]){if(s>1){ell(c,x,s===3?-1:0,s===3?9:6,s===3?8:3.5,'#d63f74');ell(c,x,s===3?-3:-1,s===3?8:5,s===3?6:2.6,'#f0709c');if(s===3)ell(c,x,4,5.5,3,'#fff')}for(const a of s?[-.9,.9,-.4,.4,0]:[-.6,.6])leaf(c,x,-3-(s===3?4:0),a,h*(x?.85:1)+w*.4,s?7:4,a<0?'#3f9b36':a?'#58b548':'#7fce4e',s?'#a6d873':0)}},
+ // bụi lá tròn, hoa trắng tím, chín thì củ nằm quanh gốc
+ potato(c,s,q,w){bui(c,s,q,w,'#3a8a3e','#58a94a');if(s===2)for(const[x,y]of[[-12,-24],[10,-27]])flower(c,x+w*.5,y,5.4,'#efe3ff','#ffc93c');if(s===3)for(const[x,y,r]of[[-19,0,8],[0,3,9],[18,0,8.5]]){ell(c,x,y,r,r*.74,'#b98442');ell(c,x-1,y-1,r*.85,r*.6,'#dcab66');ell(c,x-2,y-1,.9,.9,'#a06d33');ell(c,x+3,y+1,.9,.9,'#a06d33')}},
+ // leo cọc, quả đỏ tròn
+ tomato(c,s,q,w){coc(c,s,q,w,(x,y,k)=>{ell(c,x,y,7*k,6.6*k,'#d92a2a');ell(c,x-1,y-1,5.6*k,5.2*k,'#f5503f');ell(c,x-2.4,y-2.6,1.6,1.4,'#ffb3a3');leaf(c,x,y-5*k,-1,5,3,'#3f9b36');leaf(c,x,y-5*k,1,5,3,'#3f9b36')},'#ffd84a','#9fd05a')},
+ // leo cọc, quả tím dài
+ eggplant(c,s,q,w){coc(c,s,q,w,(x,y,k)=>{ell(c,x,y+3*k,5.6*k,10*k,'#5a2f8a');ell(c,x-1,y+2*k,4*k,8*k,'#7d4bb5');ell(c,x-2,y,1.2,3,'#c9a6ec');ell(c,x,y-6*k,4.6*k,2.6*k,'#4fae3f')},'#c79af0','#a98ad0')},
+ // bò sát đất, quả xanh sọc
+ watermelon(c,s,q,w){DRAW.pumpkin(c,s===3?1:s,s===3?1:q,w);if(s===3)for(const[x,y,r]of[[-14,-5,13],[14,-2,14.5]]){ell(c,x,y,r,r*.86,'#2f7f3a');c.save();c.beginPath();c.ellipse(x,y,r,r*.86,0,0,TAU);c.clip();for(const d of[-.7,-.25,.25,.7]){c.strokeStyle='#8fce6a';c.lineWidth=2.6;c.beginPath();c.ellipse(x,y,Math.abs(d)*r,r*.86,0,d<0?Math.PI/2:-Math.PI/2,d<0?Math.PI*1.5:Math.PI/2);c.stroke()}c.restore();ell(c,x-r*.35,y-r*.4,r*.24,r*.14,'#d9f2b0');line(c,'#4a8f35',2.4,x,y-r*.8,x+3,y-r*1.15)}},
+ // bụi hồng
+ rose(c,s,q,w){bui(c,s,q,w,'#2f7a3c','#469a4c',1.12);if(s>1)for(const[x,y,r]of[[-15,-22,7],[14,-24,7.5],[0,-34,8],[-3,-15,6.5]]){const k=s===2?.5+q*.15:1,X=x+w*.7;ell(c,X,y,r*k,r*k*.94,'#b8123a');ell(c,X-.8,y-.8,r*k*.76,r*k*.7,'#e8355a');if(s===3){c.strokeStyle='#ffa3b8';c.lineWidth=1.4;c.beginPath();c.arc(X-.5,y-.5,r*.4,.4,5);c.stroke()}}}};
+/** Bụi lá tròn dùng chung. */
+function bui(c,s,q,w,a,b,z=1){if(!s){const h=lerp(5,10,q);line(c,'#7fc24a',2.6,0,0,0,-h);leaf(c,0,-h,-1,8,5,a);leaf(c,0,-h,1,8,5,b);return}const k=[0,lerp(.6,.9,q),1,1.05][s]*z;for(const[x,y,r]of[[-16,-10,11],[16,-10,11],[0,-12,13],[-9,-21,11],[10,-21,11],[0,-28,9]])ell(c,x*k+w*(-y/28),y*k,r*k,r*k*.86,a);for(const[x,y,r]of[[-17,-13,7],[14,-13,7],[-9,-25,7],[9,-24,7],[0,-17,8]])ell(c,x*k+w*(-y/28),y*k,r*k,r*k*.8,b)}
+/** Cây leo cọc: qua(x,y,k) vẽ một quả, hoa màu f, quả non màu n. */
+function coc(c,s,q,w,qua,f,n){if(!s){const h=lerp(5,12,q);line(c,'#7fc24a',2.6,0,0,0,-h);leaf(c,0,-h,-1.05,9,5,'#3f9b36');leaf(c,0,-h,1.05,9,5,'#58b548');return}
+ const h=[0,lerp(20,34,q),lerp(40,46,q),46][s];for(const x of[-13,13]){line(c,'#a8683a',2.4,x+2,0,x+2,-h-5);line(c,'#3f8b34',3,x,0,x+w*.5,-h);for(let i=0;i<4;i++){const y=-h*(.2+i*.24),r=12-i*1.6;leaf(c,x+w*.3,y,-1.2,r,8,'#35883a');leaf(c,x+w*.3,y-2,1.2,r,8,'#4fa648')}leaf(c,x+w*.5,-h+2,0,9,6,'#7fce4e')}
+ if(s===2)for(const[x,y]of[[-19,-20],[-7,-33],[8,-17],[19,-31]])q<.5?flower(c,x+w*.4,y,4.6,f,'#fff3c0'):ell(c,x+w*.4,y,3.6,3.6,n);if(s===3)for(const[x,y]of[[-20,-15],[-7,-30],[7,-14],[20,-28]])qua(x+w*.4,y,1)}
 function gourd(c,x,y,r,a,b,d){ell(c,x-r*.62,y,r*.6,r*.78,a);ell(c,x+r*.62,y,r*.6,r*.78,a);ell(c,x-r*.34,y,r*.5,r*.84,b);ell(c,x+r*.34,y,r*.5,r*.84,b);ell(c,x,y+.4,r*.36,r*.84,d);line(c,'#3f7a2c',r*.26,x,y-r*.75,x,y-r,x+r*.28,y-r*1.22)}
+/** Cỏ, sâu, gốc khô trên một ô. */
+export function drawHai(c,p,o,{t=0,calm=false}={}){const k=o.r/37;c.save();c.lineCap='round';c.translate(o.x,o.y);c.scale(k,k);
+ if(p.x){for(const x of[-14,0,14]){line(c,'#8a6a3a',3,x,0,x-1,-9);line(c,'#a98a50',2.200,x-1,-6,x-8,-10,x-9,-3);line(c,'#a98a50',2.200,x-1,-8,x+7,-11,x+8,-4)}}
+ if(p.c){const w=calm?0:Math.sin(t*2+o.x)*.08;for(const[x,y,h]of[[-25,2,15],[23,3,16],[-8,9,13],[10,10,12]])for(const a of[-.6,0,.6])leaf(c,x,y,a+w,h*(a?.8:1),4,a<0?'#4b8a30':a?'#5a9a3a':'#7fb93f')}
+ if(p.b)for(const[x,y,d]of[[-12,-14,1],[13,-22,-1]]){const u=calm?0:Math.sin(t*3+x)*2;for(let i=3;i>=0;i--)ell(c,x+d*(i*5-7)+u,y-(i%2?1.5:0)*(1+u*.3),3.900,3.700,i%2?'#8cc653':'#a9d84f');ell(c,x+d*8+u,y-1,4.6,4.4,'#c6ea7a');ell(c,x+d*9.500+u,y-2,1,1.2,'#2b2320');ell(c,x+d*6.500+u,y-2,1,1.2,'#2b2320')}
+ c.restore()}
 export function drawCrop(c,p,o,{t=0,calm=false}={}){
  if(!p.p)return;const[s,q]=phase(p.g),k=o.r/37,dry=p.g<1&&!p.w;
  c.save();c.lineCap='round';c.lineJoin='round';c.translate(o.x,o.y-2);c.scale(k,k*(dry?.92:1)); // khô thì hơi rũ xuống
  DRAW[kind(p)](c,s,q,calm?0:Math.sin(t*1.8+o.x)*(s?1.6:.8));c.restore()}
 
 /* ---------- Cây ăn quả: gốc ở (0,0), cao tối đa ~145 ---------- */
-// trunk: [cao, nửa rộng gốc]; blobs: các cụm lá [x,y,rx,ry,màu 0 tối 1 vừa 2 sáng]; slots: chỗ treo quả; bloom: chỗ nở hoa
+// trunk: [cao, nửa rộng gốc]; blobs: các cụm lá [x,y,rx,ry,màu 0 tối 1 vừa 2 sáng]; slots: chỗ treo quả
 const LOOK={
  apple:{col:['#2f7a38','#419443','#67b653'],bark:['#6d3f1b','#8f5a2a'],trunk:[62,9],
   blobs:[[-30,-66,27,23,0],[30,-66,27,23,0],[0,-60,32,22,0],[-22,-92,29,25,1],[23,-91,29,25,1],[0,-111,28,23,1],[-26,-99,14,10,2],[8,-119,16,10,2],[27,-96,11,8,2]],
-  slots:[[-27,-70],[26,-73],[0,-95]],bloom:[[-36,-82],[-12,-108],[14,-102],[37,-84],[-8,-72],[14,-66]],flower:['#fff','#ffb3cb']},
+  slots:[[-27,-70],[26,-73],[0,-95]]},
  cherry:{col:['#4b8f3c','#66ab49','#8fca62'],bark:['#5c2f2a','#87504a'],trunk:[88,7],
   blobs:[[-36,-70,21,14,0],[37,-78,21,14,0],[-22,-88,24,17,1],[22,-96,24,17,1],[0,-80,20,15,0],[-10,-112,22,17,1],[8,-129,17,14,1],[-27,-93,12,7,2],[19,-102,12,7,2],[4,-134,9,6,2],[-38,-73,10,5,2]],
-  slots:[[-32,-66],[31,-73],[-2,-88]],bloom:[[-44,-74],[-26,-94],[-8,-116],[10,-132],[22,-102],[42,-82],[2,-96],[-18,-78],[16,-84]],flower:['#ffb3cb','#f0487a']},
+  slots:[[-32,-66],[31,-73],[-2,-88]]},
  orange:{col:['#1f6b3a','#2c8446','#4fa556'],bark:['#7a5230','#a07445'],trunk:[46,8],
   blobs:[[0,-70,42,39,0],[-3,-74,38,35,1],[-19,-90,15,10,2],[4,-100,14,8,2],[20,-84,10,7,2]],
-  slots:[[-22,-64],[21,-68],[-1,-84]],bloom:[[-28,-80],[-8,-98],[18,-92],[30,-68],[0,-62],[-20,-54]],flower:['#fff','#ffe173']},
+  slots:[[-22,-64],[21,-68],[-1,-84]]},
  peach:{col:['#5f9a35','#7fb542','#a9d25c'],bark:['#7a4a34','#a56a4a'],trunk:[56,8],fork:1,
   blobs:[[-40,-78,24,20,0],[40,-80,24,20,0],[0,-78,26,17,0],[-31,-97,25,20,1],[31,-99,25,20,1],[0,-101,24,19,1],[-36,-104,13,8,2],[29,-107,13,8,2],[-2,-108,11,7,2]],
-  slots:[[-36,-78],[36,-80],[0,-86]],bloom:[[-52,-86],[-34,-108],[-12,-100],[12,-108],[34,-104],[52,-86],[-20,-80],[20,-84]],flower:['#ff8fb8','#c9264f']}};
+  slots:[[-36,-78],[36,-80],[0,-86]]}};
 /** Một quả treo tại (x,y): m = độ lớn 0..1, chưa tới 1 là quả non. */
 function fruit(c,k,x,y,m){
  const ripe=m>=1,z=ripe?1.16:.4+m*.5,G=['#7aa83a','#a9cf5a'];c.save();c.translate(x,y);c.scale(z,z);
@@ -164,9 +224,9 @@ export function drawTree(c,t,o,{t:time=0,calm=false}={}){
  if(g<.3){ // cây giống có cọc đỡ
   const q=g/.3,h=lerp(24,38,q)*(dry?.94:1);c.scale(1.3,1.3);ell(c,4,1,15,4.5,'#2f5a2a55');line(c,'#c98a4c',4,9,1,9,-h*.85);line(c,A.bark[0],3.4,0,0,-1,-h*.5,w,-h);line(c,'#fff',2,-1,-h*.5,9,-h*.55);
   const L=lerp(11,16,q),W=t.k==='peach'?4.4:t.k==='cherry'?6:7.5;for(const[u,a]of[[.45,-1.1],[.55,1.1],[.75,-.8],[.82,.85],[.98,-.25],[.98,.35]])leaf(c,w*u,-h*u,a,L,W,a<0?c1:c2,c0)
-  if(t.k==='orange')ell(c,w,-h,8+q*3,8+q*3,c1);if(t.k==='cherry')flower(c,w+2,-h-4,5,...A.flower)}
+  if(t.k==='orange')ell(c,w,-h,8+q*3,8+q*3,c1)}
  else{
-  const young=g<.65,k=young?lerp(.48,.64,(g-.3)/.35):lerp(.78,1,Math.min(1,(g-.65)/.35));c.scale(k,k*(dry?.97:1));
+  const n=t.n,young=g<.65,k=young?lerp(.48,.64,(g-.3)/.35):lerp(.78,1,Math.min(1,(g-.65)/.35));c.scale(k,k*(dry?.97:1));
   ell(c,8,1,t.k==='cherry'?46:52,12,'#2f7a3366');
   const[H,b]=A.trunk,[k0,k1]=A.bark;
   if(A.fork){poly(c,k0,[-b-2,2],[-b+2,-24],[-34,-H-20],[-27,-H-23],[0,-36],[27,-H-23],[34,-H-20],[b-1,-24],[b+3,2]);line(c,k1,3,-3,-2,-4,-24,-24,-H-8)}
@@ -177,8 +237,5 @@ export function drawTree(c,t,o,{t:time=0,calm=false}={}){
   A.blobs.forEach(([x,y,a,e,f])=>ell(c,x,y,a,e,A.col[f]));
   if(t.k==='peach'&&!young)for(const[x,y,a]of[[-60,-74,-2],[60,-76,2],[-48,-62,-2.7],[48,-64,2.7],[-22,-112,-.6],[20,-114,.6],[-52,-95,-1],[52,-97,1],[-2,-115,-.1]])leaf(c,x*.93,y,a,15,5,y<-90?c1:c0);
   if(t.k==='orange')for(const[x,y,a]of[[-30,-58,-2],[-14,-46,2.6],[26,-52,2],[8,-72,1],[-32,-76,-1]])leaf(c,x,y,a,11,5,c2);
-  // hoa: nở khi sắp trưởng thành, thưa dần khi có quả
-  const n=t.n,all=A.bloom.length,b2=g<1?(young?0:Math.ceil(all*Math.min(1,(g-.65)/.25))):n>=d.max?0:n?2:t.f>.55?Math.ceil(all*.4):all;
-  for(let i=0;i<b2;i++)flower(c,...A.bloom[i],t.k==='cherry'?8.5:7,...A.flower);
   if(g>=1)A.slots.forEach(([x,y],i)=>{const m=i<n?1:i===n&&t.f>.08?t.f*.99:0;if(m)fruit(c,t.k,x+(calm?0:Math.sin(time*1.7+i*2+o.x)*.8),y+4,m)})}
  c.restore()}

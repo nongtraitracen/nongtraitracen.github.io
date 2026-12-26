@@ -16,9 +16,9 @@ export function createVet(G){
  function add(id){const r=G.S.rooms[id];if(!r)return;r.ban??=[];if(r.ban.length>=CAP)return;for(let i=0;i<14;i++){const x=G.rnd(-.62,.62),z=G.rnd(5,8.8);if(r.items.some(o=>!FURN[o.k].flat&&!FURN[o.k].wall&&Math.abs(o.x-x)<.26&&z>o.z-.9&&z<o.z+1.6)||r.ban.some(o=>Math.abs(o.x-x)<.2&&Math.abs(o.z-z)<.8))continue;const o={x,z,k:Math.random()*KINDS|0,t:0};r.ban.push(o);return o}}
  const del=(id,o)=>{const r=G.S.rooms[id];r.ban=r.ban.filter(q=>q!==o)};
  function tick(dt){for(const p of G.pets){if(p.s.m!=='house'||p.st==='sleep')continue;p.vb=(p.vb??G.rnd(50,150))-dt*(p.s.s[1]<45?2:1);if(p.vb<0){p.vb=G.rnd(90,190);add(p.s.r)}}
-  for(const id in G.S.rooms){const L=of(id);if(!L.length)continue;for(const o of L){o.t+=dt;if(o.by&&(o.bt-=dt)<0)o.by=null}if(L.some(o=>o.by))continue;const o=L.find(o=>o.t>WAIT);if(!o)continue;const p=inn(id).find(free);if(!p)continue;
+  for(const id in G.S.rooms){const L=of(id);if(!L.length)continue;for(const o of L){o.t+=dt;if(o.by&&(o.bt-=dt)<0)o.by=null}if(L.some(o=>o.by))continue;const o=L.find(o=>o.t>WAIT*(G.don?.coNha?.()?3:1));/* có bé dọn nhà thì để phần bé ấy */if(!o)continue;const p=inn(id).find(p=>free(p)&&!G.viec?.giu?.(p));if(!p)continue;
    o.by=p.id;o.bt=14;const done=()=>{if(!of(id).includes(o)||p.s.r!==id||p.s.m!=='house')return;p.st==='idle'&&G.go(p,'work',1.6);del(id,o);G.gain(p,2,3)};
    if(G.house.hall&&G.room===id){G.talk(p,G.pick(['Để mình lau cho!','Ai làm đổ thế này?','Lau cái là sạch liền!']));G.house.errand(p.id,o,done)}else done()}}
  /** Bạn chạm vào vết bẩn trong phòng đang xem. */
- function wipe(o){const id=G.room;if(!of(id).includes(o))return;del(id,o);G.SFX.splash();G.S.coins++;for(const p of inn(id)){G.cheer(p,2);if(p.st==='idle'&&Math.random()<.5)G.go(p,'happy',1.6)}const n=of(id).length;G.tip(n?`Sạch rồi, được 1 xu. Còn ${n} vết nữa`:'Sạch bong! Được 1 xu');G.save();G.ui()}
- return{tick,wipe,add,of,count:id=>of(id).length,dirt:p=>p.s.m==='house'?1+.15*of(p.s.r).length:1}}
+ function wipe(o){const id=G.room;if(!of(id).includes(o))return;del(id,o);G.SFX.splash();G.S.coins++;G.cap?.them?.(1,'nha');/* chỉ khi bạn tự lau */for(const p of inn(id)){G.cheer(p,2);if(p.st==='idle'&&Math.random()<.5)G.go(p,'happy',1.6)}const n=of(id).length;G.tip(n?`Sạch rồi, được 1 xu. Còn ${n} vết nữa`:'Sạch bong! Được 1 xu');G.save();G.ui()}
+ return{tick,wipe,add,of,/** Xoá vết o ở phòng id (don-dep.js gọi khi bé dọn nhà lau xong). */xoa:del,count:id=>of(id).length,dirt:p=>p.s.m==='house'?1+.15*of(p.s.r).length:1}}

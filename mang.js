@@ -1,5 +1,6 @@
 // ĐƯỜNG MẠNG cho phố chung, dùng Firebase Realtime Database (gói miễn phí). Luật bảo mật: nguon/database.rules.json
 // pho/<mã>/tt {chu, luc} | pho/<mã>/ng/<uid> {n tên, p bé, x, y (0..1), ev 'kiểu:giá trị:số'} | qua/<uid>/<id> {tu, n, k}
+// Bưu điện: hopthu/<mã hộp> {u chủ, n tên} | thu/<mã hộp>/<id> {g người gửi, tu mã hộp người gửi, tn, loi, qua, xu, at} | chan/<mã hộp>/<người bị chặn>
 // Thử trên máy không cần Firebase: đặt localStorage pho-gia = 1, các thẻ cùng trình duyệt sẽ thấy nhau.
 import {preload,current,signIn,ungdung} from './cloud.js';
 const URL_='https://nongtraitracen-default-rtdb.asia-southeast1.firebasedatabase.app',LIB='https://www.gstatic.com/firebasejs/12.8.0/firebase-database.js';
@@ -28,3 +29,9 @@ export async function vaoPho(ma,moi,uid,me,nghe){if(gia)return vaoGia(ma,uid,me,
 function vaoGia(ma,uid,me,nghe){const b=new BroadcastChannel('pho-'+ma),ban={...me},all=()=>b.postMessage({t:'len',u:uid,d:{...ban}});b.onmessage=({data:m})=>{if(m.t==='hoi')all();if(m.t==='len'||m.t==='hoi')nghe.nguoi(m.u,m.d);if(m.t==='roi')nghe.nguoi(m.u,null);if(m.t==='qua'&&m.den===uid)nghe.qua(Math.random().toString(36),m.d)};
  b.postMessage({t:'hoi',u:uid,d:{...ban}});nghe.nguoi(uid,ban);nghe.mat(false);const di=()=>b.postMessage({t:'roi',u:uid});addEventListener('pagehide',di);
  return{async gui(o){Object.assign(ban,o);all();nghe.nguoi(uid,{...ban})},async tang(den,d){b.postMessage({t:'qua',den,d})},async xong(){},async roi(){di();removeEventListener('pagehide',di);b.close()}}}
+/** Bưu điện trên web. Trả về null nếu chưa đăng nhập Google; không thì {uid, dangKy(mã,tên), tim(mã) tên hoặc null, nghe(mã,cb(id,thư,xoá)) → hàm tắt, gui(mã,id,thư), chan(mã,người gửi)}. */
+export async function moThu(){if(gia)return thuGia((await ai()).id);const u=await ai(false);if(!u)return null;await cho(noi());const{ref,get,set,remove,onChildAdded}=D,r=p=>ref(db,p),w=p=>cho(p,12000).catch(e=>{throw dich(e)});
+ return{uid:u.id,dangKy:(ma,n)=>w(set(r('hopthu/'+ma),{u:u.id,n})),tim:async ma=>(await w(get(r('hopthu/'+ma)))).val()?.n||null,nghe:(ma,cb)=>onChildAdded(r('thu/'+ma),s=>cb(s.key,s.val(),()=>remove(r(`thu/${ma}/${s.key}`))),()=>{}),/* quá giờ thì báo 'cham': thư vẫn nằm hàng đợi, có mạng là tới, nên thu.js không trả đồ lại */gui:(den,id,o)=>Promise.race([set(r(`thu/${den}/${id}`),{...o,g:u.id}).catch(e=>{throw dich(e)}),new Promise((_,x)=>setTimeout(()=>x(Error('cham')),12000))]),chan:(ma,x)=>w(set(r(`chan/${ma}/${x}`),true))}}
+/** Bưu điện giả để thử trên máy: các thẻ của một trình duyệt dùng chung localStorage 'thu-gia'. */
+function thuGia(uid){const K='thu-gia',doc=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}},sua=f=>{const o=doc();for(const k of['h','t','c'])o[k]??={};f(o);localStorage.setItem(K,JSON.stringify(o))};
+ return{uid,async dangKy(ma,n){sua(o=>o.h[ma]={u:uid,n})},async tim(ma){return doc().h?.[ma]?.n||null},nghe(ma,cb){const da=new Set,f=()=>{for(const[id,d]of Object.entries(doc().t?.[ma]||{}))if(!da.has(id)){da.add(id);cb(id,d,()=>sua(o=>{delete o.t[ma]?.[id]}))}},i=setInterval(f,400);return()=>clearInterval(i)},async gui(den,id,d){if(doc().c?.[den]?.[uid])throw Error('chan');sua(o=>(o.t[den]??={})[id]={...d,g:uid})},async chan(ma,x){sua(o=>(o.c[ma]??={})[x]=true)}}}

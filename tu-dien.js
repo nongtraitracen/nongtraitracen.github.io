@@ -1,6 +1,7 @@
 // TỪ ĐIỂN CHIBI: danh sách có lọc theo tác phẩm và độ hiếm; trang riêng của từng bé có hoạt động, giọng, nội tại, món thích, quan hệ.
 import {RARITIES,RNAME} from './gacha/cases.js';
-import {tagsHtml,dots,jobOf,JOBS} from './noi-tai.js';
+import {tagsHtml,dots,jobOf,JOBS,danhHieu} from './noi-tai.js';
+import {NEED,sao,saoHtml} from './sao.js';
 import {BONDS} from './bonds.js';
 import {FEEL} from './cam-xuc.js';
 import {DFAV,FOOD} from './cook.js';
@@ -15,7 +16,7 @@ export function createDex(G){
  function page(id){const p=G.PETS[id];if(!p)return list();const back=`<div class="acts"><button class="buy alt" data-dback>Xem cả từ điển</button></div>`,head=(pic,x='')=>`<div class="dx-h">${pic}<div><h4>${name(id)}</h4><p class="dx-c"><span>${p.g}</span><span class="rarity-${p.r}"><i class="rarity-dot"></i>${RNAME[p.r]}</span></p>${x}</div></div>`;
   if(!own(id))return{t:name(id),h:head(`<span class="dx-p no${lap(id)}"><img src="pets/${id}-card.webp" alt=""></span>`,'<p>Bạn chưa gặp bé này. Mở hòm để có cơ hội nhận bé.</p>')+`<div class="acts"><button class="buy big" data-v="chest">Mở hòm</button><button class="buy alt" data-dback>Xem cả từ điển</button></div>`};
   const live=G.pets.find(q=>q.id===id),fe=live?.fe,v=G.voices(id),B=Object.entries(BONDS).filter(([k])=>k.split('|').includes(id)),S=G.bonds(),fr=all().filter(o=>o!==id&&own(o)&&!B.some(([k])=>k.split('|').includes(o))).map(o=>[o,S.hearts(id,o)]).filter(o=>o[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4),hs=n=>`<span class="dx-t" aria-label="${n} trên 5 tim">${'♥'.repeat(n)}<i>${'♥'.repeat(5-n)}</i></span>`,food=k=>`<span>${G.svg(k)}${FOOD[k][0]}</span>`;
-  return{t:p.n,h:head(`<span class="dx-p${lap(id)}"><canvas id="dxc" width="300" height="320" aria-label="Hoạt động của bé"></canvas></span>`,`<p>${p.say}.</p><p class="dx-j">${JOBS[jobOf(id)]}</p>${live?`<p class="dx-e">${G.svg('f_'+(fe||'thuong'))}${FEEL[fe||'thuong'].n}</p>`:'<p class="dx-e">Đang nghỉ trong chuồng</p>'}`)+`<div class="dx-f">${ACTS.filter(a=>G.SPR[id].a[a[0]]).map(([k,n])=>chip('dact',k,n,act===k)).join('')}</div>
+  const sn=sao(id);return{t:p.n,h:head(`<span class="dx-p${lap(id)}${sn>=3?' s3':''}"><canvas id="dxc" width="300" height="320" aria-label="Hoạt động của bé"></canvas></span>`,`${G.S.lab&&NEED[p.r]?`<p>${saoHtml(sn)}</p>`:''}${sn>=5?`<p class="dx-dh">${danhHieu(id)}</p>`:''}<p>${p.say}.</p><p class="dx-j">${JOBS[jobOf(id)]}</p>${live?`<p class="dx-e">${G.svg('f_'+(fe||'thuong'))}${FEEL[fe||'thuong'].n}</p>`:'<p class="dx-e">Đang nghỉ trong chuồng</p>'}`)+`<div class="dx-f">${ACTS.filter(a=>G.SPR[id].a[a[0]]).map(([k,n])=>chip('dact',k,n,act===k)).join('')}</div>
    <h3>Nội tại</h3>${tagsHtml(id,tag,'data-dtag')}
    <h3>Giọng nói</h3>${v?`<div class="dx-f">${v.c.map((c,i)=>`<button data-dvo="${i}">${G.svg('snd')}Câu ${i+1} <small>${c[1].toFixed(0)<1?'dưới 1':c[1].toFixed(0)} giây</small></button>`).join('')}</div>`:'<p>Bé này chưa có giọng.</p>'}
    <h3>Món thích nhất</h3><p class="dx-m">${[...new Set([p.fav,DFAV[id]].filter(Boolean))].map(food).join('')}</p>

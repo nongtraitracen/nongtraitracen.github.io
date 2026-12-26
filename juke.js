@@ -6,29 +6,31 @@ import {createPlayer,askTitle,ytId,thumb,saveFile,dropFile} from './player.js';
 const LEN=40,QMAX=6,HMAX=40; // bài không có nguồn phát thì giữ bao nhiêu giây; số bài chờ; số dòng lịch sử
 const FIRST=['Umapyoi Legend','Make debut!','GIRLS\' LEGEND U','Never Looking Back','Bakushin Bakushin Bakushinshin','Special Record!'];
 const SAY={
- haru:['Nghe bài này là chân muốn chạy liền!','Hát cùng mình nha, sai lời cũng vui!'],
+ miyabi:['Nhịp này hợp để vung kiếm.','Nghe nhạc cũng là luyện tai.'],
+ ellen:['Bài này ru ngủ tốt đấy.','Đuôi tự lắc thôi, không phải mình.'],
+ haru:['Nghe bài này là chân muốn chạy!','Hát cùng nha, sai lời cũng vui!'],
  mambo:['Có mambo là có niềm vui!','Bài này gõ nhịp thích lắm nè!'],
- doto:['M-mình bấm nhầm nút mất rồi... nhưng bài này hay lắm ạ!','Mong là máy không hỏng vì mình...'],
- cafe:['Bài này hợp với một tách cà phê.','Bạn của tôi cũng thích giai điệu này.'],
- agnes:['Thử xem âm nhạc làm nhịp tim tăng bao nhiêu nào!','Một thí nghiệm thú vị, bật to lên nhé.'],
- rice:['Bài này... làm Rice thấy can đảm hơn.','Mong mọi người nghe xong sẽ hạnh phúc.'],
- oguri:['Nghe xong bài này là đói bụng ngay.','Bài hay. Có gì ăn kèm không?'],
- goldship:['Bật bài này lên, cả sân phải nhảy!','Tôi chọn bừa đấy, mà hay đúng không?'],
- koyuki:['Nihaha! Bài này là nhất!','Đoán xem lần sau mình chọn bài gì?'],
+ doto:['M-mình bấm nhầm... mà hay lắm ạ!','Mong là máy không hỏng vì mình...'],
+ cafe:['Bài này hợp với một tách cà phê.','Bạn ấy cũng thích giai điệu này.'],
+ agnes:['Nhạc này làm tim đập nhanh ghê!','Thí nghiệm âm thanh, bật to lên!'],
+ rice:['Bài này... làm mình can đảm hơn ạ.','Mong ai nghe xong cũng thấy vui ạ.'],
+ oguri:['Nghe xong bài này là đói ngay.','Bài hay. Có gì ăn kèm không?'],
+ goldship:['Bài này lên là cả sân phải nhảy!','Ta chọn bừa đấy, hay đúng không?'],
+ koyuki:['Nihaha! Bài này là nhất!','Bấm bừa mà trúng bài hay nè!'],
  exusiai:['Mở tiệc thôi nào!','Có nhạc, có bánh táo là đủ vui!'],
  staygold:['Nghe tạm bài này đi.','Hừ, cũng không tệ.'],
- speaki:['Speaki chọn đó! Nghe đi, nghe đi!','Bài này để dành cho ruộng bí ngô!'],
- miku:['Bài này để mình hát chính nha!','Bật lên nào, cả sân cùng vẫy tay!'],
+ speaki:['Em chọn đó! Nghe đi, nghe đi!','Bài này mở cho bạn bí ngô nghe đó!'],
+ miku:['Bài này để mình hát chính nha!','Bật lên nào, cả sân vẫy tay nhé!'],
  phibi:['Chupi! Bài này nghe như mây trôi!','Phoebe chọn đó, chupi chupi!'],
  nuonuo:['...Bài này đúng nhịp.','Im nào. Nghe đoạn này.'],
  calstone:['Nhịp đều, không chệch. Bài tốt.','Nghe bài này lau nhà rất nhanh.'],
  hikari:['Nhạc chờ tàu hôm nay đây.','Bài này nghe lúc trốn việc là hợp.'],
- gummy:['Bật lên, vừa nghe vừa nhào bột nào!','Bài này nghe giòn như bánh mới nướng!'],
- dream:['Bài này hợp với một chuyến đi dài.','Mình chọn bài này, lý do thì bí mật.'],
- tamamo:['Nghe miễn phí hả? Bật thêm bài nữa!','Bài này mà không nhún thì phí quá!'],
- opera:['Nhạc nền cho mình bước ra đây rồi!','Hãy tưởng tượng mình đang đứng giữa bài này!'],
- lappland:['To nữa lên, cho cả đồi nghe thấy!','Bài này nghe lúc nửa đêm mới đã.'],
- aris:['Đây là nhạc đánh trùm phải không ạ?','Nghe bài này Aris được cộng sức mạnh!'],
+ gummy:['Vừa nghe vừa nhào bột là nhất nha!','Nghe giòn như bánh mới nướng luôn!'],
+ dream:['Bài này hợp với một chuyến đi dài.','Vì sao chọn bài này? Bí mật nhé.'],
+ tamamo:['Nghe miễn phí hả? Thêm bài nữa!','Bài này không nhún thì phí quá!'],
+ opera:['Nhạc cho mình bước ra đây rồi!','Nhắm mắt lại, bạn sẽ thấy mình!'],
+ lappland:['To nữa lên, cho cả đồi nghe nào!','Bài này nghe lúc nửa đêm mới đã.'],
+ aris:['Đây là nhạc đánh trùm phải không?','Aris nghe xong cộng mười sức mạnh!'],
  malfoid:['Hừm, bài này tạm nghe được.','Gu của mình đấy, biết chưa?']};
 const COVER=[['#2f8fe0','#bfe9ff','#ff5fa2'],['#ff7a3d','#ffd76a','#c61f56'],['#6a3fd0','#ff8ad8','#ffe066'],['#12a37c','#c9f7a5','#ffffff'],['#e02f62','#ffb3c8','#fff2a8'],['#1f3f94','#5fc6ff','#ffd45e']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -57,7 +59,7 @@ export function fixJuke(S){const j=S.juke??={};j.vol??=.6;if(![0,1,2].includes(j
 /** Máy nhạc thu nhỏ cho nút ở góc màn hình. */
 const MINI='<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M13 14Q9 5 14 1q7 4 6 12zM35 14q4-9-1-13-7 4-6 12z" fill="#dfe7ee" stroke="#8b98a6" stroke-width="1.500"/><path d="M14.500 11q-1-5 .5-7 3 3 2.500 7zM33.500 11q1-5-.5-7-3 3-2.500 7z" fill="#f29aa8"/><path d="M4 54V28a20 20 0 0 1 40 0v26z" fill="#7a2f24" stroke="#3d1712" stroke-width="2"/><path class="jm-tube" d="M8.500 52V28a15.500 15.500 0 0 1 31 0v24" fill="none" stroke="#43c8f2" stroke-width="4"/><path d="M13 30a11 11 0 0 1 22 0z" fill="#f4c9ad"/><path d="M17 22l7 8 7-8M24 18v12" stroke="#a63d2f" stroke-width="2.500" fill="none"/><rect x="13" y="30" width="22" height="16" rx="2" fill="#ffe3ee" stroke="#c9d2da" stroke-width="2"/><g class="jm-disc"><circle cx="24" cy="38" r="6.300" fill="#26202c"/><circle cx="24" cy="38" r="2.200" fill="#f0487a"/><path d="M24 33.500v2M24 40.500v2" stroke="#fff8" stroke-width="1"/></g><path d="M14 50h20" stroke="#e8b06a" stroke-width="3" stroke-dasharray="2 2"/></svg>';
 
-export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,sfx,onLike}){
+export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,sfx,onLike,onMa,coLab,oNha,vaoLab,moMay}){
  const dlg=document.createElement('dialog');dlg.id='juke';dlg.setAttribute('aria-label','Uma Jukebox');document.body.append(dlg);
  let view='main',tab='req',ask=5,going=null,press=false,stale=false,err='';
  const J=state,name=by=>by?pets[by]?.n||'Một bé':'bạn',face=by=>by&&pets[by]?`<span class="jk-face" style="background-image:url(pets/${by}-face.webp)"></span>`:'<span class="jk-face you">Bạn</span>';
@@ -72,16 +74,17 @@ export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,s
 
  /* ---------- Máy nhỏ ở góc, để xem và điều khiển khi đang ở khu khác ---------- */
  const mini=document.createElement('section');mini.id='jmini';mini.setAttribute('aria-label','Jukebox thu nhỏ');
- mini.innerHTML=`<div class="jm-box" id="jmbox" hidden><div class="jm-now"><span class="jm-art"></span><div><strong></strong><p class="jm-by"></p><p class="jm-q"></p></div></div><label class="jm-vol"><span>Âm lượng</span><input type="range" min="0" max="100"></label><button class="jm-loop"></button><div class="jm-act"><button class="jm-like">${THUMB}<span>Umazed!</span></button><button class="jm-next">Bài kế</button><button class="jm-open">Mở máy</button></div></div><span class="jm-peek" aria-hidden="true"></span><button class="jm-btn" aria-expanded="false" aria-controls="jmbox" aria-label="Jukebox">${MINI}<b hidden></b></button>`;
+ mini.innerHTML=`<div class="jm-box" id="jmbox" hidden><div class="jm-now"><span class="jm-art"></span><div><strong></strong><p class="jm-by"></p><p class="jm-q"></p></div></div><label class="jm-vol"><span>Âm lượng</span><input type="range" min="0" max="100"></label><button class="jm-loop"></button><div class="jm-act"><button class="jm-like">${THUMB}<span>Umazed!</span></button><button class="jm-next">Bài kế</button><button class="jm-open">Mở máy</button></div><button class="jm-lab" hidden>Máy thí nghiệm</button></div><span class="jm-peek" aria-hidden="true"></span><button class="jm-btn" aria-expanded="false" aria-controls="jmbox" aria-label="Jukebox">${MINI}<b hidden></b></button>`;
  root.append(mini);const jask=document.createElement('section');jask.id='jask';jask.hidden=true;jask.setAttribute('aria-label','Nghe tiếp bài lần trước');jask.setAttribute('aria-live','polite');root.append(jask);const $m=c=>mini.querySelector('.'+c);let seen='',last=null,peekT=0;
  const fold=v=>{$m('jm-box').hidden=!v;$m('jm-btn').setAttribute('aria-expanded',v);if(v)mini.classList.remove('peek')};
- function miniUi(){const j=J(),w=j.now,k=[w?.at,w?.like,j.loop,player.state==='ad',j.q.length,j.q[0]?.n,j.on].join('|');if(k===seen&&last===j)return;{const i=mini.querySelector('input'),v=Math.round(j.vol*100);if(document.activeElement!==i&&+i.value!==v)i.value=v}
+ function miniUi(){const j=J(),w=j.now,k=[w?.at,w?.like,j.loop,player.state==='ad',j.q.length,j.q[0]?.n,j.on,coLab()].join('|');if(k===seen&&last===j)return;{const i=mini.querySelector('input'),v=Math.round(j.vol*100);if(document.activeElement!==i&&+i.value!==v)i.value=v}
   if(last===j&&w&&!seen.startsWith(w.at+'|')&&$m('jm-box').hidden){$m('jm-peek').textContent=w.n;mini.classList.add('peek');peekT=4.5}
   seen=k;last=j;mini.classList.toggle('on',!!w);$m('jm-art').innerHTML=w?art(w.n):'';mini.querySelector('strong').textContent=w?w.n:'Chưa có bài nào';
   $m('jm-by').textContent=w&&player.state==='ad'?'Đang có quảng cáo YouTube':w?(w.by?name(w.by)+' chọn':'Bạn chọn'):'Mở máy để chọn một bài';$m('jm-q').textContent=j.q.length?`Kế tiếp: ${j.q[0].n}`:'Hàng chờ trống';
-  $m('jm-like').disabled=!w;$m('jm-like').setAttribute('aria-pressed',!!w?.like);$m('jm-next').disabled=!w;{const l=$m('jm-loop');l.innerHTML=LOOPI(j.loop)+LOOPS[j.loop];l.setAttribute('aria-pressed',j.loop>0)}const b=mini.querySelector('.jm-btn b');b.hidden=!j.q.length;b.textContent=j.q.length;
+  $m('jm-lab').hidden=!coLab();$m('jm-like').disabled=!w;$m('jm-like').setAttribute('aria-pressed',!!w?.like);$m('jm-next').disabled=!w;{const l=$m('jm-loop');l.innerHTML=LOOPI(j.loop)+LOOPS[j.loop];l.setAttribute('aria-pressed',j.loop>0)}const b=mini.querySelector('.jm-btn b');b.hidden=!j.q.length;b.textContent=j.q.length;
   $m('jm-btn').setAttribute('aria-label',`Jukebox${w?', đang phát '+w.n:''}${j.q.length?`, ${j.q.length} bài chờ`:''}`)}
- $m('jm-btn').onclick=()=>fold($m('jm-box').hidden);$m('jm-like').onclick=()=>{like();miniUi()};$m('jm-next').onclick=()=>{next();miniUi()};$m('jm-loop').onclick=()=>{turnLoop();miniUi()};$m('jm-open').onclick=()=>{fold(false);api.open()};
+ $m('jm-btn').onclick=()=>fold($m('jm-box').hidden);$m('jm-like').onclick=()=>{like();miniUi()};$m('jm-next').onclick=()=>{next();miniUi()};$m('jm-loop').onclick=()=>{turnLoop();miniUi()};$m('jm-open').onclick=()=>{fold(false);api.open()};$m('jm-lab').onclick=()=>{fold(false);moMay()}; // đã tìm ra phòng thì gọi máy từ xa, không cần vào phòng
+
  mini.querySelector('input').oninput=e=>{J().vol=e.target.value/100;save()};
  mini.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$m('jm-box').hidden){fold(false);$m('jm-btn').focus()}});
 
@@ -131,7 +134,7 @@ export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,s
    <div class="jk-talk">${by&&pets[by]?`<img src="pets/${by}-card.webp" alt="">`:''}${w?`<p>${esc(by?d||'Mình thích bài này lắm!':'Bạn đã chọn bài này cho cả nhà cùng nghe.')}</p>`:''}</div></div>
    <div class="jk-bar"><button class="jk-like" data-like data-k="like" aria-pressed="${!!w?.like}" ${w?'':'disabled'}>${THUMB}<span>Umazed!</span></button><strong>${w?song(w.n)?.k??0:0} <small>lần</small></strong><button class="jk-white" data-v="history" data-k="history">Lịch sử</button></div></div>
    <div class="jk-vol"><label><span>Âm lượng</span><input type="range" min="0" max="100" value="${Math.round(j.vol*100)}" data-vol data-k="vol"><output>${Math.round(j.vol*100)}%</output></label><button type="button" class="jk-loop" data-loop data-k="loop" aria-pressed="${j.loop>0}">${LOOPI(j.loop)}${LOOPS[j.loop]}</button></div>${w?`<p class="jk-say">${note(w)}</p>`:''}<div class="jk-ctl"><button data-v="songs" data-k="songs">Chọn bài</button><button data-v="queue" data-k="queue">Hàng chờ (${j.q.length})</button><button data-next data-k="next" ${w?'':'disabled'}>Bài kế</button></div>
-   <button class="jk-switch" role="switch" aria-checked="${j.on}" data-on data-k="on"><span>Nghe yêu cầu của các bé</span><i>${j.on?'Bật':'Tắt'}</i></button></div>`}
+   <button class="jk-switch" role="switch" aria-checked="${j.on}" data-on data-k="on"><span>Nghe yêu cầu của các bé</span><i>${j.on?'Bật':'Tắt'}</i></button>${coLab()?`<div class="jk-labs">${oNha()?'<button class="jk-lab" data-lab data-k="lab">Vào phòng thí nghiệm</button>':''}<button class="jk-lab" data-may data-k="may">Mở máy thí nghiệm</button></div>`:''}</div>`}
  /** Một câu cho biết bài này đang phát hay vì sao im lặng. */
  const note=w=>{const s=song(w.n);return!real(s)?'Bài này chưa có link hoặc file nhạc nên không có tiếng.':bad.has(w.n)?why||'Bài này không phát được.':cutoff&&!s.file?'Trang này chặn YouTube. Bài có file nhạc thì vẫn nghe được.':muted()?'Đang tắt tiếng ở góc trên.':player.playing?'Đang phát':player.state==='ad'?'YouTube đang chèn quảng cáo, nhạc sẽ phát ngay sau đó.':'Đang tải nhạc. Nếu chưa nghe thấy, bấm vào trang một lần.'};
  const row=(n,by,sub,end='')=>`<li>${art(n)}${by===undefined?'':face(by)}<div><strong>${esc(n)}</strong>${sub}</div>${end}</li>`;
@@ -146,12 +149,13 @@ export function createJuke({root,talking,muted,pets,state,inside,walk,save,tip,s
   if(k&&dlg.open)(dlg.querySelector(`[data-k="${k}"]:not(:disabled)`)||dlg.querySelector('[data-k=back],[data-k=x]')).focus({preventScroll:true})}
  dlg.addEventListener('pointerdown',()=>press=true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>{press=false;if(stale&&dlg.open)draw()}),true);
  dlg.addEventListener('click',e=>{if(e.target===dlg)return dlg.close();const b=e.target.closest('button');if(!b)return;const D=b.dataset,j=J();
-  if('x'in D)return dlg.close();if(D.v){view=D.v;err='';return draw()}if(D.tab){tab=D.tab;return draw()}
+  if('x'in D)return dlg.close();if('lab'in D){dlg.close();return vaoLab()}if('may'in D){dlg.close();return moMay()}if(D.v){view=D.v;err='';return draw()}if(D.tab){tab=D.tab;return draw()}
   if('like'in D)return like();if('loop'in D){e.preventDefault();return turnLoop()}if('next'in D)return next();if('on'in D){j.on=!j.on;return change()}
   if(D.up){const i=+D.up;[j.q[i-1],j.q[i]]=[j.q[i],j.q[i-1]];return change()}if(D.del){j.q.splice(+D.del,1);return change()}
   if(D.pick){const s=j.songs[+D.pick],r=request(s.n,null);sfx(r?'coin':'no');if(r==='now'){view='main';return draw()}err='';b.textContent=r?'Đã xếp':'Đầy rồi';return}
   if(D.rm){const[s]=j.songs.splice(+D.rm,1);if(s.file)dropFile(s.file);j.q=j.q.filter(q=>q.n!==s.n);save();return draw()}});
  dlg.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,F=f.elements,u=F.u.value.trim(),j=J(),id=u&&ytId(u),au=F.f.files[0];let n=F.n.value.trim().replace(/\s+/g,' ');
+  if(u&&onMa(u)){F.u.value='';return dlg.close()}
   err=!n&&!u&&!au?'Dán link, chọn file nhạc, hoặc nhập tên bài.':n&&song(n)?'Bài này đã có trong danh sách.':u&&!id?'Không nhận ra link YouTube này.':id&&j.songs.some(s=>s.url&&ytId(s.url)===id)?'Link này đã có trong danh sách.':au&&au.size>40e6?'File này lớn quá, chọn file dưới 40 MB.':j.songs.length>=200?'Danh sách đã đủ 200 bài.':'';
   if(err){f.querySelector('.jk-err').textContent=err;return}
   const s={n:n||(au?au.name.replace(/\.[^.]+$/,'').slice(0,60):'YouTube '+id),url:id?'https://youtu.be/'+id:'',k:0};let m=s.n,i=2;while(song(m))m=s.n+' '+i++;s.n=m;

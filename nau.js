@@ -2,7 +2,7 @@
 // S.nau: sao{món: sao cao nhất} | lan{món: số lần nấu xong} | hd{mon,k}: thẻ món mới, loại bước đã xem | hoc[món]: vé học miễn phí của món vừa sáng tạo | do: món đang nấu dở
 // Không bao giờ hỏng món. Bàn bếp vẽ trong ô ảo 400 x 340, gốc ở giữa; mọi bước dùng toạ độ này nên cỡ màn hình nào cũng như nhau.
 import {CONG,HD,ve,KT} from './nau-mon.js';
-import {DISH,DFAV,canCook} from './cook.js';
+import {DISH,DFAV,canCook,daNau} from './cook.js';
 import {jobOf,nofood} from './noi-tai.js';
 import {celebrate} from './gacha/effects.js';
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ids=s=>[].concat(s.i??[]).filter(Boolean),TAU=Math.PI*2;
@@ -82,13 +82,14 @@ const B={
     thuoc(g,m,dich-w,dich+w);for(let i=0;i<n;i++){g.fillStyle=i<Q.length?(Q[i]===1?XANH:Q[i]?VANG:'#b9b3a6'):'#ffffffaa';g.strokeStyle=MUC;g.lineWidth=2.5;g.beginPath();g.arc(x+(i-(n-1)/2)*24,158,8,0,TAU);g.fill();g.stroke()}},
    bot(){return{x:70,y:30,d:nghi<=0&&t>.7&&m<dich-.004}}}},
  // BÀY MÓN: chạm các thứ theo thứ tự ở hàng trên
- xep(o){const L=o.st.x||ids(o.st),n=Math.min(o.demo?4:6,Math.max(3,L.length)),D=[...Array(n)].map((_,i)=>L[i%L.length]),ly=o.st.d==='ly',CHO=[[-150,-52],[150,-52],[-156,34],[156,34],[-128,122],[128,122]].slice(0,Math.max(4,n)).sort(()=>Math.random()-.5),V=[...D].sort(()=>Math.random()-.5).map((id,i)=>({id,x:CHO[i][0],y:CHO[i][1],b:0,l:0,rung:0}));let k=0,sai=0,t=0,co=false,sau=0;
+ xep(o){const L=o.st.x||ids(o.st),n=Math.min(o.demo?4:6,Math.max(3,L.length)),D=[...Array(n)].map((_,i)=>L[i%L.length]),ly=o.st.d==='ly',nac=ve.coGhep(o.mon),yen=matchMedia('(prefers-reduced-motion:reduce)').matches,CHO=[[-150,-52],[150,-52],[-156,34],[156,34],[-128,122],[128,122]].slice(0,Math.max(4,n)).sort(()=>Math.random()-.5),V=[...D].sort(()=>Math.random()-.5).map((id,i)=>({id,x:CHO[i][0],y:CHO[i][1],b:0,l:0,rung:0}));let k=0,sai=0,t=0,co=false,sau=0;
   return{get xong(){return k>=n&&sau>.6},diem:()=>cl(1-sai*.2-Math.max(0,t-n*1.5/o.v)*.07,.1),get loi(){return D[k]},
-   tick(dt){if(k>=n)sau+=dt;else if(co)t+=dt;for(const p of V){p.rung=Math.max(0,p.rung-dt*3);if(p.b)p.l=Math.min(1,p.l+dt*4.5)}},
+   tick(dt){if(k>=n)sau+=dt;else if(co)t+=dt;for(const p of V){p.rung=Math.max(0,p.rung-dt*3);if(p.b)p.l=yen?1:Math.min(1,p.l+dt*(nac?2.8:4.5))}},
    down(x,y){if(k>=n)return;const p=V.filter(p=>!p.b).map(p=>[Math.hypot(p.x-x,p.y-y),p]).sort((a,b)=>a[0]-b[0])[0];if(!p||p[0]>50)return;co=true;const q=p[1];if(q.id!==D[k]){sai++;q.rung=1;return o.trung(0,q.x,q.y-40,'Chưa tới lượt')}q.b=++k;o.trung(1,q.x,q.y-40)},
    phim(s){const p=V.filter(p=>!p.b)[s];if(p)this.down(p.x,p.y)},
-   draw(g){ly?ve.ly(g,0,56,170,{m:o.st.m,muc:cl(k/n)*.7+.05}):o.st.d==='to'?ve.to(g,0,62,200,{m:o.st.m,muc:.25+k/n*.5,goc:.6}):ve.dia(g,0,56,200);const w=n*46+14;vien(g,-w/2,-168,w,56,18);g.fillStyle='#fffdf6';g.fill();g.lineWidth=3;g.strokeStyle=MUC;g.stroke();D.forEach((id,i)=>{const x=(i-(n-1)/2)*46;if(i===k){vien(g,x-22,-164,44,48,14);g.fillStyle=VANG;g.fill()}g.globalAlpha=i<k?.3:1;ve.mieng(g,id,x,-140,34,{});g.globalAlpha=1;if(i<k){g.strokeStyle=XANH;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x-9,-140);g.lineTo(x-2,-132);g.lineTo(x+11,-150);g.stroke()}});
-    for(const p of[...V].sort((a,b)=>a.b-b.b)){const e=p.l*(2-p.l),i=p.b-1,to=!ly&&o.st.d!=='to'&&!i,nho=ly?p.id==='kem'?80:60:to?118:LON[p.id]||56,giua=p.id==='luoi'||p.id==='napbi',tx=ly?p.id==='kem'?0:[0,0,-15,13][i]||0:to||giua?0:Math.cos(i*2.2-.6)*30,ty=ly?p.id==='kem'?-24:i?-50-i*3:34:(to?46:giua?40:38+Math.sin(i*2.2-.6)*13-i*2)-(L[0]==='hopgiay'&&i?34:0),x=p.x+(tx-p.x)*e+Math.sin(p.rung*22)*p.rung*8,y=p.y+(ty-p.y)*e-Math.sin(e*3.14)*40;if(!p.b){g.fillStyle='#fffdf6';g.strokeStyle=MUC;g.lineWidth=3;g.beginPath();g.arc(x,y,36,0,TAU);g.fill();g.stroke()}ve.mieng(g,p.id,x,y,50+(p.b?(nho-50)*e:0),{cat:!!p.b&&i>0})}},
+   // nac: món hiện dần từng nấc (GHEP trong nau-mon.js), thứ vừa chạm bay vào rồi mới thành hình; món chưa có GHEP thì xếp hình rời lên đĩa
+   draw(g,T0){if(nac){const M={};for(const p of V)if(p.b)M[p.id]=cl((p.l-.35)/.65);ve.ghep(g,o.mon,0,30,205,M,yen?0:T0)}else ly?ve.ly(g,0,56,170,{m:o.st.m,muc:cl(k/n)*.7+.05}):o.st.d==='to'?ve.to(g,0,62,200,{m:o.st.m,muc:.25+k/n*.5,goc:.6}):ve.dia(g,0,56,200);const w=n*46+14;vien(g,-w/2,-168,w,56,18);g.fillStyle='#fffdf6';g.fill();g.lineWidth=3;g.strokeStyle=MUC;g.stroke();D.forEach((id,i)=>{const x=(i-(n-1)/2)*46;if(i===k){vien(g,x-22,-164,44,48,14);g.fillStyle=VANG;g.fill()}g.globalAlpha=i<k?.3:1;ve.mieng(g,id,x,-140,34,{});g.globalAlpha=1;if(i<k){g.strokeStyle=XANH;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x-9,-140);g.lineTo(x-2,-132);g.lineTo(x+11,-150);g.stroke()}});
+    for(const p of[...V].sort((a,b)=>a.b-b.b)){if(nac&&p.b){const e=p.l/.5;if(e<1){g.globalAlpha=cl((1-e)*3);ve.mieng(g,p.id,p.x*(1-e),p.y+(-14-p.y)*e-Math.sin(e*3.14)*24,50*(1-e*.25),{cat:p.b>1});g.globalAlpha=1}continue}const e=p.l*(2-p.l),i=p.b-1,to=!ly&&o.st.d!=='to'&&!i,nho=ly?p.id==='kem'?80:60:to?118:LON[p.id]||56,giua=p.id==='luoi'||p.id==='napbi',tx=ly?p.id==='kem'?0:[0,0,-15,13][i]||0:to||giua?0:Math.cos(i*2.2-.6)*30,ty=ly?p.id==='kem'?-24:i?-50-i*3:34:(to?46:giua?40:38+Math.sin(i*2.2-.6)*13-i*2)-(L[0]==='hopgiay'&&i?34:0),x=p.x+(tx-p.x)*e+Math.sin(p.rung*22)*p.rung*8,y=p.y+(ty-p.y)*e-Math.sin(e*3.14)*40;if(!p.b){g.fillStyle='#fffdf6';g.strokeStyle=MUC;g.lineWidth=3;g.beginPath();g.arc(x,y,36,0,TAU);g.fill();g.stroke()}ve.mieng(g,p.id,x,y,50+(p.b?(nho-50)*e:0),{cat:!!p.b&&i>0})}},
    bot(){const p=V.find(p=>!p.b&&p.id===D[k])||V[0];return{x:p.x,y:p.y+4,d:o.nhay()}}}},
  // CANH CHÍN: chạm lúc món vàng đẹp
  canh(o){const n=o.n>3?3:2,w=(.064-.004*cl(o.n,1,5))*o.rong,DEP=.8,Q=[];let k=0,c=0,toc=rnd(.3,.36),nghi=0,ha=null;const chot=q=>{Q.push(q);o.trung(q,0,-96,q===1?null:q?null:c<DEP?'Còn non':'Hơi sém');ha=q;nghi=.8};
@@ -150,7 +151,7 @@ export function createNau(G){
  function hetBuoc(){const s=D.b.b.diem();D.b.b.up?.();D.tay=null;D.t=0;if(D.thu){N().hd.k[D.b.st.k]=1;G.save();D.pha='xongthu';D.dlg.querySelector('[data-n=bothu]').hidden=true;return phan('Giờ làm thật nhé!','ten')}
   const h=hang(s);D.L.push(h);D.diem=s;D.pha='cham';const l=D.dlg.querySelectorAll('.nau-tren li')[D.i];l.className=MUCD[h][1];phan(MUCD[h][0]+(h===2?'!':''),MUCD[h][1]);noi(NOI[MUCD[h][1]],h?h===2?'happy':'smile':'idle');h===2?G.SFX.up():G.SFX.pat();if(h===2&&D.be)G.voice(D.be,'joy',false,true)}
  /** Cất món, ghi sao, các bé vui hơn. */
- function trao(s){if(D.tra)return;D.tra=true;const n=N(),k=D.k,p=s===3?2:1;if(!D.q){n.do=null;G.stash(k,p)}if(s){D.moi=n.sao[k]>0&&s>n.sao[k];n.sao[k]=Math.max(n.sao[k]||0,s);n.lan[k]=(n.lan[k]||0)+1;if(s>1&&!D.q)for(const b of G.pets){G.gain(b,2,s===3?10:7);G.cheer(b,s===3?7:4)}const b=G.pets.find(b=>b.id===D.be);if(b)G.love(b,s*1.5)}G.save(true);G.ui()}
+ function trao(s){if(D.tra)return;D.tra=true;const n=N(),k=D.k,p=s===3?2:1;if(!D.q){n.do=null;G.stash(k,p)}if(s){D.moi=n.sao[k]>0&&s>n.sao[k];n.sao[k]=Math.max(n.sao[k]||0,s);n.lan[k]=(n.lan[k]||0)+1;G.cap?.them([0,6,9,12][s],'nau');if(s>1&&!D.q)for(const b of G.pets){G.gain(b,2,s===3?10:7);G.cheer(b,s===3?7:4)}const b=G.pets.find(b=>b.id===D.be);if(b)G.love(b,s*1.5)}G.save(true);G.ui()}
  /** Hết giờ: các bước còn lại do bé phụ bếp làm nốt. */
  function hetGio(){D.b?.b.up?.();D.tay=null;D.q.het=true;while(D.L.length<buoc().length)D.L.push(0);D.pha='het';D.t=0;D.dlg.querySelector('[data-n=bothu]').hidden=true;phan('Hết giờ!','tot');G.SFX.no();noi(['Để mình làm nốt!','Còn lại để mình lo!'],'smile')}
  function ketQua(){const s=D.q?.het?Math.min(2,raSao(D.L)):raSao(D.L),loi=D.q?.kq(s,Math.max(0,D.q.con),D.q.tong,!!D.q.het);if(D.q)D.dlg.querySelector('.nau-gio').hidden=true;D.pha='ket';D.b=null;trao(s);phan('');chuT('');noi(NOI['s'+s],s>1?'happy':'smile');if(D.be&&s>1)G.voice(D.be,'joy',true,true);G.SFX.up();if(s===3)celebrate();
@@ -168,9 +169,11 @@ export function createNau(G){
   if(D.b){g.setTransform(d*D.s,0,0,d*D.s,D.cx*d,D.cy*d);const mo=D.pha==='cho'||D.pha==='xongthu'||D.pha==='cham';g.globalAlpha=1;D.b.b.draw(g,D.T);if(D.thu&&!mo)D.b.tay(g);
    for(const h of D.hat){h.l-=dt;h.x+=h.u*dt;h.y+=h.v*dt;h.v+=460*dt;g.globalAlpha=cl(h.l*3);g.fillStyle=h.c;g.beginPath();g.arc(h.x,h.y,5,0,TAU);g.fill()}for(const b of D.bay){b.l-=dt;if(!it)b.y-=34*dt;g.globalAlpha=cl(b.l*3);chu(g,b.t,b.x,b.y,24,'center',b.q===1?'#8dff7a':b.q?VANG:'#fff')}g.globalAlpha=1;D.hat=D.hat.filter(h=>h.l>0);D.bay=D.bay.filter(b=>b.l>0)}
   for(const m of D.mini)if(m.i!=null&&!it)veMini(m,dt)}
+ /** Bếp chỉ nấu được món bạn đã tự tay nấu xong ít nhất một lần, ở nhà hay ở quán đều tính (người dùng yêu cầu 26/12/2026). */
+ const biet=k=>!CONG[k]||daNau(G.S,k);
  /** Hai nút trong bảng Nấu ăn. ok: đủ nguyên liệu; ban: bếp đang bận. */
- const nut=(k,ok,ban)=>`<div class="nau-2"><button class="buy" data-nau="${k}" ${duoc(k)?'':'disabled'}>${free(k)?'Học miễn phí':'Tự nấu'}</button><button class="buy alt" data-cook="${k}" ${ban||!ok?'disabled':''}>Để bếp nấu</button></div>`;
- return{choi,co:k=>!!CONG[k],get phien(){return D},get on(){return!!D},dong(){D?.dlg.close()},nut,sao:k=>N().sao[k]?saoHtml(N().sao[k]):'',
+ const nut=(k,ok,ban)=>`<div class="nau-2"><button class="buy" data-nau="${k}" ${duoc(k)?'':'disabled'}>${free(k)?'Học miễn phí':'Tự nấu'}</button><button class="buy alt" data-cook="${k}" ${ban||!ok||!biet(k)?'disabled':''}>${biet(k)?'Để bếp nấu':'<span>Để bếp nấu<small>Tự nấu 1 lần để mở</small></span>'}</button></div>`;
+ return{choi,biet,co:k=>!!CONG[k],get phien(){return D},get on(){return!!D},dong(){D?.dlg.close()},nut,sao:k=>N().sao[k]?saoHtml(N().sao[k]):'',
   /** Vừa sáng tạo ra món k: tặng một lần học miễn phí, trả về lời mời. */
   moi(k){const n=N();if(!CONG[k])return'';if(!n.hoc.includes(k)&&!n.hd.mon[k])n.hoc.push(k);return`<div class="acts nau-moi"><button class="buy big" data-nau="${k}">Học nấu món này</button><button class="buy alt" data-nausau>Để sau</button></div><p>Lần học đầu không tốn nguyên liệu. Để sau thì vào Nấu ăn ở phòng Bếp.</p>`},
   click(d,ve='cook'){if(!d.nau)return false;if(!duoc(d.nau))return true;G.closeDlg();choi(d.nau,()=>G.open(ve));return true}}}

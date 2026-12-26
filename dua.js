@@ -1,8 +1,8 @@
 // CUỘC ĐUA Ở TRƯỜNG ĐUA: chọn bé đua, các bé còn lại làm khán giả và đoán cùng người chơi, xem đua, trao cúp. Xu là tiền ảo trong game.
-// S.dua: n số trận | w{bé: số lần nhất} | s{bé: số lần chạy} | cups{bé: số Cúp ngày} | cup ngày đã đua cúp | dat, trung số lần cược, trúng | loi{x,id,n} lần lời nhất | do{b,cup}: cược của trận đang chạy dở, mở lại game thì hoàn
+// S.dua: n số trận | w{bé: số lần nhất} | s{bé: số lần chạy} | cups{bé: số Cúp ngày} | cup ngày đã đua cúp | dat, trung số lần cược, trúng | loi{x,id,n} lần lời nhất | do{b,cup}: cược của trận đang chạy dở, tra: số xu sẽ nhận, tắt game giữa chừng thì lần mở sau trả đúng số này
 // Công bằng: tỉ lệ ăn sinh ra từ chính xác suất dùng để bốc người thắng (tyLe, thuTu). Đường chạy trên màn hình chỉ vẽ lại kết quả đã bốc.
 import {MAPS} from './maps.js';
-import {farmOf} from './noi-tai.js';
+import {nenF} from './noi-tai.js';
 import {feelOf,annoy} from './cam-xuc.js';
 import {keyOf} from './social.js';
 import {BONDS} from './bonds.js';
@@ -15,8 +15,8 @@ export const LOI=.96,CUOC=[10,50,100,200,500],CUP=80,SUC=30; // LOI: phần tr�
 
 /* ---------- Luật: chỉ tính toán ---------- */
 /** Phong độ 0..1,2 của một bé. may: may rủi của riêng trận này, -1..1. */
-export function phongDo({id,s,fe='thuong',thang=0,run=.3,may=0}){const w=farmOf(id).walk??1;
- return .30*s[3]/100+.18*s[2]/100+.12*s[0]/100+.18*cl((w-1)/.3)+.12*cl(run/.5)+.10*({hao:1,vui:.75,thuong:.5,gian:.4,buon:.2,met:0}[fe]??.5)+.06*cl(thang/10)+.13*may}
+export function phongDo({id,s,fe='thuong',thang=0,run=.3,may=0}){const k=nenF(id),w=k.walk??1; // số gốc, không theo tình huống, để tỉ lệ đứng yên từ lúc xem tới lúc chạy
+ return .30*s[3]/100+.18*s[2]/100+.12*s[0]/100+.18*cl((w-1)/.3)+.12*cl(run/.5)+.10*({hao:1,vui:.75,thuong:.5,gian:.4,buon:.2,met:0}[fe]??.5)+.06*cl(thang/10)+.13*may+(k.dua||0)}
 export const mong=f=>cl(Math.round((f-.42)/.135)+1,1,5);
 /** Từ phong độ ra tỉ lệ ăn (1 số lẻ) và xác suất thắng thật. Xác suất tính ngược từ tỉ lệ đã làm tròn, nên cược bé nào thì phần thiệt cũng bằng nhau: le, luôn trong 3-5%. */
 export function tyLe(F){const w=F.map(f=>Math.exp(2.7*f)),t=w.reduce((a,b)=>a+b,0),o=w.map(x=>Math.round(cl(LOI*t/x,1.3,20)*10)),sum=()=>o.reduce((a,x)=>a+10/x,0);
@@ -27,12 +27,16 @@ export function thuTu(p,R=Math.random){const L=p.map((_,i)=>i),out=[];while(L.le
 /** Cược cao nhất: 500 xu và không quá 1/4 số xu đang có, tròn chục. */
 export const toiDa=xu=>Math.min(500,Math.floor(xu/40)*10);
 /** Bổ sung cho bản lưu cũ; đang đua mà tắt game thì trả lại tiền cược. */
-export function fixDua(S){const d=S.dua??={};d.n??=0;for(const k of['w','s','cups'])d[k]??={};d.cup??=0;d.dat??=0;d.trung??=0;d.loi??=null;if(d.do){S.coins+=d.do.b||0;if(d.do.cup)d.cup=0;d.hoan=d.do.b||0;d.do=null}return d}
+export function fixDua(S){const d=S.dua??={};d.n??=0;for(const k of['w','s','cups'])d[k]??={};d.cup??=0;d.dat??=0;d.trung??=0;d.loi??=null;if(d.do){const o=d.do;d.do=null;if(Number.isFinite(o.tra)){/* trận đã có kết quả thì trả đúng kết quả, tải lại trang không gỡ được */S.coins+=o.tra;d.n++;if(o.b){d.dat++;if(o.tra>0)d.trung++}if(o.b||o.tra)d.bu=o.tra}else{S.coins+=o.b||0;if(o.cup)d.cup=0;d.hoan=o.b||0}}return d}
+/** Câu báo về trận đang chạy dở lúc tắt game, '' nếu không có; đọc xong thì xoá. */
+export function baoDo(d){const s=d.hoan?`Trận đua lần trước bị dừng, đã hoàn ${d.hoan} xu cược`:Number.isFinite(d.bu)?d.bu?`Trận đua lần trước đã chạy xong, bạn đoán trúng và nhận ${d.bu} xu`:'Trận đua lần trước đã chạy xong, lần này đoán chưa trúng':'';d.hoan=0;delete d.bu;return s}
 
 /* ---------- Tính cách trên đường đua ---------- */
-const TEN={mambo:'Mambo',doto:'Doto',haru:'Haru',cafe:'Cafe',agnes:'Agnes',rice:'Rice',oguri:'Oguri',goldship:'Gold Ship',staygold:'Stay Gold',miku:'Miku',calstone:'Calstone',dream:'Dream',tamamo:'Tamamo',opera:'Opera O'};
+const TEN={miyabi:'Miyabi',ellen:'Ellen',mambo:'Mambo',doto:'Doto',haru:'Haru',cafe:'Cafe',agnes:'Agnes',rice:'Rice',oguri:'Oguri',goldship:'Gold Ship',staygold:'Stay Gold',miku:'Miku',calstone:'Calstone',dream:'Dream',tamamo:'Tamamo',opera:'Opera O'};
 // [kiểu chạy: dau dẫn sớm, giua, cuoi dồn cuối | trò: but bứt tốc, vap vấp, thang chạy thẳng quá cua, bay, hat, treu ngoái lại, cham mải việc khác | câu bé nói | lời bình]
 const KIEU={
+ miyabi:['giua','thang','Tâm tĩnh. Chân nhanh.','Miyabi lạc đường, vẫn rất ngầu!'],
+ ellen:['dau','cham','Về đích sớm, ngủ sớm.','Ellen vừa chạy vừa ngủ gật kìa!'],
  goldship:['cuoi','but','Giờ ta mới chạy thật!','Gold Ship ngủ dậy rồi! Bứt lên từ phía sau!'],
  doto:['giua','vap','Ui da! Xin lỗi ạ!','Doto vấp chân! Không sao, đứng dậy chạy tiếp!'],
  calstone:['dau','thang','Đường thẳng mới đúng.','Calstone quên rẽ, chạy thẳng quá khúc cua!'],
@@ -59,6 +63,8 @@ const KIEU={
  malfoid:['dau','but','Hạng nhì? Không đời nào!','Malfoid vung đũa, chạy nhanh hẳn!']};
 /** Câu của khán giả lúc chọn: {n} là bé được tin. */
 const TIN={
+ miyabi:['{n}. Bước chân không loạn.','Đặt vào {n}. Luyện vận may.'],
+ ellen:['{n} đi. Chạy lẹ cho xong.','{n} thắng thì cho mình kẹo.'],
  haru:['{n} chạy vui nhất!','Cố lên {n} ơi!'],mambo:['Hây! {n} vô địch!','Mình hát cho {n}!'],doto:['Mình tin {n} ạ!','{n} đừng ngã nhé ạ!'],cafe:['{n}. Bạn ấy cũng nói thế.','Chọn {n}.'],
  agnes:['Số liệu nghiêng về {n}.','{n}, xác suất đẹp đấy.'],rice:['M-mình chọn {n} ạ...','{n} sẽ làm được mà.'],oguri:['{n}. Thắng thì chia cơm.','Mình cược một nắm cơm.'],goldship:['{n}! Sao ta bảo thế!','Tung cá, ra {n}!'],
  koyuki:['Số đỏ mách {n}, nihaha!','{n} ăn đậm nhất nè!'],exusiai:['{n} thắng là mở tiệc!','Một phiếu cho {n}!'],staygold:['{n}. Linh cảm thôi.','Hừm, {n} đi.'],speaki:['Em chọn {n} á!','{n} thắng bế em nha!'],
@@ -112,7 +118,7 @@ export function createDua(G){
   return{p,id,r,keo:1+(Math.random()*3|0),at:rnd(0,3),dir:0,act:'idle',noi:null}}
  function xepKhan(){if(!D.O)return;const n=D.K.length,h=n>11?2:1,a=Math.ceil(n/h),W=D.W*(D.doc?.82:.8);D.K.forEach((k,i)=>{const j=h>1&&i>=a?1:0,m=j?n-a:a,c=i-(j?a:0);k.x=D.W/2+(m>1?(c-(m-1)/2)*Math.min(82,W/(a-.5)):0)+(j?-1:h>1?1:0)*Math.min(20,W/a/4);k.y=D.HZ+(j?46:70)})}
  function sanh(){D.pha='sanh';D.dlg.dataset.pha='sanh';D.may={};D.tra=null;D.xu=Math.min(D.xu||0,toiDa(G.S.coins));D.cup=N().cup!==G.S.day;q('.dua-hud').hidden=q('.dua-ket').hidden=true;q('.dua-sanh').hidden=false;xep();hoReo(null);veSanh();coMan();
-  if(D.S.dua.hoan){D.bao=`Lần trước đang đua thì game tắt, đã hoàn lại ${D.S.dua.hoan} xu cược.`;D.S.dua.hoan=0;veSanh()}}
+  const bd=baoDo(D.S.dua);if(bd){D.bao=bd+'.';veSanh()}}
  function veSanh(){const e=q('.dua-sanh'),max=toiDa(G.S.coins),v=vua(),cur=document.activeElement?.dataset;q('.dua-xu b').textContent=G.S.coins;
   if(!D.R.length){const n=G.pets.length;e.innerHTML=`<div class="dua-trong"><h3>Chưa đủ bé để đua</h3><p>${n<3?'Cần ít nhất 3 bé. Mở thêm hòm để có bạn đua nhé.':'Cần 3 bé đang rảnh và còn sức. Cho các bé ngủ hoặc ăn một chút rồi quay lại nhé.'}</p>${n>=3?`<div class="dua-ly">${G.pets.filter(p=>!G.hid(p.id)).map(p=>`<span><i class="mat" style="${G.face(p.id)}"></i>${ban(p)||'Sẵn sàng'}</span>`).join('')}</div>`:''}<button type="button" class="dua-di" data-d="ra">Để sau</button></div>`;return coMan()}
   const r=D.R.find(r=>r.id===D.tin);
@@ -142,7 +148,7 @@ export function createDua(G){
  /* ---------- Vào đua ---------- */
  function batDau(){const S=G.S,xu=D.xu,n=N();if(D.R.some(r=>!G.pets.includes(r.p)||ban(r.p))){D.bao='Có bé vừa bận mất rồi, danh sách đã đổi.';xep();return veSanh()}
   if(xu&&(!D.tin||xu>toiDa(S.coins)))return veSanh();S.coins-=xu;n.do={b:xu,cup:D.cup?1:0};if(D.cup)n.cup=S.day;D.bao='';
-  D.kq=thuTu(D.R.map(r=>r.x));let t=rnd(20.5,22.5);D.kq.forEach((i,h)=>{if(h)t+=h===1?rnd(.14,.8):rnd(.28,.95);const r=D.R[i];r.hang=h;r.t=t});dungDuong();
+  D.kq=thuTu(D.R.map(r=>r.x));let t=rnd(20.5,22.5);D.kq.forEach((i,h)=>{if(h)t+=h===1?rnd(.14,.8):rnd(.28,.95);const r=D.R[i];r.hang=h;r.t=t});n.do.tra=traCho(D.R[D.kq[0]]).tong;dungDuong();
   G.save(true);G.ui();q('.dua-xu b').textContent=S.coins;D.pha='dem';D.dlg.dataset.pha='chay';D.t=-3.2;D.tua=false;D.demN=null;D.bl=0;D.dau=null;D.moc={};D.vo=0;D.hat=[];q('.dua-sanh').hidden=true;q('.dua-hud').hidden=false;const b=q('.dua-tua');b.setAttribute('aria-pressed',false);b.textContent='Tua nhanh';
   q('.dua-thanh').innerHTML='<i class="dich"></i>'+D.R.map(r=>`<i class="mat${r.id===D.tin?' toi':''}" data-i="${r.i}" style="${G.face(r.id)};outline-color:${MAU[r.i]}"></i>`).join('');D.thu='';hangHtml();binh(D.cup?'Trận Cúp ngày sắp bắt đầu!':'Các bé vào vạch xuất phát!',1);
   for(const k of D.K){k.act='idle';k.noi=null}coMan();b.focus({preventScroll:true});const v=D.R.find(r=>r.id===D.tin)||pick(D.R);G.voice(v.id,'run',true,true)}
@@ -204,9 +210,11 @@ export function createDua(G){
   if((D.noiT-=dt)<0&&D.K.length&&D.pha!=='dem'){D.noiT=D.pha==='sanh'?1.5:D.pha==='ket'?1.1:1.7;const L=D.K.filter(k=>!k.noi&&(D.doc?Math.abs(k.x-D.cam.x)<D.w/D.cam.k/2-60:1)),k=L.length&&pick(L);if(k)k.noi={s:D.pha==='ket'?pick(k.r.hang===0?VUI:XIU):pick(dua?HO:TIN[k.id]||['Mình tin {n}!']).replaceAll('{n}',ten(k.r.id)),t:D.pha==='sanh'?3.2:2.2}}}
 
  /* ---------- Kết quả ---------- */
+ /** Số xu nhận được khi bé r về nhất: tiền cược trúng và quà Cúp ngày. */
+ function traCho(r){const trung=D.tin===r.id,tra=trung&&D.xu?Math.round(D.xu*r.o):0,cup=trung&&D.cup?CUP:0;return{trung,tra,cup,tong:tra+cup}}
  /** Trả xu, ghi thành tích, đổi tâm trạng các bé. Chỉ chạy một lần mỗi trận. */
- function trao(){if(D.tra)return;const S=G.S,n=N(),r=D.R[D.kq[0]],trung=D.tin===r.id,xu=D.xu,tra=trung&&xu?Math.round(xu*r.o):0,cup=trung&&D.cup?CUP:0;D.tra={r,trung,xu,tra,cup};n.do=null;S.coins+=tra+cup;n.n++;if(xu){n.dat++;if(trung){n.trung++;if(!n.loi||tra-xu>n.loi.x){n.loi={x:tra-xu,id:r.id,n:S.day};D.tra.kl=true}}}
-  const cu=vua();for(const x of D.R){n.s[x.id]=(n.s[x.id]||0)+1;if(x===r){n.w[x.id]=(n.w[x.id]||0)+1;if(D.cup)n.cups[x.id]=(n.cups[x.id]||0)+1}const p=x.p;if(!G.pets.includes(p))continue;G.gain(p,2,x===r?18:9);G.gain(p,0,-6);G.gain(p,3,-14);G.cheer(p,x===r?14:5);G.love(p,x===r?4:x.id===D.tin?3:1)}
+ function trao(){if(D.tra)return;const S=G.S,n=N(),r=D.R[D.kq[0]],xu=D.xu,{trung,tra,cup}=traCho(r);D.tra={r,trung,xu,tra,cup};n.do=null;S.coins+=tra+cup;n.n++;G.cap?.them(5,'dua');if(xu){n.dat++;if(trung){n.trung++;if(!n.loi||tra-xu>n.loi.x){n.loi={x:tra-xu,id:r.id,n:S.day};D.tra.kl=true}}}
+  const cu=vua();for(const x of D.R){n.s[x.id]=(n.s[x.id]||0)+1;if(x===r){n.w[x.id]=(n.w[x.id]||0)+1;if(D.cup)n.cups[x.id]=(n.cups[x.id]||0)+1}const p=x.p;if(!G.pets.includes(p))continue;G.gain(p,2,x===r?18:9);G.gain(p,0,-6);G.gain(p,3,-14);G.cheer(p,x===r?14:5);G.noiTai?.[x===r?'trung':'hut']?.(p);G.love(p,x===r?4:x.id===D.tin?3:1)}
   const v=vua();if(v!==cu)D.tra.vua=v;
   for(const k of D.K){if(!G.pets.includes(k.p))continue;const w=k.r===r,key=keyOf(k.id,k.r.id);S.fr[key]=G.bonds().pts(k.id,k.r.id)+(w?4:2);if(w){G.gain(k.p,2,8);G.cheer(k.p,9)}else{annoy(k.p,14);k.p.feT=4}}
   G.save(true);G.ui()}
@@ -266,4 +274,4 @@ export function createDua(G){
   /** Vẽ bảng: [y, hàm vẽ] để xếp lớp cùng các bé, hoặc null. */
   bang(c,t){const o=bien(G.OM.track);if(!o)return null;return[o.y,()=>{const{x,y}=o,b=it?0:Math.sin(t*2.6)*2.5,cu=N().cup!==G.S.day;ell(c,x+3,y+2,72,9,'#2f6b2a66');for(const a of[-52,44])rr(c,x+a,y-70,8,72,2,'#7a4a22');rr(c,x-76,y-106+b*.3,152,62,10,'#7a4a22');rr(c,x-71,y-101+b*.3,142,52,7,cu?'#e8463f':'#2f6fd0');chu(c,'ĐUA',x,y-82+b*.3,30,'#fff');chu(c,cu?'Hôm nay có Cúp!':'Chạm để vào',x,y-59+b*.3,14,'#ffe98f');}]},
   trung(x,y){const o=bien(G.OM.track);return!!o&&Math.abs(x-o.x)<80&&y<o.y+8&&y>o.y-112},
-  ui(){const S=G.S,o=S.map==='track'&&!G.house.on;if(nut.hidden===o)nut.hidden=!o;if(o)nut.querySelector('em').hidden=N().cup===S.day;if(S.dua?.hoan&&!D&&!document.querySelector('dialog[open]')){G.tip(`Trận đua lần trước bị dừng, đã hoàn ${S.dua.hoan} xu cược`);S.dua.hoan=0}}}}
+  ui(){const S=G.S,o=S.map==='track'&&!G.house.on;if(nut.hidden===o)nut.hidden=!o;if(o)nut.querySelector('em').hidden=N().cup===S.day;if((S.dua?.hoan||S.dua?.bu!==undefined)&&!D&&!document.querySelector('dialog[open]')){const s=baoDo(S.dua);if(s)G.tip(s)}}}}

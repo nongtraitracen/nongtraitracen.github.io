@@ -47,3 +47,6 @@ dialog.nau>.nau-tren{position:absolute;inset:0 0 auto;background:none;color:var(
 @media(max-height:479px){.nau-gio{width:44px;height:44px}.nau-gio i{inset:5px}.nau-gio b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.nau-gio.gap{animation:none}}
 @media(max-width:760px) and (orientation:portrait){.nau-gio{width:44px;height:44px}.nau-gio i{inset:5px}.nau-gio b{font-size:18px}}
+/* Màn dọc thấp: lúc xem hướng dẫn thì giấu tên món và các bước ở trên, khỏi đè lên thẻ */
+@media(max-width:760px) and (max-height:720px) and (orientation:portrait){.mothe .nau-tren>:is(h2,ol),.ketqua .nau-tren>ol{visibility:hidden}.mothe .nau-the{top:calc(50% + 24px);max-height:calc(100% - 68px)}}
+.nau-2 .buy span{display:grid;line-height:1.15;text-align:center}.nau-2 .buy small{font-size:12.5px;font-weight:700}

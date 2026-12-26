@@ -1,7 +1,8 @@
-// TÌM KHO BÁU ở Bãi biển: rê máy dò trên cát, càng gần càng nóng, bấm đào 3 nhát. Đồ tìm được bán lấy xu, bản đầu cất vào sổ.
+// TÌM KHO BÁU ở Bãi biển: rê máy dò trên cát, càng gần càng nóng, bấm đào 3 nhát. Bản đầu cất vào sổ, bản dư chỉ bán được ở xe hàng rong bí ẩn (shop-an.js).
+// Phải có máy dò (S.an.may 1 tới 3, mua ở xe hàng rong) mới tìm được. Các bé chỉ đào khi viec.js gọi beDao(p).
 // S.bien2: x xẻng đang có | m mốc giờ thật đã tính, du phần lẻ (ms) để hồi xẻng | co{món: số cái, gồm bản trong sổ} | nh{nhóm: đã nhận thưởng}
-//  be{bat các bé tự đào, d ngày, n số món cả nhóm đã tìm trong ngày, m{bé: số món}, L[danh sách [bé, món, mới, ngày]], moi số món chưa xem} | ai{món: bé tìm thấy đầu tiên}
-//  don{d,k,m,ten,xong} khách hỏi mua của ngày d | ch chuỗi trúng | n số lần đào | hd đã xem lời chỉ
+//  be{d ngày, n số món cả nhóm đã tìm trong ngày, m{bé: số món}, L[danh sách [bé, món, mới, ngày]], moi số món chưa xem} | ai{món: bé tìm thấy đầu tiên}
+//  don{d,L[{k,con}]} món xe hàng rong đang tìm, trả gấp rưỡi: d số chuyến xe, con còn nhận mấy cái | ch chuỗi trúng | n số lần đào | hd đã xem lời chỉ
 // Món mới: được thưởng xu bằng giá bán rồi nằm luôn trong sổ. Chỉ bản dư mới bán được, nên không lỡ tay bán mất sổ.
 import {farmOf} from './noi-tai.js';
 import {RNAME} from './gacha/cases.js';
@@ -12,7 +13,10 @@ export const XENG=10,HOI=90; // số xẻng tối đa, giây hồi một xẻng
 export const TILE={common:530,rare:282,epic:130,mythic:41,secret:14,chibi:3},BAC=Object.keys(TILE);
 const MAU={common:'#9aa6b8',rare:'#22c3b0',epic:'#a855f7',mythic:'#ec4899',secret:'#ffffff',chibi:'#ffbe0b'};
 /** Bé tự đào: trần món mỗi ngày trong game cho cả nhóm và cho một bé, số bé đào cùng lúc, giây giữa hai lần. */
-export const TRAN=8,TRANBE=3,CUNG=2,NHIP=[120,240];
+export const TRAN=16,TRANBE=6,CUNG=4,NHIP=[120,240];
+/** Máy dò theo cấp. xa: vòng báo nóng lạnh rộng hơn mấy lần; tile: tỉ lệ từng bậc trên 1000; hoi: giây hồi một xẻng; m: màu tay cầm. Số lấy từ nguon/_gameplay/kinh-te-v22.md. */
+export const MAY=[null,{n:'Máy dò gỉ sét',gia:250,xa:1,tile:TILE,hoi:HOI,m:'#c98a45',d:'Hơi rè nhưng vẫn kêu bíp đúng chỗ.'},{n:'Máy dò chuông đồng',gia:900,xa:1.35,tile:{common:440,rare:310,epic:160,mythic:60,secret:25,chibi:5},hoi:80,m:'#22b3a4',d:'Nghe được cả tiếng thở dài của rương cũ.'},{n:'Máy dò mắt trăng',gia:2500,xa:1.7,tile:{common:330,rare:330,epic:210,mythic:85,secret:37,chibi:8},hoi:70,m:'#9b6bff',d:'Người bán bảo nó nhìn xuyên được cát. Có vẻ thật.'}];
+export const mayCua=S=>cl(Math.floor(+S.an?.may||0),0,3);
 const GAN=[14,34,80,145,235]; // khoảng cách tới đồ: ngay giữa, đào được, nóng, ấm, hơi ấm
 
 /* ---------- Hình các món, ô 64 x 64 ---------- */
@@ -60,12 +64,13 @@ const KHI={sang:'Buổi sáng, 5 tới 12 giờ',chieu:'Buổi chiều, 12 tới
 const DUYEN={ocxoan:{mambo:'Để mình thổi thử một bài!',miku:'Nghe có tiếng nhạc trong này!'},rangca:{lappland:'Răng này nhọn, mình thích.'},bando:{staygold:'Bên kia biển có đường thật này.',dream:'Ghép vào sổ đi đường của mình nhé.'},laban:{dream:'Kim này chỉ đúng chỗ mình muốn tới.',phibi:'Chupi! Hết lạc đường rồi!'},moneo:{calstone:'Đối xứng. Rất đẹp.'},mu:{goldship:'Mũ của thuyền trưởng Gold Ship đây mà!',phibi:'Chupi! Thêm một cái mũ!'},ongnhom:{exusiai:'Mình thấy cả tiệm bánh bên kia!'},dongho:{hikari:'Chậm bảy phút. Phải chỉnh lại.',cafe:'Tiếng tích tắc êm thật.'},
  kinh:{},duaphep:{malfoid:'Đũa này còn thua đũa nhà mình.'},maygame:{aris:'Aris nhận được vật phẩm huyền thoại!',koyuki:'Nihaha, để mình phá mã!'},ruong:{aris:'Rương báu! Đúng như bản đồ!',goldship:'Đã bảo kho báu là của ta mà!'},carot:{haru:'Ngày xưa cũng có cà rốt hả?',oguri:'Cái này... ăn được không?'},cup:{tamamo:'Hạng tư? Lần sau hạng nhất!',haru:'Cúp nào cũng là cúp, thích ghê!'},mong:{opera:'Móng vàng này sinh ra cho ta!',staygold:'Vàng thật. Hợp với mình đấy.'},
  vuongmien:{opera:'Vương miện về với nhà vua rồi!',speaki:'Em đội có vừa hông?'},trungrong:{gummy:'Đừng luộc nha! Để mình ấp!',agnes:'Mẫu vật tuyệt vời!'},ngoctrang:{rice:'Sáng dịu quá... Mình thích lắm.',nuonuo:'...Đẹp.'},vit:{doto:'Ui, suýt làm rơi vịt rồi!'},ngoc:{malfoid:'Ngọc này tạm xứng với mình.'},saobang:{miku:'Ước gì được hát mãi!'}};
-const KHACH=['Ông chủ tiệm đồ cổ','Thuyền trưởng về hưu','Cô bán quà lưu niệm','Bảo tàng Bờ Biển','Một chú hải âu giàu có'];
 const KHONG=[['Cát, cát và thêm cát.','cat'],['Một cái que kem. Không trúng thưởng.','que'],['Hố này có người đào trước mất rồi.','cat'],['Chú cua trong hố nói: "Có người!"','cua'],['Một viên sỏi hình viên sỏi.','soi'],['Sóng cười khúc khích.','cat']];
 const REO=['Oa, đồ hiếm kìa!','Bạn giỏi quá!','Cho mình xem với!','Lấp lánh ghê!'],NGOI=['Ngay đây nè!','Mũi mình thính lắm!','Đào chỗ này đi!'],HINH=['Hình như quanh đây...','Cát chỗ này lạ ghê!','Mình nghi chỗ này lắm.'];
 
 const tim=(k,x='')=>`<svg class="kb-h ${x}" viewBox="0 0 64 64" aria-hidden="true">${DO[k][6]}</svg>`;
 const NHO='<svg class="i" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13L3 2l9 6M21 8l8-6-2 11" fill="#8a5a3a" stroke="#4a2c18" stroke-width="1.800" stroke-linejoin="round"/><circle cx="15.500" cy="17" r="12" fill="#ffe2c4" stroke="#4a2c18" stroke-width="1.800"/><path d="M4 15Q5 5 15.500 5T27 15q-6-1-9-5-4 5-14 5z" fill="#8a5a3a"/><circle cx="11" cy="18.500" r="1.900" fill="#2a1a10"/><circle cx="20" cy="18.500" r="1.900" fill="#2a1a10"/><path d="M13 23q2.500 2 5 0" fill="none" stroke="#b0452e" stroke-width="2" stroke-linecap="round"/></svg>';
+/** Hình máy dò theo cấp, 0 là bóng mờ. */
+export const mayHinh=l=>{const m=MAY[l]?.m||'#b9c4b4';return`<svg class="kb-h" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="23" cy="51" rx="15" ry="8" fill="none" stroke="#14381f" stroke-width="8"/><ellipse cx="23" cy="51" rx="15" ry="8" fill="none" stroke="${m}" stroke-width="4"/><path d="M28 46L48 14" stroke="#14381f" stroke-width="8" stroke-linecap="round"/><path d="M28 46L48 14" stroke="#eef4ea" stroke-width="4" stroke-linecap="round"/><path d="M47 16l6-9" stroke="#14381f" stroke-width="11" stroke-linecap="round"/><path d="M47 16l6-9" stroke="${m}" stroke-width="6.500" stroke-linecap="round"/><circle cx="41" cy="27" r="7.500" fill="#14381f"/><circle cx="41" cy="27" r="5" fill="${l?'#ffc93c':'#e6ebe2'}"/>${l>1?`<path d="M12 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${m}"/>`:''}${l>2?'<path d="M27 22l1.500 3.500L32 27l-3.500 1.500L27 32l-1.500-3.500L22 27l3.500-1.500z" fill="#ffc93c"/>':''}</svg>`};
 const MAYDO='<svg class="i" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 3l-12 19" stroke="#1c5a34" stroke-width="3.400" stroke-linecap="round"/><path d="M23 2l6 4" stroke="#f0487a" stroke-width="4" stroke-linecap="round"/><ellipse cx="11" cy="24" rx="9" ry="5" fill="#ffe08a" stroke="#e8662f" stroke-width="3"/></svg>',SO='<svg class="i" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14h24v13H4z" fill="#b8702f"/><path d="M4 14q0-9 12-9t12 9z" fill="#d98f45"/><path d="M4 14h24M9 6v21M23 6v21" stroke="#ffc93c" stroke-width="2.600"/><path d="M13 12h6v7h-6z" fill="#ffc93c" stroke="#6b4410" stroke-width="1.400"/></svg>';
 
 const THEM={goldship:.2,lappland:.2,koyuki:.15,haru:.1,gummy:.1,tamamo:.1,phibi:.1}; // bé hợp nghề dù không có thẻ nhặt đồ
@@ -73,23 +78,36 @@ const BE_CO=['Mình đào được nè!','Tặng bạn đó!','Nhìn nè, nhìn 
 
 /* ---------- Luật, không đụng DOM ---------- */
 /** Tài tìm đồ của bé, 0 tới 0.4: từ thẻ nhặt đồ, thẻ may mắn và tính cách. */
-export const tai=id=>{const f=farmOf(id);return Math.min(.4,(f.gift||0)+(f.lucky||0)+(THEM[id]||0))};
+export const tai=id=>{const f=farmOf(id);return Math.min(.4,(f.gift||0)+(f.lucky||0)+(f.dao||0)+(THEM[id]||0))};
 /** Một lần bé đào: trượt thì null. */
-export const beBoc=(id,o,R=Math.random)=>R()<.5+tai(id)?boc({...o,ch:tai(id)*10,be:[id]},R):null;
-export function fixKho(S){const d=S.bien2??={};d.x=Number.isFinite(d.x)?cl(Math.floor(d.x),0,XENG):XENG;if(!Number.isFinite(d.m))d.m=Date.now();d.du=Number.isFinite(d.du)?Math.max(0,d.du):0;d.co??={};for(const k in d.co)if(!DO[k]||!(d.co[k]>0))delete d.co[k];d.nh??={};d.ai??={};const b=d.be??={};b.bat??=true;b.d??=0;b.n??=0;b.m??={};b.moi??=0;b.L=Array.isArray(b.L)?b.L.filter(l=>DO[l?.[1]]).slice(0,20):[];d.ch??=0;d.n??=0;if(d.don&&d.don.k&&!DO[d.don.k])d.don=null;return d}
+export const beBoc=(id,o,R=Math.random)=>o.lon||R()<.5+tai(id)+(o.them||0)?boc({...o,ch:o.lon?5:tai(id)*10,giua:!!o.lon,be:[id]},R):null; // them: phần may cộng dồn từ các lần hụt, lon: lần này trúng lớn;
+export function fixKho(S){const d=S.bien2??={};d.x=Number.isFinite(d.x)?cl(Math.floor(d.x),0,XENG):XENG;if(!Number.isFinite(d.m))d.m=Date.now();d.du=Number.isFinite(d.du)?Math.max(0,d.du):0;d.co??={};for(const k in d.co)if(!DO[k]||!(d.co[k]>0))delete d.co[k];d.nh??={};d.ai??={};const b=d.be??={};delete b.bat;b.d??=0;b.n??=0;b.m??={};b.moi??=0;b.L=Array.isArray(b.L)?b.L.filter(l=>DO[l?.[1]]).slice(0,20):[];d.ch??=0;d.n??=0;if(!Array.isArray(d.don?.L))d.don=null;else d.don.L=d.don.L.filter(o=>DO[o?.k]&&o.con>0);return d}
 /** Hồi xẻng theo giờ thật. Chỉ tính phần giờ vượt mốc xa nhất đã thấy, nên chỉnh đồng hồ lùi rồi tiến không được thêm xẻng; lúc đồng hồ bị lùi thì đếm bằng thời gian đang chơi. */
-export function hoi(d,dt,now=Date.now()){if(now>=d.m){d.du+=now-d.m;d.m=now}else d.du+=dt*1000;if(d.x>=XENG){d.du=0;return 0}const n=Math.min(XENG-d.x,Math.floor(d.du/(HOI*1000)));d.x+=n;d.du-=n*HOI*1000;if(d.x>=XENG)d.du=0;return n}
+export function hoi(d,dt,now=Date.now(),hs=HOI){if(now>=d.m){d.du+=now-d.m;d.m=now}else d.du+=dt*1000;if(d.x>=XENG){d.du=0;return 0}const n=Math.min(XENG-d.x,Math.floor(d.du/(hs*1000)));d.x+=n;d.du-=n*hs*1000;if(d.x>=XENG)d.du=0;return n}
 const buoi=h=>h>=5&&h<12?'sang':h>=12&&h<19?'chieu':'dem';
 /** Triều rút 5-8 giờ và 16-19 giờ. Trả về 0..1, đổi dần trong nửa giờ. */
 export const trieu=h=>Math.max(cl(Math.min((h-5)/.5,(8-h)/.5)),cl(Math.min((h-16)/.5,(19-h)/.5)));
-/** Bốc một món. ch: chuỗi trúng, giua: đào ngay giữa, uot: dải cát ướt, gio: giờ trong game, co: đã có, be: mã các bé đang ở biển. */
-export function boc({ch=0,giua=false,uot=false,gio=10,co={},be=[]},R=Math.random){const f=1+.1*Math.min(5,ch)+(giua?.3:0),b=buoi(gio),W=BAC.map(r=>TILE[r]*(r==='common'?1:f));let x=R()*W.reduce((a,c)=>a+c,0),i=0;while(i<W.length-1&&(x-=W[i])>=0)i++;
+/** Bốc một món. ch: chuỗi trúng, giua: đào ngay giữa, uot: dải cát ướt, gio: giờ trong game, co: đã có, be: mã các bé đang ở biển, tile: tỉ lệ theo máy dò. */
+export function boc({ch=0,giua=false,uot=false,gio=10,co={},be=[],tile=TILE},R=Math.random){const f=1+.1*Math.min(5,ch)+(giua?.3:0),b=buoi(gio),W=BAC.map(r=>tile[r]*(r==='common'?1:f));let x=R()*W.reduce((a,c)=>a+c,0),i=0;while(i<W.length-1&&(x-=W[i])>=0)i++;
  const L=IDS.filter(k=>bac(k)===BAC[i]&&(!DO[k][4]||(DO[k][4]==='rut'?uot:DO[k][4]===b))).map(k=>[k,(DO[k][4]?3:1)*(co[k]?1:1.6)*(be.some(id=>DUYEN[k]?.[id])?2:1)]);
  let y=R()*L.reduce((a,c)=>a+c[1],0);for(const[k,w]of L)if((y-=w)<0)return k;return L.at(-1)[0]}
 
+/* ---------- Bán, chỉ xe hàng rong gọi ---------- */
+export const hinhMon=(k,x='')=>tim(k,x);
+/** Bản dư: bản đầu luôn nằm lại trong sổ. */
+export const duCua=(S,k)=>Math.max(0,(S.bien2?.co?.[k]||0)-1);
+/** Món xe đang tìm trong chuyến này: gấp GAP giá, mỗi món nhận MOI cái. */
+export const GAP=1.5,MOI=3,timMua=S=>S.an?.o&&S.bien2?.don?.d===S.an.lan?S.bien2.don.L.filter(o=>o.con>0):[];
+export function donMoi(S,R=Math.random){const d=S.bien2;if(!S.an?.o||d.don?.d===S.an.lan)return;const L=IDS.filter(k=>BAC.indexOf(bac(k))<3),r=[];while(r.length<2){const A=L.filter(k=>!r.includes(k)),C=A.filter(k=>duCua(S,k)),Q=A.filter(k=>d.co[k]),x=R(),B=x<.5&&C.length?C:x<.8&&Q.length?Q:A;r.push(B[R()*B.length|0])}d.don={d:S.an.lan,L:r.map(k=>({k,con:MOI}))}}
+/** Bán n cái món k được bao nhiêu xu; món đang tìm thì mấy cái đầu tính gấp rưỡi. */
+export const triGia=(S,k,n)=>{const c=Math.min(n,timMua(S).find(o=>o.k===k)?.con||0);return c*Math.round(gia(k)*GAP)+(n-c)*gia(k)};
+export function banMon(S,k,n=1){n=DO[k]?Math.min(Math.floor(n)||0,duCua(S,k)):0;if(n<1)return 0;const x=triGia(S,k,n),o=timMua(S).find(o=>o.k===k);if(o)o.con=Math.max(0,o.con-n);S.bien2.co[k]-=n;S.coins+=x;return x}
+/** Nhận một món: bản đầu được thưởng xu và nằm trong sổ. Trả về true nếu là món mới. */
+export function nhanMon(S,k){const d=S.bien2,moi=!d.co[k];d.co[k]=(d.co[k]||0)+1;if(moi)S.coins+=gia(k);return moi}
+
 /* ---------- Trò chơi ---------- */
 export function createKho(G,X){ // X: {cv, drops(), cam(), camX(x), hand()}
- const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,D=()=>G.S.bien2,O=()=>G.OM.beach,gio=()=>G.S.t/60,du=k=>Math.max(0,(D().co[k]||0)-1);
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,D=()=>G.S.bien2,O=()=>G.OM.beach,gio=()=>G.S.t/60,du=k=>duCua(G.S,k),may=()=>mayCua(G.S),M=()=>MAY[may()]||MAY[1];
  let on=false,m={x:0,y:0},cho=[],ho=null,hien=null,cu=[],hat=[],song=[],g=null,bipT=0,nguoi=null,nguoiT=6,moiT=9,giay=0,T=0,nhat=0,xem='',memo={},trT=null,toi=null,rung=0;
  const xung=()=>{const c=X.cam();return{...c,D:c.H-c.HZ}};
  const bo=x=>{const{W,HZ}=X.cam(),L=O(),t=cl((x/W-.2)/.55);return HZ+L.sa+(L.sb-L.sa)*t*t*(3-2*t)+Math.sin(x/70)*4+Math.sin(x/31+1)*2}; // mép nước, giống shore ở maps.js
@@ -100,7 +118,7 @@ export function createKho(G,X){ // X: {cv, drops(), cam(), camX(x), hand()}
  const cach=(x,y,s)=>{const[a,b]=xy(s);return Math.hypot(a-x,(b-y)*1.4)};
  const ganNhat=(x,y)=>{let s=null,d=1e9;for(const c of cho){const k=cach(x,y,c);if(k<d){d=k;s=c}}return{s,d}};
  /** Chỗ bị dù, lâu đài, tán dừa che. n: chừa thêm bao nhiêu cho bé đứng. */
- const vuong=(x,y,n)=>{const L=O();return(L.solid||[]).some(o=>Math.abs(x-o.x)<o.rx+20+n&&y<o.y+o.ry+14&&y>o.y-(o.rx>30?105:60))||L.palms.some(q=>Math.abs(x-q.x-q.d*q.h*.34)<84+n&&y>q.y-q.h-44&&y<q.y-q.h+72+n*4)};
+ const vuong=(x,y,n)=>{const L=O();return(L.solid||[]).some(o=>Math.abs(x-o.x)<o.rx+20+n&&y<o.y+o.ry+14&&y>o.y-(o.rx>30?105:60))||(L.palms||[]).some(q=>Math.abs(x-q.x-q.d*q.h*.34)<84+n&&y>q.y-q.h-44&&y<q.y-q.h+72+n*4)};
  /** Giấu một món mới, xa các món kia và không nằm dưới dù, lâu đài. */
  function giau(uot){const{W,HZ,D}=xung();let best=null;for(let i=0;i<60;i++){const x=uot?rnd(W*.33,W-60):rnd(56,W-56),y=uot?bo(x)+rnd(12-rong(),12):rnd(bo(x)+48,day()-10);if(y>day()-6||vuong(x,y,0))continue;best={u:x/W,v:(y-HZ)/D,uot:!!uot};if(cho.every(c=>cach(x,y,c)>(i<35?230:120))&&Math.hypot(x-m.x,y-m.y)>(i<35?170:60))break}
   if(best)cho.push(best)}
@@ -113,100 +131,97 @@ export function createKho(G,X){ // X: {cv, drops(), cam(), camX(x), hand()}
 
  /* khung nút */
  const el=document.createElement('section');el.id='kb';el.hidden=true;el.setAttribute('aria-label','Tìm kho báu');
- el.innerHTML=`<div class="kb-mo"><button data-kbm>${MAYDO}<span><b>Tìm kho báu</b><small></small></span></button><button data-kbs aria-label="Kho báu đã tìm được">${SO}<i class="kb-n" hidden></i></button><button data-kbg aria-label="Nhờ các bé tìm giúp" title="Gọi vài bé đang rảnh ra biển đào giúp">${NHO}<span><b>Nhờ các bé tìm</b><small></small></span></button></div>
+ el.innerHTML=`<div class="kb-mo"><button data-kbm>${MAYDO}<span><b>Tìm kho báu</b><small></small></span></button><button data-kbs aria-label="Kho báu đã tìm được">${SO}<i class="kb-n" hidden></i></button><button data-kbg aria-label="Giao bé đào kho báu" title="Chọn bé ra biển đào giúp">${NHO}<span><b>Giao bé đào</b><small></small></span></button></div>
  <p class="kb-gio" role="status"></p><div class="kb-bar"><button class="kb-t" data-kbt aria-label="Nghỉ tìm">×</button><div class="kb-x">${G.svg('shovel')}<span><b></b><small></small></span></div><button data-kbs aria-label="Kho báu đã tìm được">${SO}<span>Kho báu</span><i class="kb-n" hidden></i></button><button class="kb-d" data-kbd></button></div><div class="kb-the" hidden></div>`;
  G.root.append(el);const $=s=>el.querySelector(s);
  const put=(s,h)=>{if(memo[s]!==h){memo[s]=h;el.querySelectorAll(s).forEach(e=>e.innerHTML=h)}},an=(s,h)=>el.querySelectorAll(s).forEach(e=>{if(e.hidden!==h)e.hidden=h});
- const conLai=()=>{const s=Math.max(0,Math.ceil(HOI-D().du/1000));return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
- const khachMua=()=>{const o=D().don;return o&&o.k&&!o.xong&&o.d===G.S.day?o:null},banDuoc=()=>{const o=khachMua();return!!o&&du(o.k)>0};
+ const conLai=()=>{const s=Math.max(0,Math.ceil(M().hoi-D().du/1000));return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
+ const banDuoc=()=>timMua(G.S).some(o=>du(o.k)>0);
  const duNhom=n=>IDS.filter(k=>DO[k][3]===n).every(k=>D().co[k]),duHet=()=>IDS.every(k=>D().co[k]),choThuong=()=>Object.keys(NHOM).some(n=>!D().nh[n]&&duNhom(n))||duHet()&&!D().nh.het;
  function hud(){const s=G.S,here=s.map==='beach'&&!G.house.on;if(el.hidden===here)el.hidden=!here;if(!here)return;if(el.classList.contains('do')!==on)el.classList.toggle('do',on);const d=D(),k=trieu(gio())>.35,b=buoi(gio());
-  put('[data-kbm] small',d.x?`Có ${d.x} xẻng`:`Thêm xẻng sau ${conLai()}`);{const b=B();put('[data-kbg] small',b.n>=TRAN?'Hôm nay đủ rồi':`Hôm nay ${b.n}/${TRAN} món`)}an('.kb-n',!(banDuoc()||choThuong()||d.be.moi>0));
+  el.classList.toggle('chua',!may());put('[data-kbm] small',!may()?'Chưa có máy dò':d.x?`Có ${d.x} xẻng`:`Thêm xẻng sau ${conLai()}`);{const b=B();put('[data-kbg] small',!may()?'Cần máy dò':b.n>=TRAN?'Hôm nay đủ rồi':`Hôm nay ${b.n}/${TRAN} món`)}an('.kb-n',!(banDuoc()||choThuong()||d.be.moi>0));
   if(!on)return;put('.kb-x b',`${d.x}/${XENG}`);put('.kb-x small',d.x<XENG?`+1 sau ${conLai()}`:'Đầy xẻng');$('.kb-x').classList.toggle('het',!d.x);
   put('.kb-gio',(k?'<b>Triều đang rút.</b> Dò thử dải cát ướt':b==='dem'?'<b>Đêm.</b> Có món chỉ ban đêm mới ra':b==='sang'?'Buổi sáng, nước đang lên':'Buổi chiều, nước đang lên')+(d.ch>1?` <em>Chuỗi ${Math.min(5,d.ch)}</em>`:''));
   const n=ganNhat(m.x,m.y).d,nong=n<GAN[1];put('.kb-d',hien?'Dò tiếp':ho?`Đào nữa <small>${ho.n}/3</small>`:!d.x?'Hết xẻng':'Đào');$('.kb-d').classList.toggle('nong',!hien&&(!!ho||nong&&d.x>0));$('.kb-d').classList.toggle('mo',!d.x&&!ho&&!hien)}
  const buon=()=>{G.SFX.no();G.tip(`Hết xẻng rồi. Thêm 1 xẻng sau ${conLai()}, tắt game vẫn được thêm`)};
 
  /* vào, ra */
- function vao(){if(on||G.S.map!=='beach')return;on=true;X.hand();document.body.classList.add('dokho');el.classList.add('do');const{CX,VW,H}=X.cam();m=kep(CX+VW/2,H*.68);toi=null;ho=hien=null;cho=[];du3();nguoiT=5;bipT=.4;keu(520,.1,'sine',.05,900);const d=D(),o=khachMua();
+ /** Chưa có máy dò: chỉ lời, không chỉ chỗ xe đứng. */
+const chuaCo=()=>{G.SFX.no();G.tip(G.S.an?.o?'Cần máy dò mới tìm được. Xe hàng rong bí ẩn đang ở đâu đó ngoài kia, đi tìm thử nhé':'Cần máy dò mới tìm được. Xe hàng rong bí ẩn có bán, vài ngày ghé một lần. Nghe tiếng chuông xe thì đi tìm nhé')};
+function vao(){if(on||G.S.map!=='beach')return;if(!may())return chuaCo();on=true;X.canh(true);X.hand();document.body.classList.add('dokho');el.classList.add('do');const{CX,VW,H}=X.cam();m=kep(CX+VW/2,H*.68);toi=null;ho=hien=null;cho=[];du3();nguoiT=5;bipT=.4;keu(520,.1,'sine',.05,900);const d=D();
   const be=G.pets.filter(p=>p.s.m==='beach');if(!be.length)goi();
-  if(!d.hd){d.hd=1;G.tip(TOUCH?'Kéo máy dò trên cát. Vòng càng đỏ, bíp càng nhanh là càng gần. Chạm máy dò để đào':'Rê chuột trên cát. Vòng càng đỏ, bíp càng nhanh là càng gần. Bấm để đào')}else if(o)G.tip(`${o.ten} hỏi mua ${ten(o.k).toLowerCase()}, trả ${tra(o)} xu`);hud()}
+  if(!d.hd){d.hd=1;G.tip(TOUCH?'Kéo máy dò trên cát. Vòng càng đỏ, bíp càng nhanh là càng gần. Chạm máy dò để đào':'Rê chuột trên cát. Vòng càng đỏ, bíp càng nhanh là càng gần. Bấm để đào')}hud()}
  const TOUCH=matchMedia('(hover:none)').matches;
- function thoat(){if(!on)return;on=false;if(ho){D().x=Math.min(XENG,D().x+1);ho=null}dong();g=null;nguoi=null;document.body.classList.remove('dokho');X.cv.style.cursor='';el.classList.remove('do');hud()}
+ function thoat(){if(!on)return;on=false;X.canh(false);if(ho){D().x=Math.min(XENG,D().x+1);ho=null}dong();g=null;nguoi=null;document.body.classList.remove('dokho');X.cv.style.cursor='';el.classList.remove('do');hud()}
  let goiT=20;
  /** Biển vắng thì gọi một bé tới giúp, ưu tiên bé khéo nhặt đồ. */
- function goi(){const L=G.pets.filter(p=>!p.sk&&!p.outing&&!p.s.c&&!p.job&&!['resto','market','house'].includes(p.s.m)&&['idle','move','happy'].includes(p.st)&&Math.min(p.s.s[0],p.s.s[3])>35&&!G.hid(p.id)).sort((a,b)=>kheo(b.id)-kheo(a.id));const p=L[0];if(p){G.talk(p,'Đợi mình với!');G.travel(p,'beach',()=>{if(p.s.m==='beach'){G.go(p,'happy',2);G.talk(p,'Mình tới giúp nè!');nguoiT=3}})}}
- const kheo=id=>{const f=farmOf(id);return(f.gift||0)+(f.lucky||0)};
+ function goi(){const L=G.pets.filter(p=>['','bien'].includes(G.viec?.cua?.(p.id)||'')&&!p.sk&&!p.outing&&!p.s.c&&!p.job&&!['resto','market','house'].includes(p.s.m)&&['idle','move','happy'].includes(p.st)&&Math.min(p.s.s[0],p.s.s[3])>35&&!G.hid(p.id)).sort((a,b)=>kheo(b.id)-kheo(a.id));const p=L[0];if(p){G.talk(p,'Đợi mình với!');G.travel(p,'beach',()=>{if(p.s.m==='beach'){G.go(p,'happy',2);G.talk(p,'Mình tới giúp nè!');nguoiT=3}})}}
+ const kheo=id=>{const f=farmOf(id);return(f.gift||0)+(f.lucky||0)+(f.dao||0)};
 
  /* đào */
  function dao(){if(!on)return;if(hien){if(hien.t>.55)dong();return}if(T-nhat<.13)return;const d=D();if(!ho){if(d.x<=0)return buon();if(d.x>=XENG){d.du=0;d.m=Math.max(d.m,Date.now())}d.x--;const{s,d:c}=ganNhat(m.x,m.y);ho={x:m.x,y:m.y,n:0,t:0,s:c<GAN[1]?s:null,kq:tinh(s,c)};toi=null}
   if(ho.n>=3)return;nhat=T;ho.n++;ho.k=1;xuc(ho.n);try{navigator.vibrate?.(18)}catch{}if(!calm)rung=.16;
   for(let i=0;i<(calm?5:13);i++)hat.push({x:ho.x+rnd(-12,12),y:ho.y,vx:rnd(-95,95),vy:rnd(-210,-90),l:rnd(.4,.75),r:rnd(1.600,4),c:pick(['#e2b86d','#f6d793','#c99a50'])});
   if(ho.n===2&&ho.kq.id&&BAC.indexOf(bac(ho.kq.id))>1)keu(880,.3,'sine',.05,1500);if(ho.n===3)ho.t=.26;hud()}
- function tinh(s,c){const d=D();if(c<GAN[1]){const be=G.pets.filter(p=>p.s.m==='beach').map(p=>p.id),giua=c<GAN[0];return{id:boc({ch:d.ch,giua,uot:s.uot,gio:gio(),co:d.co,be}),giua}}
+ function tinh(s,c){const d=D();if(c<GAN[1]){const be=G.pets.filter(p=>p.s.m==='beach').map(p=>p.id),giua=c<GAN[0];return{id:boc({ch:d.ch,giua,uot:s.uot,gio:gio(),co:d.co,be,tile:M().tile}),giua}}
   if(c<GAN[2]){const[x,y]=xy(s),a=x-m.x,b=y-m.y;return{gan:1,xu:2+(Math.random()*3|0),loi:'Hụt một chút! Lệch sang '+(Math.abs(a)>Math.abs(b)*1.4?a>0?'phải':'trái':b>0?'phía dưới':'phía trên')+' nữa thôi.'}}
   return Math.random()<.5?{xu:1+(Math.random()*3|0),loi:'Chỉ có vài vỏ sò. Chờ vòng đỏ rồi hẵng đào.'}:(([loi,h])=>({xu:0,loi,h}))(pick(KHONG))}
- /** Nhận một món: bản đầu được thưởng xu và nằm trong sổ. Trả về true nếu là món mới. */
- const nhan=k=>{const d=D(),moi=!d.co[k];d.co[k]=(d.co[k]||0)+1;if(moi)G.S.coins+=gia(k);return moi};
- function lo(){const d=D(),S=G.S,k=ho.kq,h=ho;ho=null;d.n++;cu.push({x:h.x,y:h.y,l:14});if(cu.length>8)cu.shift();hien={t:0,x:h.x,y:h.y,...k};
+ const nhan=k=>nhanMon(G.S,k);
+ function lo(){const d=D(),S=G.S,k=ho.kq,h=ho;ho=null;d.n++;if(k.id)G.cap?.them(k.id&&!D().co[k.id]?10:5,'kho');cu.push({x:h.x,y:h.y,l:14});if(cu.length>8)cu.shift();hien={t:0,x:h.x,y:h.y,...k};
   if(k.id){const r=bac(k.id),i=BAC.indexOf(r),moi=hien.moi=nhan(k.id);d.ch=Math.min(5,d.ch+1);cho=cho.filter(s=>s!==h.s);nguoi=null;du3();nhacHien(r);if(i>=2&&!calm)celebrate();mung(k.id,i);
    if(moi)G.fx({m:'beach',txt:'+'+gia(k.id),x:h.x,y:h.y-20,vx:0,vy:-34,l:1.300})}
   else{d.ch=0;if(k.xu){S.coins+=k.xu;G.SFX.coin();G.fx({m:'beach',txt:'+'+k.xu,x:h.x,y:h.y-20,vx:0,vy:-40,l:1})}else keu(300,.16,'triangle',.06,190)}
-  the();G.save(true);G.ui();hud()}
+  if(k.id)G.cap?.them?.(hien.moi?10:5,'kho');the();G.save(true);G.ui();hud()}
  /** Các bé đang rảnh ở gần chạy lại mừng món từ Hiếm trở lên. */
  function mung(id,i){const L=G.pets.filter(p=>p.s.m==='beach'&&['idle','move','happy','pat'].includes(p.st)&&!p.sk&&!p.s.c&&!viec.has(p.id)&&!G.hid(p.id)),q=L.find(p=>DUYEN[id]?.[p.id]);let n=0;if(i<1&&!q)return;for(const p of L.sort((a,b)=>Math.abs(a.x-hien.x)-Math.abs(b.x-hien.x)).slice(0,4)){if(p!==q&&i<1)continue;p.then=null;const den=()=>{G.go(p,'happy',3);if(i>1)G.say(p,'heart')};if(i>1&&Math.abs(p.x-hien.x)>90)G.walk(p,cl(hien.x+(n%2?-1:1)*(74+n*26),50,X.cam().W-50),cl(hien.y+6+n*5,bo(hien.x)+40,X.cam().H-20),true,den);else den();G.cheer(p,3+i*2);if(p===q)G.talk(p,DUYEN[id][p.id]);else if(n===0&&!q)G.talk(p,pick(REO));if(p===q||n===0&&!q)G.voice(p.id,'joy');n++}}
- function the(){const e=$('.kb-the'),h=hien,{H,Z}=X.cam();if(!h)return e.hidden=true;let t;if(h.id){const r=bac(h.id),n=du(h.id),o=khachMua(),hoiMua=o?.k===h.id&&n>0,xong=h.moi&&duNhom(DO[h.id][3])&&!D().nh[DO[h.id][3]];
-   t=`<p class="kb-b"><span class="rarity-${r}"><i class="rarity-dot"></i>${RNAME[r]}</span>${h.giua?'<span>Ngay giữa</span>':''}${D().ch>1?`<span>Chuỗi ${D().ch}</span>`:''}</p><h3>${ten(h.id)}</h3><p>${DO[h.id][5]}</p><p class="kb-k">${h.moi?`<b class="moi">Món mới!</b> Thưởng ${gia(h.id)} xu, đã cất vào sổ.`:`<span>Bạn dư ${n} cái</span>`}${xong?' <b>Đủ nhóm, mở Kho báu nhận thưởng!</b>':''}</p>${!h.moi&&n?`<div class="kb-2"><button class="buy" data-kbq="${h.id}">${hoiMua?'Bán cho khách':'Bán luôn'} ${G.svg('coin')}${hoiMua?tra(o):gia(h.id)}</button></div>`:''}`;e.className=`kb-the rarity-${r} b-${r}`}
+ function the(){const e=$('.kb-the'),h=hien,{H,Z}=X.cam();if(!h)return e.hidden=true;let t;if(h.id){const r=bac(h.id),n=du(h.id),xong=h.moi&&duNhom(DO[h.id][3])&&!D().nh[DO[h.id][3]];
+   t=`<p class="kb-b"><span class="rarity-${r}"><i class="rarity-dot"></i>${RNAME[r]}</span>${h.giua?'<span>Ngay giữa</span>':''}${D().ch>1?`<span>Chuỗi ${D().ch}</span>`:''}</p><h3>${ten(h.id)}</h3><p>${DO[h.id][5]}</p><p class="kb-k">${h.moi?`<b class="moi">Món mới!</b> Thưởng ${gia(h.id)} xu, đã cất vào sổ.`:`<span>Bạn dư ${n} cái</span>`}${xong?' <b>Đủ nhóm, mở Kho báu nhận thưởng!</b>':''}</p>${!h.moi&&n?`<p>Để dành bán ở xe hàng rong, ${gia(h.id)} xu một cái.</p>`:''}`;e.className=`kb-the rarity-${r} b-${r}`}
   else{t=`<h3>${h.gan?'Suýt trúng!':h.xu?'Vỏ sò':'Không có gì'}</h3><p>${h.loi}</p>${h.xu?`<p class="kb-k">Nhặt được vỏ sò, +${h.xu} xu</p>`:''}`;e.className='kb-the'}
   e.classList.toggle('duoi',h.y<H*.56&&(h.y*Z<H*Z-300||h.y<H*.45));{const{CX,VW}=X.cam();e.classList.toggle('trai',h.x-CX>VW*.5)}e.innerHTML=t;e.hidden=true;h.the=false}
  function dong(){hien=null;$('.kb-the').hidden=true}
 
- /* các bé tự đào: xẻng riêng, không đụng tới xẻng của người chơi */
+ /* các bé đào khi được giao việc bien (kiem-xu.js, viec.js gọi beDao): xẻng riêng, không đụng tới xẻng của người chơi */
  const viec=new Map,noi=[];let mauBe=0; // viec: bé đang đi hoặc đang đào {x,y,t,k,buoc}
  const B=()=>{const b=D().be;if(b.d!==G.S.day){b.d=G.S.day;b.n=0;b.m={}}return b},khoe=p=>p.s.s[0]>35&&p.s.s[3]>30,ranh=p=>['idle','happy'].includes(p.st)&&!p.sk&&!p.outing&&!p.duo&&!p.s.c&&!p.job&&!p.wish&&!G.hid(p.id);
- function tickBe(dt){const L=G.pets.filter(p=>p.s.m==='beach');for(const id of viec.keys())if(!L.some(p=>p.id===id))viec.delete(id);if(!L.length&&!noi.length)return;const b=B(),day2=b.n>=TRAN,thay=G.S.map==='beach'&&!G.house.on;
-  for(const p of L){const v=viec.get(p.id);if(v){dang(p,v,dt,thay);continue}p.kb??=rnd(...NHIP)*(1-tai(p.id)*.5)*rnd(.3,1);if(!b.bat||day2||(b.m[p.id]||0)>=TRANBE||!khoe(p))continue;if((p.kb-=dt)>0||viec.size>=CUNG||b.n+viec.size>=TRAN||!ranh(p)||nguoi?.id===p.id)continue;batDau(p)}
+ function tickBe(dt){const L=G.pets.filter(p=>p.s.m==='beach');for(const id of viec.keys())if(!L.some(p=>p.id===id))viec.delete(id);if(!L.length&&!noi.length)return;const thay=G.S.map==='beach'&&!G.house.on;
+  for(const p of L){const v=viec.get(p.id);if(v){dang(p,v,dt,thay);continue}if(p.kb>0)p.kb-=dt}
   for(let i=noi.length;i--;)if((noi[i].t-=dt)<0)noi.splice(i,1)}
- function batDau(p){const{W,HZ,D}=xung(),uot=trieu(gio())>.8&&Math.random()<.4;let c=null;for(let i=0;i<30&&!c;i++){const x=cl(p.x+rnd(-260,260),90,W-90),y=uot?bo(x)+rnd(14-rong(),14):rnd(bo(x)+50,X.cam().H-46);if(!vuong(x,y,20)&&![...viec.values()].some(v=>Math.hypot(v.x-x,v.y-y)<120)&&!(on&&Math.hypot(m.x-x,m.y-y)<90))c={x,y}}
-  if(!c){p.kb=15;return}const be=p.x<c.x?-1:1,v={...c,u:c.x/W,v:(c.y-HZ)/D,uot,be,t:26,buoc:0};viec.set(p.id,v);if(G.S.map==='beach')G.talk(p,pick(['Để mình đào thử!','Mình tìm phụ nha!','Có mùi kho báu!']));G.walk(p,c.x+be*40,c.y-2,false,()=>{if(viec.get(p.id)!==v||p.s.m!=='beach')return;v.buoc=1;v.t=4.6;v.nhip=.5;v.n=0;G.go(p,'pat',6)})}
+ /** Bé có đào được ngay lúc này không: có máy dò, còn lượt trong ngày, khoẻ, rảnh, đã nghỉ đủ từ lần trước. */
+function duocDao(p){const b=B();return!!may()&&G.S.maps.includes('beach')&&!viec.has(p.id)&&b.n+viec.size<TRAN&&(b.m[p.id]||0)<TRANBE&&viec.size<CUNG&&nguoi?.id!==p.id&&khoe(p)&&ranh(p)&&!(p.s.m==='beach'&&p.kb>0)}
+/** Bé làm một lần việc đào ở biển, chưa ở biển thì ra biển trước. true: đang làm hoặc vừa bắt đầu; false: hiện chưa làm được, kể cả đang nghỉ giữa hai lần đào. */
+function beDao(p){if(viec.has(p.id))return true;if(!duocDao(p))return false;if(p.s.m!=='beach'){p.kb=0;G.travel(p,'beach');return true}return batDau(p)}
+function batDau(p){const{W,HZ,D}=xung(),uot=trieu(gio())>.8&&Math.random()<.4;let c=null;for(let i=0;i<30&&!c;i++){const x=cl(p.x+rnd(-260,260),90,W-90),y=uot?bo(x)+rnd(14-rong(),14):rnd(bo(x)+50,X.cam().H-46);if(!vuong(x,y,20)&&![...viec.values()].some(v=>Math.hypot(v.x-x,v.y-y)<120)&&!(on&&Math.hypot(m.x-x,m.y-y)<90))c={x,y}}
+  if(!c){p.kb=15;return false}const be=p.x<c.x?-1:1,v={...c,u:c.x/W,v:(c.y-HZ)/D,uot,be,t:26,buoc:0};viec.set(p.id,v);if(G.S.map==='beach')G.talk(p,pick(['Để mình đào thử!','Mình tìm phụ nha!','Có mùi kho báu!']));G.walk(p,...(on?[c.x+be*40,c.y-2]:G.spot('beach')),false,()=>{if(viec.get(p.id)!==v||p.s.m!=='beach')return;v.buoc=1;v.t=4.6/toc(p);v.nhip=.5;v.n=0;G.go(p,'pat',6)});return true}
+ const toc=p=>Math.max(.5,G.viec?.toc?.(p.id)??1); // thẻ, đồng đội, quản lý: đào nhanh hơn, nghỉ giữa hai hố ngắn hơn
  const thoiDao=(p,s)=>{viec.delete(p.id);p.kb=s};
  function dang(p,v,dt,thay){v.t-=dt;if(!v.buoc){if(v.t<0||p.st!=='move')thoiDao(p,20);return}
   if(!['pat','idle','happy'].includes(p.st)||p.z>0)return thoiDao(p,25);if(p.st!=='pat')G.go(p,'pat',3);p.wait=Math.max(p.wait,1);p.dir=v.be<0?'R':'L';v.k=Math.max(0,(v.k||0)-dt*4);
   if((v.nhip-=dt)<0&&v.t>.4){v.nhip=.85;v.k=1;v.n=Math.min(3,v.n+1);if(thay){if(!on)xuc(0,.12);const{W}=X.cam(),{HZ,D}=xung();for(let i=0;i<(calm?3:8);i++)hat.push({x:v.u*W+rnd(-9,9),y:HZ+v.v*D,vx:rnd(-70,70),vy:rnd(-170,-70),l:rnd(.35,.6),r:rnd(1.500,3.200),c:pick(['#e2b86d','#f6d793','#c99a50'])})}}
   if(v.t<=0)xongBe(p,v,thay)}
- function xongBe(p,v,thay){thoiDao(p,rnd(...NHIP)*(1-tai(p.id)*.5));const d=D(),b=B(),{W}=X.cam(),{HZ,D:H}=xung();G.gain(p,3,-5);G.gain(p,0,-2);if(thay)cu.push({x:v.u*W,y:HZ+v.v*H,l:10});const k=beBoc(p.id,{uot:v.uot,gio:gio(),co:d.co});
+ function xongBe(p,v,thay){thoiDao(p,rnd(...NHIP)*(1-tai(p.id)*.5)/toc(p));const d=D(),b=B(),{W}=X.cam(),{HZ,D:H}=xung();G.gain(p,3,-5);G.gain(p,0,-2);if(thay)cu.push({x:v.u*W,y:HZ+v.v*H,l:10});const mh=G.noiTai?.may?.(p.id)||{them:0,lon:false},k=beBoc(p.id,{uot:v.uot,gio:gio(),co:d.co,...mh});if(k)G.noiTai?.trung?.(p);else G.noiTai?.hut?.(p);if(k&&mh.lon){G.S.coins+=20;G.fx({m:'beach',txt:'Trúng lớn! +20',x:p.x,y:p.y-150,vx:0,vy:-30,l:2})}
   if(!k){G.go(p,'idle',3);if(thay)G.talk(p,pick(BE_KHONG));return}
   const moi=nhan(k),i=BAC.indexOf(bac(k));b.n++;b.m[p.id]=(b.m[p.id]||0)+1;b.L.unshift([p.id,k,moi?1:0,G.S.day]);b.L.length=Math.min(20,b.L.length);if(moi)d.ai[k]=p.id;G.gain(p,2,10);G.cheer(p,8);G.go(p,'happy',3.600);
   if(thay){noi.push({id:p.id,k,t:3.600});G.talk(p,DUYEN[k]?.[p.id]||pick(BE_CO));if(i>1)G.say(p,'heart');if(!on)nhacHien(bac(k),.5);G.voice(p.id,'joy');if(!hien&&!ho)G.tip(`${G.name(p.id)} tìm thấy ${ten(k).toLowerCase()}${moi?`, món mới! Thưởng ${gia(k)} xu`:', để dành bán được '+gia(k)+' xu'}`)}
   if(!thay||hien||ho)b.moi=Math.min(20,b.moi+1);G.save();G.ui();hud()}
- /** Gọi tối đa 3 bé rảnh ra biển; bé nào ở đó rồi thì đào sớm hơn. */
- function nho(){const b=B();if(b.n>=TRAN){G.SFX.no();return G.tip(`Hôm nay các bé đã tìm đủ ${TRAN} món. Sang ngày mới tìm tiếp nhé`)}b.bat=true;const con=p=>khoe(p)&&(b.m[p.id]||0)<TRANBE,o=G.pets.filter(p=>p.s.m==='beach'&&con(p)&&p.st!=='sleep');for(const p of o)p.kb=Math.min(p.kb??99,rnd(3,16));
-  const L=G.pets.filter(p=>!['beach','market','resto'].includes(p.s.m)&&con(p)&&(p.st==='idle'||p.st==='happy'||p.st==='move')&&!p.sk&&!p.outing&&!p.duo&&!p.s.c&&!p.job&&!p.then&&!G.hid(p.id)).map(p=>[tai(p.id)+Math.random()*.35-(p.s.m==='house'?.3:0),p]).sort((a,b)=>b[0]-a[0]).slice(0,Math.max(0,3-o.length)).map(a=>a[1]);
-  const di=p=>G.travel(p,'beach',()=>{if(p.s.m!=='beach')return;p.kb=rnd(1,8);G.go(p,'happy',2);G.talk(p,'Mình tới giúp nè!')});for(const p of L){p.kb=rnd(4,12);p.s.m==='house'?G.travel(p,'farm',()=>di(p)):di(p)}
-  G.save();hud();if(!L.length&&!o.length){G.SFX.no();return G.tip('Các bé đang bận, mệt hoặc đói. Chờ một chút nhé')}G.SFX.up();G.tip(L.length?`${L.map(p=>G.name(p.id)).join(', ')} đang ra biển tìm giúp`:'Các bé ở biển bắt đầu tìm đây!')}
+ /** Mở bảng giao việc của kiem-xu.js. */
+const giaoBe=()=>may()?G.open('kiemxu'):chuaCo();
 
- /* bán */
- const tra=o=>Math.round(gia(o.k)*o.m);
- function donMoi(){const d=D(),S=G.S;if(d.don?.d===S.day)return;const L=IDS.filter(k=>d.co[k]&&BAC.indexOf(bac(k))<4);d.don={d:S.day};if(L.length<3||Math.random()>.75)return;const k=pick(Math.random()<.5&&L.some(k=>du(k))?L.filter(k=>du(k)):L);Object.assign(d.don,{k,m:Math.random()<.4?2:1.5,ten:pick(KHACH)})}
- const boQua=k=>khachMua()?.k===k?1:0,banHet=()=>IDS.reduce((a,k)=>a+Math.max(0,du(k)-boQua(k))*gia(k),0);
- function ban(k,n){n=Math.min(n,du(k));if(n<1)return 0;D().co[k]-=n;const x=n*gia(k);G.S.coins+=x;return x}
- function banKhach(){const o=khachMua();if(!o||du(o.k)<1)return 0;D().co[o.k]--;o.xong=1;const x=tra(o);G.S.coins+=x;return x}
- const xongBan=(x,t)=>{if(!x)return true;G.SFX.coin();G.save(true);G.ui();hud();G.tip(t||`Bán được ${x} xu`);if(document.getElementById('dlg').open)G.redraw();return true};
- let xemBe=null;const beHtml=()=>{const b=B();if(b.moi>0){xemBe=b.moi;b.moi=0;hud()}const L=b.L.slice(0,6);return`<div class="kb-be"><p><strong>Các bé tìm giúp</strong><br>${b.bat?`Bé nào chơi ở biển sẽ tự đào, không tốn xẻng của bạn. Hôm nay ${b.n}/${TRAN} món.`:'Đang tắt. Các bé chỉ chơi, không đào.'}</p><div class="two"><button class="buy" data-kbg ${b.n>=TRAN?'disabled':''}>Nhờ các bé tìm</button><button class="buy alt" data-kba aria-pressed="${b.bat}">Tự đào: ${b.bat?'bật':'tắt'}</button></div>${L.length?`<ul>${L.map(([id,k,moi],i)=>`<li${i<(xemBe||0)?' class="moi"':''}><span class="ac-face" style="${G.PETS[id]?G.face(id):''}"></span>${tim(k)}<span><b>${ten(k)}</b><small>${G.PETS[id]?G.name(id):'Một bé'} tìm thấy${moi?`, món mới +${gia(k)} xu`:''}</small></span></li>`).join('')}</ul>`:''}</div>`};
- const tab=v=>`<div class="dx-f kb-tab"><button data-kbv="kho" aria-pressed="${v==='kho'}">Bán đồ</button><button data-kbv="khoso" aria-pressed="${v==='khoso'}">Sổ sưu tập ${IDS.filter(k=>D().co[k]).length}/${IDS.length}${choThuong()?' <i class="kb-n"></i>':''}</button></div>`;
+/* bảng */
+let xemBe=null;const beHtml=()=>{const b=B();if(b.moi>0){xemBe=b.moi;b.moi=0;hud()}const L=b.L.slice(0,6);return`<div class="kb-be"><p><strong>Các bé tìm giúp</strong><br>${!may()?'Có máy dò rồi mới giao bé ra biển đào được.':`${(b=>b.length?b.map(i=>G.name(i)).join(', ')+' đang nhận việc đào.':'Chưa giao bé nào đào ở biển.')((G.viec?.ds?.('bien')||[]).filter(i=>G.PETS[i]))} Hôm nay ${b.n}/${TRAN} món, không tốn xẻng của bạn.`}</p>${may()?'<button class="buy" data-kbg>Giao bé đào</button>':''}${L.length?`<ul>${L.map(([id,k,moi],i)=>`<li${i<(xemBe||0)?' class="moi"':''}><span class="ac-face" style="${G.PETS[id]?G.face(id):''}"></span>${tim(k)}<span><b>${ten(k)}</b><small>${G.PETS[id]?G.name(id):'Một bé'} tìm thấy${moi?`, món mới +${gia(k)} xu`:''}</small></span></li>`).join('')}</ul>`:''}</div>`};
+ const tab=v=>`<div class="dx-f kb-tab"><button data-kbv="kho" aria-pressed="${v==='kho'}">Đồ đào được</button><button data-kbv="khoso" aria-pressed="${v==='khoso'}">Sổ sưu tập ${IDS.filter(k=>D().co[k]).length}/${IDS.length}${choThuong()?' <i class="kb-n"></i>':''}</button></div>`;
  function view(v){if(v!=='kho'&&v!=='khoso')return null;const S=G.S,d=D(),t=`Kho báu, bạn có ${S.coins} xu`,coin=G.svg('coin');
-  if(v==='kho'){const o=khachMua(),L=IDS.filter(k=>du(k)>0).sort((a,b)=>gia(b)-gia(a)),sum=banHet();
-   return{t,h:tab(v)+(o?`<div class="kb-kh">${tim(o.k)}<p><strong>${o.ten}</strong><br>Hôm nay hỏi mua ${ten(o.k).toLowerCase()}, trả ${o.m===2?'gấp đôi':'gấp rưỡi'}.</p><button class="buy" data-kbo ${du(o.k)?'':'disabled'}>${du(o.k)?`Bán ${coin}${tra(o)}`:'Chưa có cái dư'}</button></div>`:`<p>${d.don?.xong?'Khách hôm nay đã mua xong. Mai ghé lại nhé.':'Hôm nay chưa có khách đặt riêng.'}</p>`)+beHtml()+
-    (L.length?`<div class="acts"><button class="buy big" data-kbh ${sum?'':'disabled'}>Bán hết đồ trùng ${coin}${sum}</button></div>${o&&du(o.k)?'<p>Có chừa lại 1 cái cho khách đang hỏi.</p>':''}`+L.map(k=>`<div class="row kb-r rarity-${bac(k)}"><div class="pic">${tim(k)}</div><p><strong>${ten(k)}</strong><br><span class="rarity-dot"></span> ${RNAME[bac(k)]}, dư ${du(k)} cái, mỗi cái ${gia(k)} xu</p><div class="two"><button class="buy alt" data-kbb="${k}" data-kbc="1">Bán 1</button><button class="buy" data-kbb="${k}">Bán hết ${coin}${du(k)*gia(k)}</button></div></div>`).join(''):`<div class="kb-tr">${MAYDO}<p><strong>Chưa có đồ trùng để bán.</strong><br>Món mới tìm được đã thưởng xu ngay và nằm trong sổ. Tìm thêm cái thứ hai là bán được.</p></div>`)}}
+  if(v==='kho'){const L=IDS.filter(k=>du(k)>0).sort((a,b)=>gia(b)-gia(a)),m=MAY[may()],sum=L.reduce((a,k)=>a+du(k)*gia(k),0);
+   return{t,h:tab(v)+`<div class="kb-kh">${mayHinh(may())}<p><strong>${m?m.n:'Chưa có máy dò'}</strong><br>${m?`Thêm 1 xẻng mỗi ${m.hoi} giây.${may()<3?' Xe hàng rong có loại tốt hơn.':''}`:'Xe hàng rong bí ẩn có bán. Vài ngày xe ghé một lần, nghe tiếng chuông thì đi tìm quanh các khu.'}</p></div>`+beHtml()+
+    (L.length?`<h3>Đồ dư <small>đáng giá ${sum} xu</small></h3><p>Xe hàng rong bí ẩn mua lại hết. ${G.S.an?.o?'<b>Xe đang ở đâu đó quanh đây.</b>':'Cứ để dành, vài ngày xe lại tới.'}</p>`+L.map(k=>`<div class="row kb-r rarity-${bac(k)}"><div class="pic">${tim(k)}</div><p><strong>${ten(k)}</strong><br><span class="rarity-dot"></span> ${RNAME[bac(k)]}, dư ${du(k)} cái</p><b class="kb-gt">${coin}${gia(k)}</b></div>`).join(''):`<div class="kb-tr">${MAYDO}<p><strong>Chưa có đồ trùng.</strong><br>Món mới tìm được đã thưởng xu ngay và nằm trong sổ. Tìm thêm cái thứ hai là đem bán được.</p></div>`)}}
   const tat=duHet();return{t,h:tab(v)+Object.entries(NHOM).map(([n,[nm,xu]])=>{const L=IDS.filter(k=>DO[k][3]===n),c=L.filter(k=>d.co[k]).length,full=c===L.length,s=L.includes(xem)?xem:'';
    return`<h3>${nm} <small>${c}/${L.length}</small>${d.nh[n]?'<span class="kb-ok">Đã nhận thưởng</span>':`<button class="buy" data-kbn="${n}" ${full?'':'disabled'}>${full?'Nhận':'Đủ nhóm'} ${coin}${xu}</button>`}</h3><div class="kb-l">${L.map(k=>`<button data-kbi="${k}" class="rarity-${bac(k)}${d.co[k]?'':' chua'}" aria-pressed="${s===k}" aria-label="${d.co[k]?ten(k):'Món chưa có'}">${tim(k)}<b>${d.co[k]?ten(k):'???'}</b>${DO[k][4]?`<small>${KHIN[DO[k][4]]}</small>`:''}${d.co[k]>1?`<em>×${d.co[k]}</em>`:''}</button>`).join('')}</div>${s?chiTiet(s):''}`}).join('')+`<h3>Đủ cả ${IDS.length} món${d.nh.het?'<span class="kb-ok">Đã nhận thưởng</span>':`<button class="buy" data-kbn="het" ${tat?'':'disabled'}>${tat?'Nhận':'Thưởng'} ${coin}${TATCA}</button>`}</h3>`}}
  function chiTiet(k){const co=D().co[k],B=Object.keys(DUYEN[k]||{}).filter(i=>G.PETS[i]&&(G.S.g.ever.includes(i)));return`<div class="kb-ct rarity-${bac(k)}"><p><strong>${co?ten(k):'???'}</strong> <span class="rarity-dot"></span> ${RNAME[bac(k)]}, ${gia(k)} xu</p><p>${co?DO[k][5]:'Chưa tìm được món này.'}${co&&D().ai[k]&&G.PETS[D().ai[k]]?` Do ${G.name(D().ai[k])} tìm thấy.`:''}</p><p><b>Tìm lúc:</b> ${DO[k][4]?KHI[DO[k][4]]:'lúc nào cũng có'}.</p>${B.length?`<p><b>Bé có duyên:</b> ${B.map(i=>`<span class="ac-face" style="${G.face(i)}" title="${G.name(i)}"></span>${G.name(i)}`).join(' ')}. Có bé ở biển thì dễ tìm hơn.</p>`:''}</div>`}
- function click(q){if(q.kbv){G.open(q.kbv);return true}if('kbg'in q){nho();G.redraw();return true}if('kba'in q){const b=B();b.bat=!b.bat;G.SFX.pat();G.save();G.redraw();return true}if('kbo'in q){const o=khachMua(),x=banKhach();return xongBan(x,`${o?.ten} rất vui, trả ${x} xu`)}if('kbh'in q){let x=0;for(const k of IDS)x+=ban(k,du(k)-boQua(k));return xongBan(x)}if(q.kbb)return xongBan(ban(q.kbb,q.kbc?1:1e9));
+ function click(q){if(q.kbv){G.open(q.kbv);return true}if('kbg'in q){giaoBe();return true}
   if(q.kbi){xem=xem===q.kbi?'':q.kbi;G.redraw();return true}
   if(q.kbn){const n=q.kbn,d=D();if(d.nh[n]||!(n==='het'?duHet():duNhom(n)))return true;d.nh[n]=1;const x=n==='het'?TATCA:NHOM[n][1];G.S.coins+=x;G.SFX.up();celebrate();G.save(true);G.ui();G.redraw();G.tip(`Đủ ${n==='het'?'cả sổ sưu tập':'nhóm '+NHOM[n][0]}! Thưởng ${x} xu`);return true}return false}
  /** Hàng trong Cửa hàng, chỉ hiện khi đã từng tìm kho báu. */
- const shop=()=>{const n=IDS.reduce((a,k)=>a+du(k),0);return D().n?G.row('shovel',`Kho báu biển (dư ${n})`,'Đồ tìm được ở Bãi biển',`<div class="two"><button class="buy alt" data-kbv="kho">Xem</button><button class="buy" data-kbh ${banHet()?'':'disabled'}>Bán hết ${G.svg('coin')}${banHet()}</button></div>`):''};
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;if('kbm'in q)return vao();if('kbt'in q)return thoat();if('kbg'in q)return nho();if('kbs'in q){dong();return G.open(D().be.moi>0||banDuoc()||!choThuong()&&IDS.some(k=>du(k))?'kho':'khoso')}if('kbd'in q)return dao();if(q.kbq){const o=khachMua();const x=o?.k===q.kbq?banKhach():ban(q.kbq,1);xongBan(x);dong();hud()}});
+ const shop=()=>{const n=IDS.reduce((a,k)=>a+du(k),0);return D().n||n?G.row('shovel',`Kho báu biển (dư ${n})`,'Chỉ xe hàng rong bí ẩn mua lại, vài ngày xe ghé một lần','<button class="buy alt" data-kbv="kho">Xem</button>'):''};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;if('kbm'in q)return vao();if('kbt'in q)return thoat();if('kbg'in q)return giaoBe();if('kbs'in q){dong();return G.open(D().be.moi>0||banDuoc()||!choThuong()&&IDS.some(k=>du(k))?'kho':'khoso')}if('kbd'in q)return dao();});
  for(const i of['tools','pets'])document.getElementById(i)?.addEventListener('click',()=>thoat());
  addEventListener('keydown',e=>{if(!on||document.querySelector('dialog[open]')||e.target.matches?.('input,textarea'))return;const a={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(a){e.preventDefault();if(ho||hien)return;toi=null;m=kep(m.x+a[0]*11,m.y+a[1]*8);theo()}else if(e.key==='Escape')thoat();else if((e.key===' '||e.key==='Enter')&&!e.target.closest?.('button')){e.preventDefault();if(!e.repeat)dao()}});
  /** Máy dò tới gần mép thì màn hình lướt theo. */
@@ -223,10 +238,10 @@ export function createKho(G,X){ // X: {cv, drops(), cam(), camX(x), hand()}
  X.cv.addEventListener('pointerup',nha);X.cv.addEventListener('pointercancel',nha);
 
  /* mỗi khung hình */
- function tick(dt){const S=G.S,d=D();if(!d)return;const them=hoi(d,dt);T+=dt;if((giay-=dt)<0){giay=.25;donMoi();hud()}if(them&&on&&d.x===them)keu(700,.12,'sine',.05,1100);
+ function tick(dt){const S=G.S,d=D();if(!d)return;const them=hoi(d,dt,Date.now(),M().hoi);T+=dt;if((giay-=dt)<0){giay=.25;hud()}if(them&&on&&d.x===them)keu(700,.12,'sine',.05,1100);
   tickBe(dt);if(S.map!=='beach'||G.house.on){if(on)thoat();moiT=9;toiT=1.200;return}if(toiT>0&&(toiT-=dt)<=0&&d.be.moi>0)G.tip(`Lúc bạn đi vắng, các bé tìm được ${d.be.moi} món. Bấm rương để xem`);
   cu=cu.filter(h=>(h.l-=dt)>0);for(const h of hat){h.l-=dt;h.x+=h.vx*dt;h.y+=h.vy*dt;h.vy+=620*dt}hat=hat.filter(h=>h.l>0);for(const s of song)s.t+=dt;song=song.filter(s=>s.t<.7);rung=Math.max(0,rung-dt);
-  if(!on){if((moiT-=dt)<0){moiT=70;if(d.x>=5&&!document.querySelector('dialog[open]')){const p=G.pets.find(p=>p.s.m==='beach'&&p.st==='idle'&&!p.wish&&!viec.has(p.id));if(p){G.go(p,'happy',3);G.talk(p,'Hình như có gì dưới cát!')}}}return}
+  if(!on){if((moiT-=dt)<0){moiT=70;if((d.x>=5||!may())&&!document.querySelector('dialog[open]')){const p=G.pets.find(p=>p.s.m==='beach'&&p.st==='idle'&&!p.wish&&!viec.has(p.id));if(p){G.go(p,'happy',3);G.talk(p,may()?'Hình như có gì dưới cát!':'Giá mà có máy dò nhỉ...')}}}return}
   if(document.querySelector('dialog[open]'))return;
   if(toi){const a=toi.x-m.x,b=toi.y-m.y,r=Math.hypot(a,b),v=620*dt;if(r<=v||calm){m=toi;toi=null}else m={x:m.x+a/r*v,y:m.y+b/r*v}}else if(!ho&&!hien)m=kep(m.x,m.y);
   if(g?.do&&g.di){const{VW,CX}=X.cam(),e=Math.min(52,VW*.14),v=g.lx<e?g.lx-e:g.lx>VW-e?g.lx-VW+e:0;if(v){X.camX(CX+v*7*dt);m=kep(g.lx+X.cam().CX+g.mx,g.ly+g.my)}}
@@ -235,7 +250,7 @@ export function createKho(G,X){ // X: {cv, drops(), cam(), camX(x), hand()}
   du3T-=dt;if(du3T<0){du3T=1;du3();const L=G.pets.filter(p=>p.s.m==='beach');for(const p of L)p.since=Math.min(p.since,8)/* đang tìm chung thì các bé nán lại */;if(L.length)goiT=20;else if((goiT-=1)<0){goiT=40;goi()}}
   const n=ganNhat(m.x,m.y).d,h=nhiet(n);if((bipT-=dt)<0){bipT=[.09,.13,.27,.5,.85,1.500][h];if(d.x>0){keu([1500,1250,980,760,560,400][h],h<2?.05:.07,h<2?'square':'sine',h<2?.022:.035);song.push({t:0,h})}}
   if(nguoi){const s=nguoi.s;if((nguoi.t-=dt)<0||!cho.includes(s)||G.pets.find(p=>p.id===nguoi.id)?.s.m!=='beach')nguoi=null}else if((nguoiT-=dt)<0)giup()}
- let du3T=1,toiT=1.200;const nhiet=n=>{for(let i=0;i<GAN.length;i++)if(n<GAN[i])return i;return 5};
+ let du3T=1,toiT=1.200;const nhiet=n=>{for(let i=0;i<GAN.length;i++)if(n<GAN[i]*(i>1?M().xa:1))return i;return 5};
  /** Một bé đang rảnh chạy tới gần chỗ có đồ. Bé khéo nhặt đồ đứng sát và tới thường xuyên hơn. */
  function giup(){const L=G.pets.filter(p=>p.s.m==='beach'&&['idle','happy','move'].includes(p.st)&&!p.sk&&!p.s.c&&!p.job&&p.s.s[3]>15&&!viec.has(p.id)&&!G.hid(p.id));if(!L.length||!cho.length){nguoiT=5;return}const p=L.map(p=>[kheo(p.id)+Math.random()*.4,p]).sort((a,b)=>b[0]-a[0])[0][1],gioi=kheo(p.id)>0,s=pick(cho),[x,y]=xy(s),W=X.cam().W,be=x>W-110?-1:x<110?1:p.x<x?-1:1,xa=gioi?44:rnd(62,100);nguoiT=gioi?rnd(13,20):rnd(20,30);
   p.then=null;G.walk(p,cl(x+be*xa,46,W-46),Math.min(y+(gioi?2:rnd(-14,14)),X.cam().H-18),true,()=>{G.go(p,'happy',6);G.talk(p,pick(gioi?NGOI:HINH));keu(gioi?1180:900,.09,'sine',.04,1500)});nguoi={id:p.id,s,t:18}}
@@ -244,7 +259,7 @@ export function createKho(G,X){ // X: {cv, drops(), cam(), camX(x), hand()}
  const IM={};const hinh=k=>IM[k]??=(()=>{const i=new Image;i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 64 64">${DO[k][6]}</svg>`);return i})();
  const ell=(c,x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill()},NONG=['#ff2f4f','#ff4b33','#ff8a1f','#ffc21f','#5cc9b0','#5b9df0'],CHU=['Ngay giữa!','Đào thôi!','Nóng!','Ấm','Hơi ấm','Lạnh'];
  /** Dưới chân bé: dải cát ướt lúc triều rút và các hố. */
- function nen(c){if(G.S.map!=='beach')return;const{W,HZ}=X.cam(),r=rong(),L=O();
+ function nen(c){if(G.S.map!=='beach'||X.tg())return;const{W,HZ}=X.cam(),r=rong(),L=O();
   if(r>1){const px=L.pier.x,y1=bo(px)+30;c.save();c.beginPath();c.rect(-10,0,W+20,X.cam().H);c.moveTo(px-24,y1-70);c.lineTo(px-38,y1);c.lineTo(px+38,y1);c.lineTo(px+24,y1-70);c.closePath();c.clip('evenodd');
    const dai=(a,b,f)=>{c.fillStyle=f;c.beginPath();for(let x=-10;x<=W+10;x+=14)c.lineTo(x,bo(x)+a+Math.sin(x/38+(calm?0:T*.8))*2);for(let x=W+10;x>=-10;x-=14)c.lineTo(x,bo(x)+b);c.fill()};
    dai(-r-5,24,'#ffffffdd');dai(-r,30,'#cfa565');dai(-r+6,30,'#d9b274');dai(6,31,'#e6c486');c.strokeStyle='#fff6d855';c.lineWidth=2;for(let i=0;i<W/90;i++){const x=(i*97.3)%W,y=bo(x)-r*.5+(i%3)*9;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+16,y-3,x+32,y);c.stroke()}
@@ -252,18 +267,20 @@ export function createKho(G,X){ // X: {cv, drops(), cam(), camX(x), hand()}
   for(const h of cu){c.globalAlpha=cl(h.l/3);hoVe(c,h.x,h.y,3);c.globalAlpha=1}for(const v of viec.values())if(v.n){const q=xung();hoVe(c,v.u*q.W,q.HZ+v.v*q.D,v.n*.75)}if(ho)hoVe(c,ho.x,ho.y,ho.n);if(hien)hoVe(c,hien.x,hien.y,3)}
  function hoVe(c,x,y,n){const a=11+n*7,b=5+n*3.2;ell(c,x+a*.95,y-b*.5,9+n*3,5+n*2.200,'#d3a457');ell(c,x+a*.9,y-b*.5-2.500,7+n*3,4+n*1.800,'#f8dfa2');ell(c,x,y,a+3,b+2.500,'#e9c27c');ell(c,x,y+1,a,b,'#a97b3c');ell(c,x,y+b*.3,a*.82,b*.66,'#7a5426')}
  /** Trên lớp tối ban đêm: máy dò, cái xẻng, đồ vừa đào được. */
- function tren(c){if(G.S.map!=='beach')return;c.save();veBe(c);if(!on){for(const h of hat){c.globalAlpha=cl(h.l*3);ell(c,h.x,h.y,h.r,h.r,h.c)}c.restore();return}if(hien)veHien(c);else if(ho)veDao(c);else veMay(c);for(const h of hat){c.globalAlpha=cl(h.l*3);ell(c,h.x,h.y,h.r,h.r,h.c)}c.restore()}
+ /** Ngoài thế giới thì chỉ vẽ xẻng cạnh bé đang đào; hố, thuỷ triều chỉ có ở màn hình tìm kho báu. */
+ function tren(c){if(X.tg()){hat.length=cu.length=0;if(!G.S.maps.includes('beach'))return;for(const[id,v]of viec)if(v.buoc){const p=G.pets.find(p=>p.id===id);if(p){const k=v.k||0;xeng(c,p.x-v.be*34,p.y+3-(calm?4:(1-k)*13),v.be*(.5-(calm?0:(1-k)*.25)),.55)}}veNoi(c);return}if(G.S.map!=='beach')return;c.save();veBe(c);if(!on){for(const h of hat){c.globalAlpha=cl(h.l*3);ell(c,h.x,h.y,h.r,h.r,h.c)}c.restore();return}if(hien)veHien(c);else if(ho)veDao(c);else veMay(c);for(const h of hat){c.globalAlpha=cl(h.l*3);ell(c,h.x,h.y,h.r,h.r,h.c)}c.restore()}
  function veMay(c){const{x,y}=m,het=D().x<=0,h=het?5:nhiet(ganNhat(x,y).d),f=het?'#9aa6a0':NONG[h],{CX,VW}=X.cam(),lac=calm||h>1?0:Math.sin(T*46)*1.300;
   for(const s of song){const k=s.t/.7;c.globalAlpha=(1-k)*.85;c.strokeStyle=NONG[s.h];c.lineWidth=5-k*3;c.beginPath();c.ellipse(x,y,27+k*(calm?10:48),16+k*(calm?6:29),0,0,TAU);c.stroke()}c.globalAlpha=1;
   ell(c,x+3,y+5,29,15,'#5a3c1444');c.globalAlpha=.3;ell(c,x,y,27,16,f);c.globalAlpha=1;for(const[w,q]of[[11,'#14381f'],[6.500,f]]){c.strokeStyle=q;c.lineWidth=w;c.beginPath();c.ellipse(x+lac,y,27,16,0,0,TAU);c.stroke()}
   c.strokeStyle='#ffffffaa';c.lineWidth=2;c.beginPath();c.ellipse(x+lac,y-1,27,16,0,3.6,4.9);c.stroke();ell(c,x+lac,y,4,2.600,'#14381f');
   c.lineCap='round';const X2=x+36,Y2=y-66;for(const[w,q]of[[9,'#14381f'],[4.500,'#eef4ea']]){c.strokeStyle=q;c.lineWidth=w;c.beginPath();c.moveTo(x+13+lac,y-9);c.lineTo(X2,Y2);c.stroke()}
-  for(const[w,q]of[[14,'#14381f'],[8.500,'#f0487a']]){c.strokeStyle=q;c.lineWidth=w;c.beginPath();c.moveTo(X2,Y2);c.lineTo(X2+10,Y2-17);c.stroke()}ell(c,X2-3,Y2+9,9,9,'#14381f');ell(c,X2-3,Y2+9,6,6,h<4&&(calm||Math.sin(T*(26-h*5))>0)?f:h<4?'#fff':f);
+  for(const[w,q]of[[14,'#14381f'],[8.500,M().m]]){c.strokeStyle=q;c.lineWidth=w;c.beginPath();c.moveTo(X2,Y2);c.lineTo(X2+10,Y2-17);c.stroke()}ell(c,X2-3,Y2+9,9,9,'#14381f');ell(c,X2-3,Y2+9,6,6,h<4&&(calm||Math.sin(T*(26-h*5))>0)?f:h<4?'#fff':f);
   const t=het?'Hết xẻng':CHU[h],w=118,b=Math.max(y-128,54),{Z}=X.cam(),to=innerWidth>760&&innerHeight>500,le=b*Z<(to?290:122)?(to?178:186)/Z:8,a=cl(x,CX+w/2+8,CX+VW-w/2-le);c.fillStyle='#14381f';c.beginPath();c.roundRect(a-w/2,b-21,w,42,15);c.fill();c.fillStyle='#fff';c.font='800 18px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,a,b-5);for(let i=0;i<5;i++){c.fillStyle=!het&&5-h>i?NONG[4-i]:'#ffffff33';c.beginPath();c.roundRect(a-49+i*20,b+8,17,6,3);c.fill()}}
  function xeng(c,x,y,a,k){c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);c.lineCap='round';c.lineJoin='round';for(const[w,q]of[[10,'#14381f'],[5,'#c98a45']]){c.strokeStyle=q;c.lineWidth=w;c.beginPath();c.moveTo(0,-30);c.lineTo(0,-88);c.moveTo(-10,-90);c.lineTo(10,-90);c.stroke()}c.beginPath();c.moveTo(-14,-34);c.lineTo(14,-34);c.lineTo(13,-12);c.quadraticCurveTo(8,2,0,6);c.quadraticCurveTo(-8,2,-13,-12);c.closePath();c.fillStyle='#b9c8d0';c.fill();c.strokeStyle='#14381f';c.lineWidth=3.500;c.stroke();c.fillStyle='#e6eff3';c.fillRect(-7,-29,4,20);c.restore();}
  /** Xẻng nhỏ của bé, và món bé vừa tìm được bay trên đầu. */
  function veBe(c){for(const v of viec.values())if(v.buoc){const q=xung(),k=v.k||0;xeng(c,v.u*q.W-v.be*2,q.HZ+v.v*q.D+3-(calm?4:(1-k)*13),v.be*(.5-(calm?0:(1-k)*.25)),.62)}
-  for(const n of noi){const p=G.pets.find(p=>p.id===n.id);if(!p||p.s.m!=='beach')continue;const e=calm?1:cl((3.600-n.t)/.3),x=p.x,y=(p.hy??p.y-110)-(p.lineT>0?84:40),r=MAU[bac(n.k)],im=hinh(n.k),R=36*e;c.globalAlpha=cl(n.t*3);const g=c.createRadialGradient(x,y,6,x,y,R*1.500);g.addColorStop(0,'#fffdf0');g.addColorStop(.6,r+'aa');g.addColorStop(1,r+'00');c.fillStyle=g;c.beginPath();c.arc(x,y,R*1.500,0,TAU);c.fill();ell(c,x,y,R*.86,R*.86,'#ffffffd9');if(im.naturalWidth)c.drawImage(im,x-R*.72,y-R*.72,R*1.440,R*1.440);c.globalAlpha=1}}
+veNoi(c)}
+ function veNoi(c){for(const n of noi){const p=G.pets.find(p=>p.id===n.id);if(!p||p.s.m!=='beach')continue;const e=calm?1:cl((3.600-n.t)/.3),x=p.x,y=(p.hy??p.y-110)-(p.lineT>0?84:40),r=MAU[bac(n.k)],im=hinh(n.k),R=36*e;c.globalAlpha=cl(n.t*3);const g=c.createRadialGradient(x,y,6,x,y,R*1.500);g.addColorStop(0,'#fffdf0');g.addColorStop(.6,r+'aa');g.addColorStop(1,r+'00');c.fillStyle=g;c.beginPath();c.arc(x,y,R*1.500,0,TAU);c.fill();ell(c,x,y,R*.86,R*.86,'#ffffffd9');if(im.naturalWidth)c.drawImage(im,x-R*.72,y-R*.72,R*1.440,R*1.440);c.globalAlpha=1}}
  function veDao(c){const{x,y,n,k}=ho,s=ho.kq.id,r=s&&bac(s),lon=n>=2&&s&&BAC.indexOf(r)>0;if(lon){const f=MAU[r],a=calm?.55:.45+Math.sin(T*18)*.15;const g=c.createLinearGradient(0,y,0,y-96);g.addColorStop(0,f);g.addColorStop(1,f+'00');c.globalAlpha=a;c.fillStyle=g;c.beginPath();c.moveTo(x-20,y);c.lineTo(x-40,y-96);c.lineTo(x+40,y-96);c.lineTo(x+20,y);c.fill();c.globalAlpha=1}
   xeng(c,x-6,y+2-(1-k)*24,-.42+(1-k)*.22,1);
   const Y=Math.min(y+36,X.cam().H-16);for(let i=0;i<3;i++){ell(c,x-22+i*22,Y,8.500,8.500,'#14381f');ell(c,x-22+i*22,Y,5.600,5.600,i<n?'#ffc93c':'#ffffff55')}}
@@ -274,4 +291,4 @@ export function createKho(G,X){ // X: {cv, drops(), cam(), camX(x), hand()}
     if(i>0&&!calm)for(let j=0;j<4+i*2;j++){const q=(h.t*.7+j*.37)%1,a=j*2.4,R2=30+q*(46+i*9);c.globalAlpha=(1-q)*k;c.fillStyle=j%2?'#fff':f;const X3=x+Math.cos(a)*R2,Y3=y+Math.sin(a)*R2,z=5*(1-q)+1.500;c.beginPath();c.moveTo(X3,Y3-z*1.600);c.quadraticCurveTo(X3,Y3,X3+z*1.600,Y3);c.quadraticCurveTo(X3,Y3,X3,Y3+z*1.600);c.quadraticCurveTo(X3,Y3,X3-z*1.600,Y3);c.quadraticCurveTo(X3,Y3,X3,Y3-z*1.600);c.fill()}c.globalAlpha=1}
   else if(h.xu)G.ic('shell',x,h.y-e*34,46);else if(h.h==='soi'){ell(c,x+1,h.y-e*30+3,17,12,'#5f6b70');ell(c,x,h.y-e*30,17,12,'#9aa7ac');ell(c,x-5,h.y-e*30-4,6,3.500,'#cfd8db')}else if(h.h==='que'){c.save();c.translate(x,h.y-e*34);c.rotate(.5);c.fillStyle='#8a6228';c.beginPath();c.roundRect(-7,-24,14,48,7);c.fill();c.fillStyle='#efcf94';c.beginPath();c.roundRect(-4.500,-21.500,9,43,5);c.fill();c.restore()}else if(h.h==='cat'){for(let j=0;j<5;j++){c.globalAlpha=cl(1.200-h.t*.8);ell(c,x-26+j*13,h.y-12-k*(16+(j*7)%13),11+k*6,8+k*5,j%2?'#e9c98a':'#f8e2ae')}c.globalAlpha=1}else{const im=hinh('cua'),a=calm?0:Math.max(0,h.t-.7)*46;if(im.naturalWidth){c.save();c.translate(x-a,h.y-20-Math.abs(Math.sin(h.t*9))*(calm?0:4));c.drawImage(im,-24,-24,48,48);c.restore()}}}
  for(const k of IDS)hinh(k);
- return{tick,nen,tren,xuong,keo,view,click,shop,vao,thoat,dao,reset(){if(on)thoat();viec.clear();noi.length=0;cho=[];cu=[];hat=[];memo={};moiT=9},get dang(){return on},thu:{get cho(){return cho.map(s=>({x:xy(s)[0],y:xy(s)[1],uot:s.uot}))},get may(){return m},get hien(){return hien},get ho(){return ho},get nguoi(){return nguoi},viec,tickBe,nho,donMoi,dat(x,y){m=kep(x,y);toi=null},ganNhat,boQua}}}
+ return{beDao,duocDao,tick,nen,tren,xuong,keo,view,click,shop,vao,thoat,dao,reset(){if(on)thoat();viec.clear();noi.length=0;cho=[];cu=[];hat=[];memo={};moiT=9},get dang(){return on},thu:{get cho(){return cho.map(s=>({x:xy(s)[0],y:xy(s)[1],uot:s.uot}))},get may(){return m},get hien(){return hien},get ho(){return ho},get nguoi(){return nguoi},viec,tickBe,dat(x,y){m=kep(x,y);toi=null},ganNhat}}}
